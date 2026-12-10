@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Norval RH</title>
-<meta name="claude:search" content="Démo d'un mini-SIRH pour une entreprise fictive de mobilier : fiches salariés, annuaire, demandes de congés avec validation par le manager, planning d'équipe, paramétrage des règles, journal d'audit, suivi des campagnes de recette et tableau de bord de pilotage RH. On change de rôle entre salarié, manager et RH pour voir les droits de chacun. Interface d'application RH sur fond blanc avec bandeau bleu de travail et accents jaunes, façon logiciel SIRH.">
+<meta name="claude:search" content="Démo d'un mini-SIRH pour une entreprise fictive de mobilier : fiches salariés, annuaire, demandes de congés avec validation par le manager, planning d'équipe, types d'absence, heures supplémentaires, délégation de validation, tableau de bord GTA, paramétrage des règles, journal d'audit, suivi des campagnes de recette et pilotage RH. On change de rôle entre salarié, manager et RH pour voir les droits de chacun. Interface d'application RH sur fond blanc avec bandeau bleu de travail et accents jaunes, façon logiciel SIRH.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -50,14 +50,19 @@ header{background:var(--brand);color:var(--brand-ink);padding:12px max(3vw,16px)
 .roles{display:flex;background:#ffffff1f;border-radius:10px;padding:3px;gap:2px}
 .roles button{border:0;background:none;color:var(--brand-ink);min-height:40px;padding:6px 14px;border-radius:8px;font-weight:600}
 .roles button[aria-pressed=true]{background:var(--signal);color:var(--signal-ink)}
-.who{font-size:14px;line-height:1.3}
-.who b{display:block}
-header .reset{background:none;border-color:#ffffff59;color:var(--brand-ink);min-height:40px;font-size:14px}
+.who{font-size:13.5px;line-height:1.3;display:flex;gap:10px;align-items:center}
+.who b{display:block;font-size:14px}
+.who .av{width:36px;height:36px;background:#ffffff26;color:var(--brand-ink);font-size:13px}
+header .reset{background:none;border-color:#ffffff40;color:var(--brand-ink);min-height:36px;font-size:13px;padding:4px 12px;font-weight:500}
 .demo{background:var(--panel);border-bottom:1px solid var(--line);padding:6px max(3vw,16px);font-size:13px;color:var(--soft)}
 /* layout */
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1400px;margin:0 auto}
-nav{padding:20px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-height:calc(100vh - 110px)}
-nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;min-height:44px}
+nav{padding:16px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-height:calc(100vh - 110px);background:#fbfcfe}
+nav .grp{font-size:12.5px;font-weight:700;color:var(--soft);padding:14px 12px 4px}
+nav .grp:first-child{padding-top:2px}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;min-height:40px}
+nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+nav a .cnt{margin-left:auto}
 nav a:hover{background:var(--panel)}
 nav a[aria-current=page]{background:color-mix(in srgb,var(--brand) 12%,var(--bg));color:var(--link);font-weight:700}
 .cnt{background:var(--signal);color:var(--signal-ink);border-radius:999px;padding:0 8px;font-size:13px;font-weight:700}
@@ -186,8 +191,36 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--bran
 .hl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .hl s{color:var(--soft)}
 .ts{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}
+/* lot GTA */
+.qa{display:flex;flex-wrap:wrap;gap:8px}
+.qa a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;min-height:40px;background:var(--bg)}
+.qa a.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.qa a svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ty{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.ty::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tc,var(--brand));flex:none}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.types label{display:block;position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 34px;cursor:pointer;font-weight:600;min-height:56px}
+.types label small{display:block;font-weight:500;color:var(--soft);font-size:12.5px}
+.types input{position:absolute;left:11px;top:13px;width:16px;height:16px;min-height:0;accent-color:var(--brand)}
+.types .ty::before{display:none}
+.types label{border-left:4px solid var(--tc)}
+.types label:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,var(--bg));box-shadow:inset 0 0 0 1px var(--brand)}
+.types label:has(input:disabled){opacity:.5;cursor:not-allowed}
+.rule{font-size:13.5px;color:var(--soft);margin:-4px 0 0}
+.meter{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--brand)}
+.meter i.al{background:var(--ko)}
+.mini{display:grid;gap:8px}
+.mini>div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.mini>div:first-child{border-top:0}
+.mini .r{color:var(--soft);font-size:13.5px;text-align:right}
+.alert{color:var(--ko);font-weight:700}
+.dele{font-size:12.5px;font-weight:700;color:var(--link);background:color-mix(in srgb,var(--brand) 10%,var(--bg));padding:1px 8px;border-radius:999px;margin-left:6px}
+.c.v{background:var(--tc,var(--brand))}
+.c.v.pmh{background:linear-gradient(90deg,transparent 50%,var(--tc,var(--brand)) 50%)}
+.c.v.amh{background:linear-gradient(90deg,var(--tc,var(--brand)) 50%,transparent 50%)}
 @media(max-width:1100px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}nav a{flex:none}.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}nav a{flex:none}nav .grp{display:none}.g2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.g3,.two,.tools,.fld{grid-template-columns:minmax(0,1fr)}.fld .ck{grid-column:1}.roles{width:100%}.roles button{flex:1;padding:6px 8px}.br,.pay .r{grid-template-columns:7.5em minmax(0,1fr) 3.8em}.dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin-bottom:6px}.pyr{grid-template-columns:minmax(0,1fr) 6.5em minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){main>section{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
@@ -243,15 +276,24 @@ function spanWD(s,n){let d=D(s),e=s;while(!isWD(S(d)))d=addD(d,1);let st=S(d);e=
 function period(){const c=cfg(),t=D(today),y=t.getMonth()>=c.start?t.getFullYear():t.getFullYear()-1;const m=(t.getFullYear()*12+t.getMonth())-(y*12+c.start);return{y,acq:Math.min(Math.round(c.rate*12*100)/100,Math.round(m*c.rate*100)/100)}}
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const plab=y=>cfg().start===0?String(y):y+"-"+(y+1);
+const TYPES={CP:{l:"Congés payés",c:"#1f3a93"},RTT:{l:"RTT",c:"#5b7be0"},TT:{l:"Télétravail",c:"#0f8b8d"},EM:{l:"Enfant malade",c:"#c2410c"},FOR:{l:"Formation",c:"#7c3aed"},MAL:{l:"Arrêt maladie",c:"#b3261e"}};
+const typ=r=>r.type||"CP";
+const SITE_JOBS=["Production","Logistique"];
+function rttRight(p){const c=cfg();return p.csp==="Cadre"?c.rttCadre:p.csp==="Agent de maîtrise"?c.rttAM:0}
+function eligible(p,t){if(t==="RTT")return rttRight(p)>0;if(t==="TT")return!SITE_JOBS.includes(p.dept);if(t==="MAL")return false;return true}
+function whyNot(p,t){if(t==="RTT")return"Pas de RTT pour la catégorie "+p.csp.toLowerCase();if(t==="TT")return"Poste sur site ("+p.dept+")";if(t==="MAL")return"Saisi par les RH";return""}
+const hsEligible=p=>p.csp!=="Cadre";
+function monday(s){const d=D(s),w=(d.getDay()+6)%7;return S(addD(d,-w))}
 
 /* ---------- état de la démo ---------- */
 let st;
-const DEF={rate:2.08,start:5,half:true,notice:0,maxReq:20,advance:0,pentecote:false};
+const DEF={rate:2.08,start:5,half:true,notice:0,maxReq:20,advance:0,pentecote:false,rttCadre:10,rttAM:6,ttMax:2,em:3,hsCont:220,riskSolde:10};
 const cfg=()=>Object.assign({},DEF,(st&&st.cfg)||{});
 function seed(){
   const rs=[];let id=1,r=11;const rand=()=>(r=r*16807%2147483647)/2147483647;
-  const add=(emp,start,len,statut,extra={})=>{const[a,b]=spanWD(start,len);const c=countDays(a,b,extra.pm,extra.am);const o=Object.assign({id:id++,emp,debut:a,fin:b,pm:false,am:false,nb:c.n,comment:"",statut,cree:S(addD(D(a),-20)),par:"",motif:""},extra);if(o.cree>=today)o.cree=S(addD(D(today),-1-(o.id%3)));rs.push(o)};
-  const sa=N.personas.salarie,ma=N.personas.manager,team=P.filter(p=>p.manager===ma&&p.id!==sa).map(p=>p.id);
+  const add=(emp,start,len,statut,extra={})=>{const[a,b]=spanWD(start,len);const c=countDays(a,b,extra.pm,extra.am);const o=Object.assign({id:id++,type:"CP",emp,debut:a,fin:b,pm:false,am:false,nb:c.n,comment:"",statut,cree:S(addD(D(a),-20)),par:"",motif:""},extra);if(o.cree>=today)o.cree=S(addD(D(today),-1-(o.id%3)));rs.push(o)};
+  const sa=N.personas.salarie,ma=N.personas.manager,rh=N.personas.rh,team=P.filter(p=>p.manager===ma&&p.id!==sa).map(p=>p.id);
+  const tOf=id=>P.filter(q=>q.manager===id);const lead=P.find(p=>p.manager===byId[ma].manager&&p.id!==ma&&p.nom==="Renaud")||P.find(p=>p.manager===byId[ma].manager&&p.id!==ma&&tOf(p.id).length);
   add(sa,S(addD(D(today),-130)),10,"Validée",{past:true,comment:"Vacances d'été",par:ma});
   add(sa,addWD(today,15),3,"Validée",{comment:"Fêtes de fin d'année",par:ma});
   add(team[0],addWD(today,8),5,"En attente",{comment:"Séjour en famille",cree:S(addD(D(today),-2))});
@@ -260,17 +302,45 @@ function seed(){
   add(team[1]||team[0],addWD(today,4),2,"Validée",{par:ma});
   add(team[0],S(addD(D(today),-40)),1,"Refusée",{past:true,par:ma,motif:"Inventaire annuel ce jour-là, toute l'équipe est mobilisée."});
   add(ma,addWD(today,25),4,"En attente",{comment:"Congé de février"});
+  add(ma,S(addD(D(today),-60)),1,"Validée",{type:"RTT",past:true,par:byId[ma].manager});
+  add(team[2]||team[0],today,1,"Validée",{type:"EM",par:ma,comment:"Enfant fiévreux"});
+  add(rh,addWD(today,2),1,"Validée",{type:"TT",par:byId[rh].manager});
+  add(rh,addWD(today,9),1,"En attente",{type:"TT"});
+  const lt=tOf(lead.id).map(p=>p.id);
+  add(lt[0],addWD(today,6),3,"En attente",{comment:"Mariage d'un proche",cree:S(addD(D(today),-3))});
+  add(lt[1]||lt[0],addWD(today,12),2,"En attente",{type:"FOR",comment:"Formation CACES R489",cree:S(addD(D(today),-1))});
   N.others.forEach((e,i)=>{let s=["En attente","Validée","Validée","Refusée","Annulée"][Math.floor(rand()*5)];const off=Math.floor(rand()*50)-10;
-    const start=off<0?S(addD(D(today),off*3)):addWD(today,off);if(start<today&&s==="En attente")s="Validée";add(e,start,1+Math.floor(rand()*6),s,{past:start<today,par:s==="Validée"||s==="Refusée"?byId[e].manager:"",motif:s==="Refusée"?"Période de forte activité, merci de proposer d'autres dates.":""})});
-  return{v:2,role:"salarie",reqs:rs,next:id,cfg:{},log:seedLog(rs)};
+    const start=off<0?S(addD(D(today),off*3)):addWD(today,off);if(start<today&&s==="En attente")s="Validée";
+    const pe=byId[e],ty=["CP","CP","CP","RTT","TT","FOR"].filter(t=>eligible(pe,t))[Math.floor(rand()*4)]||"CP";
+    add(e,start,ty==="TT"?1:1+Math.floor(rand()*6),s,{type:ty,past:start<today,par:s==="Validée"||s==="Refusée"?pe.manager:"",motif:s==="Refusée"?"Période de forte activité, merci de proposer d'autres dates.":""})});
+  const sick=P.filter(p=>!Object.values(N.personas).includes(p.id)).filter((p,i)=>i%37===5).slice(0,9);
+  sick.forEach((p,i)=>add(p.id,S(addD(D(today),-(i*2))),2+i%5,"Validée",{type:"MAL",par:rh,comment:"Arrêt de travail reçu"}));
+  /* heures supplémentaires */
+  const hs=[];let hid=1;const hadd=(emp,date,h,statut,motif,extra={})=>hs.push(Object.assign({id:hid++,emp,date,h,motif,statut,par:statut==="En attente"?"":byId[emp].manager,cree:date},extra));
+  const thu=k=>{const m=monday(today);return S(addD(D(m),-7*k+3))};
+  hadd(sa,thu(1),2,"Validée","Réception d'un conteneur en retard");hadd(sa,thu(2),3,"Validée","Inventaire tournant");hadd(sa,thu(4),1.5,"Validée","Préparation d'une commande urgente");
+  hadd(sa,S(addD(D(today),-1)),2.5,"En attente","Pic de commandes avant les fêtes");
+  hadd(team[0],thu(1),4,"Validée","Inventaire tournant");hadd(team[1]||team[0],S(addD(D(today),-2)),3,"En attente","Déchargement tardif");
+  hadd(lt[0],S(addD(D(today),-1)),2,"En attente","Remplacement d'un collègue absent");
+  const hsPeople=P.filter(p=>hsEligible(p)&&(p.dept==="Production"||p.dept==="Logistique")&&!Object.values(N.personas).includes(p.id)).filter((p,i)=>i%6===1).slice(0,28);
+  hsPeople.forEach((p,i)=>{const target=i<3?185+i*12:10+Math.floor(rand()*90);let tot=0,k=1;const y=D(today).getFullYear();
+    while(tot<target){const d=thu(k);if(+d.slice(0,4)<y)break;const h=Math.min(target-tot,i<3?5+(k%3):2+(k%4));hadd(p.id,d,h,"Validée",k%2?"Surcroît d'activité":"Remplacement d'un collègue absent");tot+=h;k++}});
+  /* délégation reçue par le manager de démo */
+  const dels=[{id:1,from:lead.id,to:ma,debut:S(addD(D(today),-1)),fin:addWD(today,10),cree:S(addD(D(today),-2))}];
+  return{v:3,role:"salarie",reqs:rs,next:id,hs,hnext:hid,dels,dnext:2,cfg:{},log:seedLog(rs,hs,dels)};
 }
-function seedLog(rs){const L=[];rs.forEach(r=>{const h=9+r.id%8,mm=String(r.id*7%60).padStart(2,"0");
+function seedLog(rs,hs=[],dels=[]){const L=[];rs.forEach(r=>{const h=9+r.id%8,mm=String(r.id*7%60).padStart(2,"0");
+  if(typ(r)==="MAL"){L.push({ts:r.cree+"T"+String(h).padStart(2,"0")+":"+mm,actor:r.par,act:"Arrêt maladie saisi",target:r.emp,detail:perTxt(r)});return}
   L.push({ts:r.cree+"T"+String(h).padStart(2,"0")+":"+mm,actor:r.emp,act:"Demande créée",target:r.emp,detail:perTxt(r)});
-  if(r.statut!=="En attente"){const d=S(addD(D(r.cree),1))<today?S(addD(D(r.cree),1)):r.cree;L.push({ts:d+"T"+String(h+1).padStart(2,"0")+":"+mm,actor:r.statut==="Annulée"?r.emp:r.par,act:"Demande "+r.statut.toLowerCase(),target:r.emp,detail:perTxt(r)+(r.motif?" · motif : "+r.motif:"")})}});return L}
-const perTxt=r=>"Congé "+(r.debut===r.fin?"le "+fd(r.debut):"du "+fd(r.debut)+" au "+fd(r.fin))+" · "+num(r.nb)+" j";
+  if(r.statut!=="En attente"){const d=S(addD(D(r.cree),1))<today?S(addD(D(r.cree),1)):r.cree;L.push({ts:d+"T"+String(h+1).padStart(2,"0")+":"+mm,actor:r.statut==="Annulée"?r.emp:r.par,act:"Demande "+r.statut.toLowerCase(),target:r.emp,detail:perTxt(r)+(r.motif?" · motif : "+r.motif:"")})}});
+  hs.filter(x=>x.emp===N.personas.salarie||x.statut==="En attente").forEach(x=>{L.push({ts:x.cree+"T18:"+String(10+x.id%40),actor:x.emp,act:"Heures sup. déclarées",target:x.emp,detail:hsTxt(x)});if(x.statut!=="En attente")L.push({ts:x.cree+"T19:"+String(10+x.id%40),actor:x.par,act:"Heures sup. validées",target:x.emp,detail:hsTxt(x)})});
+  dels.forEach(d=>L.push({ts:d.cree+"T08:45",actor:d.from,act:"Délégation créée",target:d.to,detail:"Validations déléguées du "+fd(d.debut)+" au "+fd(d.fin)}));
+  return L}
+const perTxt=r=>TYPES[typ(r)].l+" "+(r.debut===r.fin?"le "+fd(r.debut):"du "+fd(r.debut)+" au "+fd(r.fin))+" · "+num(r.nb)+" j";
+const hsTxt=x=>num(x.h)+" h le "+fd(x.date)+" · "+x.motif;
 function stamp(){const d=new Date();return S(d)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function log(act,target,detail){st.log.push({ts:stamp(),actor:me().id,act,target,detail});save()}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.reqs&&s.v===2)return s}catch(e){}return seed()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.reqs&&s.v===3)return s}catch(e){}return seed()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 st=load();if(!st.cfg)st.cfg={};if(!st.log)st.log=seedLog(st.reqs);
 
@@ -279,41 +349,67 @@ const full=p=>p.prenom+" "+p.nom;
 const ini=p=>(p.prenom[0]+p.nom[0]).toUpperCase();
 const teamOf=id=>P.filter(p=>p.manager===id);
 const reqsOf=id=>st.reqs.filter(r=>r.emp===id);
-function bal(id){const p=byId[id],rs=reqsOf(id);
+function bal(id){const p=byId[id],rs=reqsOf(id).filter(r=>typ(r)==="CP");
   const used=rs.filter(r=>r.statut==="Validée"&&!r.past).reduce((a,r)=>a+r.nb,0),wait=rs.filter(r=>r.statut==="En attente").reduce((a,r)=>a+r.nb,0);
   const solde=Math.round((p.cp-used)*100)/100;return{solde,wait,dispo:Math.round((solde-wait)*100)/100,acq:period().acq}}
-const toValidate=()=>st.role==="manager"?st.reqs.filter(r=>r.statut==="En attente"&&byId[r.emp].manager===me().id):[];
+function balT(id,t,y=today.slice(0,4)){const p=byId[id],rs=reqsOf(id).filter(r=>typ(r)===t&&r.debut.slice(0,4)===y);
+  const right=t==="RTT"?rttRight(p):t==="EM"?cfg().em:null;if(right===null)return null;
+  const used=rs.filter(r=>r.statut==="Validée").reduce((a,r)=>a+r.nb,0),wait=rs.filter(r=>r.statut==="En attente").reduce((a,r)=>a+r.nb,0);
+  return{right,used,wait,dispo:Math.round((right-used-wait)*100)/100}}
+const hsOf=id=>st.hs.filter(x=>x.emp===id);
+function hsCount(id){const y=today.slice(0,4),v=hsOf(id).filter(x=>x.statut==="Validée"&&x.date.slice(0,4)===y).sort((a,b)=>a.date<b.date?-1:1);
+  let h25=0,h50=0;const wk={};v.forEach(x=>{const m=monday(x.date),u=wk[m]||0,a=Math.max(0,Math.min(x.h,8-u));h25+=a;h50+=x.h-a;wk[m]=u+x.h});
+  const tot=h25+h50,c=cfg().hsCont;return{tot,h25,h50,cont:c,pct:c?tot/c*100:0,wait:hsOf(id).filter(x=>x.statut==="En attente").reduce((a,x)=>a+x.h,0)}}
+const activeDel=d=>d.debut<=today&&d.fin>=today&&!d.rev;
+const delegFrom=()=>st.dels.filter(d=>d.to===me().id&&activeDel(d)).map(d=>d.from);
+const canDecide=emp=>{const m=byId[emp].manager;return st.role==="manager"&&(m===me().id||delegFrom().includes(m))};
+const toValidate=()=>st.role==="manager"?st.reqs.filter(r=>r.statut==="En attente"&&canDecide(r.emp)):[];
+const hsToValidate=()=>st.role==="manager"?st.hs.filter(x=>x.statut==="En attente"&&canDecide(x.emp)):[];
+const viaDel=emp=>byId[emp].manager!==me().id?byId[byId[emp].manager]:null;
 
 /* ---------- droits ---------- */
 function level(viewer,target){if(viewer.id===target.id)return"soi";if(st.role==="rh")return"rh";if(target.manager===viewer.id)return"manager";return"annuaire"}
 
 /* ---------- navigation ---------- */
-const VIEWS=[["accueil","Accueil"],["profil","Mon profil"],["conges","Congés"],["planning","Planning"],["annuaire","Annuaire"],["equipe","Mon équipe","manager"],["demandes","Suivi des demandes","rh"],["pilotage","Pilotage RH","rh"],["parametrage","Paramétrage","rh"],["journal","Journal d'audit","rh"],["recettes","Recettes","rh"]];
-const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&(!x[2]||x[2]===st.role)};
+const VIEWS=[["accueil","Accueil",0,"Mon espace"],["profil","Mon profil",0,"Mon espace"],["conges","Absences",0,"Mon espace"],["heures","Heures sup.","hs","Mon espace"],
+ ["gta","Tableau de bord GTA","mr","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
+ ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rh","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["recettes","Recettes","rh","Administration RH"]];
+const ICON={'accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
+const okRole=r=>!r||r===st.role||(r==="mr"&&(st.role==="manager"||st.role==="rh"))||(r==="hs"&&hsEligible(me()));
+const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&okRole(x[2])};
 function route(){const h=location.hash.slice(1);return allowed(h)?h:"accueil"}
 function render(){
   const p=me(),v=route();
   document.querySelectorAll(".roles button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.role===st.role));
-  $("who").innerHTML="<b>"+esc(full(p))+"</b>"+esc(p.poste)+" · "+esc(p.site);
-  const nv=toValidate().length,pend=st.reqs.filter(r=>r.statut==="En attente").length;
-  $("nav").innerHTML=VIEWS.filter(w=>!w[2]||w[2]===st.role).map(([k,l])=>'<a href="#'+k+'"'+(k===v?' aria-current="page"':"")+">"+l+(k==="conges"&&nv?'<span class="cnt">'+nv+"</span>":"")+(k==="demandes"&&pend?'<span class="cnt">'+pend+"</span>":"")+"</a>").join("");
-  $("main").innerHTML="<section>"+({accueil,profil,conges,planning,annuaire,equipe,demandes,pilotage,parametrage,journal,recettes})[v]()+"</section>";
+  $("who").innerHTML='<span class="av">'+esc(ini(p))+"</span><span><b>"+esc(full(p))+"</b>"+esc(p.poste)+" · "+esc(p.site)+"</span>";
+  const nv=toValidate().length,nh=hsToValidate().length,pend=st.reqs.filter(r=>r.statut==="En attente").length;let g="";
+  $("nav").innerHTML=VIEWS.filter(w=>okRole(w[2])).map(([k,l,,grp])=>{const h=grp!==g?'<div class="grp">'+grp+"</div>":"";g=grp;const n=k==="conges"?nv:k==="heures"?nh:k==="demandes"?pend:0;
+    return h+'<a href="#'+k+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+l+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join("");
+  $("main").innerHTML="<section>"+({accueil,profil,conges,heures,gta,planning,annuaire,equipe,demandes,pilotage,parametrage,journal,recettes})[v]()+"</section>";
   after[v]&&after[v]();
 }
 const after={};
 
 /* ---------- vues ---------- */
+const QI={abs:'<path d="M12 5v14M5 12h14"/>',hs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/>'};
+const qa=(h,l,i,pri)=>'<a href="#'+h+'"'+(pri?' class="pri"':"")+'><svg viewBox="0 0 24 24">'+QI[i]+"</svg>"+l+"</a>";
+function absentsOn(day,ids){return st.reqs.filter(r=>r.statut==="Validée"&&r.debut<=day&&r.fin>=day&&(!ids||ids.includes(r.emp)))}
 function accueil(){
-  const p=me(),b=bal(p.id),next=reqsOf(p.id).filter(r=>r.statut==="Validée"&&r.fin>=today).sort((a,c)=>a.debut<c.debut?-1:1)[0];
-  const tv=toValidate(),pend=st.reqs.filter(r=>r.statut==="En attente");
-  let task="";
-  if(st.role==="manager")task='<div class="card tint"><span class="lbl">À traiter</span><div class="big">'+tv.length+'<small>demande'+(tv.length>1?"s":"")+" à valider</small></div><p class=\"sub\">Demandes de congés de votre équipe en attente de votre décision.</p><a href=\"#conges\">Traiter les demandes</a></div>";
-  else if(st.role==="rh")task='<div class="card tint"><span class="lbl">Suivi</span><div class="big">'+pend.length+'<small>demandes en attente</small></div><p class="sub">Dans toute l\'entreprise, en attente d\'une décision manager.</p><a href="#demandes">Voir le suivi</a></div>';
-  else task='<div class="card tint"><span class="lbl">Mon manager</span><div style="display:flex;gap:12px;align-items:center;margin-top:8px"><span class="av">'+esc(ini(byId[p.manager]))+'</span><div><b>'+esc(full(byId[p.manager]))+'</b><div class="lbl">'+esc(byId[p.manager].poste)+'</div></div></div><p class="sub">Valide vos demandes de congés.</p></div>';
-  return '<div class="head"><div><h1>Bonjour '+esc(p.prenom)+'</h1><p class="sub">'+esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><a class="pri" style="padding:12px 18px;border-radius:8px;text-decoration:none;color:var(--brand-ink);background:var(--brand);font-weight:600" href="#conges">Poser un congé</a></div>'+
-  '<div class="g3"><div class="card"><span class="lbl">Congés payés disponibles</span><div class="big">'+num(b.dispo)+'<small>jours</small></div><p class="sub">'+num(b.solde)+' j de solde, dont '+num(b.wait)+' j en attente de validation.</p></div>'+
-  '<div class="card"><span class="lbl">Prochaine absence</span>'+(next?'<div class="big" style="font-size:22px">'+esc(fds(next.debut))+'</div><p class="sub">Jusqu\'au '+esc(fd(next.fin))+' · '+num(next.nb)+' j</p>':'<p class="sub">Aucune absence validée à venir.</p>')+'</div>'+task+'</div>'+
-  (st.role==="rh"?'<div class="card" style="margin-top:20px"><h2>Raccourcis RH</h2><div class="chips"><a class="chip" style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;text-decoration:none" href="#pilotage">Pilotage RH</a> <a class="chip" style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;text-decoration:none" href="#annuaire">Annuaire et fiches</a></div></div>':"");
+  const p=me(),b=bal(p.id),next=reqsOf(p.id).filter(r=>r.statut==="Validée"&&r.fin>=today&&typ(r)!=="TT").sort((a,c)=>a.debut<c.debut?-1:1)[0];
+  const rtt=eligible(p,"RTT")?balT(p.id,"RTT"):null,em=balT(p.id,"EM"),hc=hsEligible(p)?hsCount(p.id):null;
+  const mates=(st.role==="manager"?teamOf(p.id):P.filter(q=>q.manager===p.manager&&q.id!==p.id)).map(q=>q.id),abs=absentsOn(today,mates);
+  let side="";
+  if(st.role==="manager"){const tv=toValidate().length,th=hsToValidate().length;side='<div class="card" style="border-color:var(--signal);border-width:2px"><h2>À traiter</h2><div class="mini"><div><span>Demandes d\'absence</span><a href="#conges"><b>'+tv+"</b> à valider</a></div><div><span>Heures supplémentaires</span><a href=\"#heures\"><b>"+th+"</b> à valider</a></div>"+(delegFrom().length?'<div><span>Délégation reçue</span><span class="r">'+delegFrom().map(id=>esc(full(byId[id]))).join(", ")+"</span></div>":"")+"</div></div>"}
+  else if(st.role==="rh"){const risk=riskList(P).length,al=P.filter(q=>hsEligible(q)&&hsCount(q.id).pct>=80).length,old=st.reqs.filter(r=>r.statut==="En attente"&&daysSince(r.cree)>5).length;
+    side='<div class="card" style="border-color:var(--signal);border-width:2px"><h2>Alertes GTA</h2><div class="mini"><div><span>Soldes de congés à risque</span><a href="#gta"><b>'+risk+'</b> salariés</a></div><div><span>Contingent d\'heures sup. à 80 % et plus</span><a href="#gta"><b>'+al+'</b> salariés</a></div><div><span>Demandes en attente depuis plus de 5 jours</span><a href="#demandes"><b>'+old+"</b></a></div></div></div>"}
+  else side='<div class="card"><h2>Mon manager</h2><div style="display:flex;gap:12px;align-items:center"><span class="av">'+esc(ini(byId[p.manager]))+'</span><div><b>'+esc(full(byId[p.manager]))+'</b><div class="lbl">'+esc(byId[p.manager].poste)+"</div></div></div><p class=\"note\">Valide vos absences et vos heures supplémentaires.</p></div>";
+  const tile=(l,v,u,sub,key)=>'<div class="card'+(key?" tint":"")+'"><span class="lbl">'+l+'</span><div class="big">'+v+"<small>"+u+'</small></div><p class="sub">'+sub+"</p></div>";
+  return '<div class="head"><div><h1>Bonjour '+esc(p.prenom)+'</h1><p class="sub">'+esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><div class="qa">'+qa("conges","Poser une absence","abs",1)+(hc?qa("heures","Déclarer des heures sup.","hs"):"")+qa("planning","Planning","plan")+"</div></div>"+
+  '<div class="g3" style="margin-bottom:20px">'+tile("Congés payés disponibles",num(b.dispo),"j",num(b.wait)+" j en attente de validation")+
+  (rtt?tile("RTT disponibles "+today.slice(0,4),num(rtt.dispo),"j","sur "+num(rtt.right)+" j de droit annuel"):tile("Enfant malade "+today.slice(0,4),num(em.dispo),"j","sur "+num(em.right)+" j par an"))+
+  (hc?'<div class="card"><span class="lbl">Heures supplémentaires '+today.slice(0,4)+'</span><div class="big">'+num(hc.tot,1)+'<small>h</small></div><div class="meter"><i'+(hc.pct>=80?' class="al"':"")+' style="width:'+Math.min(100,hc.pct).toFixed(1)+'%"></i></div><p class="sub">'+num(hc.pct,0)+" % du contingent de "+hc.cont+" h"+(hc.wait?" · "+num(hc.wait,1)+" h en attente":"")+"</p></div>":tile("Prochaine absence",next?esc(fds(next.debut)):"Aucune","",next?TYPES[typ(next)].l+" jusqu'au "+esc(fd(next.fin)):"Aucune absence validée à venir."))+"</div>"+
+  '<div class="g2"><div class="card"><h2>'+(st.role==="manager"?"Mon équipe aujourd'hui":"Mes collègues aujourd'hui")+"</h2>"+(st.role==="rh"?'<p class="empty">'+absentsOn(today).length+' salariés absents aujourd\'hui dans l\'entreprise. <a href="#gta">Voir le tableau de bord GTA</a></p>':
+   (abs.length?'<div class="mini">'+abs.map(r=>"<div><span>"+esc(full(byId[r.emp]))+'</span><span class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+"</span></div>").join("")+"</div>":'<p class="empty">Tout le monde est présent aujourd\'hui.</p>')+'<p class="note">'+(mates.length-abs.length)+" présent"+(mates.length-abs.length>1?"s":"")+" sur "+mates.length+'. <a href="#planning">Voir le planning</a></p>')+"</div>"+side+"</div>";
 }
 function anc(s){const a=D(s),t=D(today);let m=(t.getFullYear()-a.getFullYear())*12+t.getMonth()-a.getMonth();if(t.getDate()<a.getDate())m--;const y=Math.floor(m/12);m%=12;return(y?y+" an"+(y>1?"s":""):"")+(y&&m?" et ":"")+(m||!y?m+" mois":"")}
 function age(s){const a=D(s),t=D(today);let y=t.getFullYear()-a.getFullYear();if(t<new Date(t.getFullYear(),a.getMonth(),a.getDate()))y--;return y}
@@ -327,7 +423,7 @@ function fiche(p,inDialog){
   if(lv!=="annuaire")emp+=row("Catégorie",esc(p.csp))+row("Contrat",esc(p.contrat)+" · "+esc(p.temps))+row("Date d'entrée",esc(fd(p.entree))+" ("+anc(p.entree)+")");
   else hidden.push("contrat","ancienneté");
   let rem="";if(lv==="soi"||lv==="rh")rem='<div class="sec"><h3>Rémunération</h3><dl class="dl">'+row("Salaire annuel brut",num(p.salaire,0)+" €")+"</dl></div>";else hidden.push("rémunération");
-  let cg="";if(lv!=="annuaire")cg='<div class="sec"><h3>Congés payés</h3><dl class="dl">'+row("Solde",num(b.solde)+" j")+row("En attente",num(b.wait)+" j")+row("En cours d'acquisition",num(b.acq)+" j")+"</dl></div>";else hidden.push("congés");
+  let cg="";if(lv!=="annuaire")cg='<div class="sec"><h3>Congés payés</h3><dl class="dl">'+row("Solde",num(b.solde)+" j")+row("En attente",num(b.wait)+" j")+row("En cours d'acquisition",num(b.acq)+" j")+(eligible(p,"RTT")?row("RTT disponibles",num(balT(p.id,"RTT").dispo)+" j"):"")+"</dl></div>";else hidden.push("congés");
   const why={soi:"Vous voyez toute votre fiche.",rh:"Rôle RH : accès à toute la fiche.",manager:"Vous êtes le manager de cette personne.",annuaire:"Vous voyez les informations de l'annuaire uniquement."}[lv];
   return '<div style="display:flex;gap:16px;align-items:center;margin-bottom:8px"><span class="av l">'+esc(ini(p))+'</span><div><h2 style="margin:0">'+esc(full(p))+'</h2><div class="lbl">'+esc(p.poste)+" · "+esc(p.dept)+"</div></div></div>"+
   '<div class="sec"><h3>Identité</h3><dl class="dl">'+id+'</dl></div><div class="sec"><h3>Emploi</h3><dl class="dl">'+emp+"</dl></div>"+rem+cg+
@@ -343,43 +439,56 @@ function reqLine(r,opts={}){
   if(opts.decide){const ov=P.filter(q=>q.manager===p.manager&&q.id!==p.id).filter(q=>reqsOf(q.id).some(x=>(x.statut==="Validée"||x.statut==="En attente")&&x.debut<=r.fin&&x.fin>=r.debut));
     if(ov.length)acts+='<div class="warn">Sur cette période, '+ov.length+' autre'+(ov.length>1?"s":"")+' membre'+(ov.length>1?"s":"")+' de l\'équipe '+(ov.length>1?"sont absents":"est absent")+' ou en attente : '+ov.map(q=>esc(full(q))).join(", ")+'. <a href="#planning">Voir le planning</a></div>'}
   if(opts.decide)acts+='<div class="acts" id="act'+r.id+'"><button class="pri" data-ok="'+r.id+'">Valider</button><button data-ko="'+r.id+'">Refuser</button></div><div class="acts" id="ref'+r.id+'" hidden><label style="flex:1 1 100%">Motif du refus (obligatoire)<textarea id="mot'+r.id+'"></textarea></label><button class="pri" data-koc="'+r.id+'">Confirmer le refus</button><button class="ghost" data-kox="'+r.id+'">Retour</button></div>';
-  return '<div class="rq"><div>'+(opts.who?'<div class="d">'+esc(full(p))+' <span class="lbl">· '+esc(p.poste)+"</span></div>":"")+'<div class="'+(opts.who?"m":"d")+'">'+(r.debut===r.fin?"Le "+esc(fd(r.debut)):"Du "+esc(fd(r.debut))+" au "+esc(fd(r.fin)))+esc(half)+" · <b>"+num(r.nb)+" j</b></div>"+
+  const dl=opts.who&&st.role==="manager"&&viaDel(r.emp)?'<span class="dele">par délégation de '+esc(full(viaDel(r.emp)))+"</span>":"";
+  return '<div class="rq"><div>'+(opts.who?'<div class="d">'+esc(full(p))+' <span class="lbl">· '+esc(p.poste)+"</span>"+dl+"</div>":"")+'<div class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+'</div><div class="'+(opts.who?"m":"d")+'">'+(r.debut===r.fin?"Le "+esc(fd(r.debut)):"Du "+esc(fd(r.debut))+" au "+esc(fd(r.fin)))+esc(half)+" · <b>"+num(r.nb)+" j</b></div>"+
   (r.comment?'<div class="m">« '+esc(r.comment)+" »</div>":"")+(r.statut==="Refusée"&&r.motif?'<div class="m">Motif du refus : '+esc(r.motif)+"</div>":"")+(r.par&&(r.statut==="Validée"||r.statut==="Refusée")&&byId[r.par]?'<div class="m">Décision de '+esc(full(byId[r.par]))+"</div>":"")+
   '</div><div><span class="bd '+cls+'">'+r.statut+"</span></div>"+acts+"</div>";
 }
+let ftype="CP";
+function typeCards(p){return'<div class="types" role="radiogroup" aria-label="Type d\'absence">'+["CP","RTT","TT","EM","FOR"].map(t=>{const el=eligible(p,t),bt=t==="CP"?{dispo:bal(p.id).dispo}:balT(p.id,t);
+  const sub=!el?whyNot(p,t):t==="TT"?cfg().ttMax+" j max. par semaine":t==="FOR"?"Sur accord du manager":num(bt.dispo)+" j disponible"+(bt.dispo>1?"s":"");
+  return'<label style="--tc:'+TYPES[t].c+'"><input type="radio" name="ft" value="'+t+'"'+(ftype===t&&el?" checked":"")+(el?"":" disabled")+'><span class="ty" style="--tc:'+TYPES[t].c+'">'+TYPES[t].l+"</span><small>"+esc(sub)+"</small></label>"}).join("")+"</div>"}
 function conges(){
   const p=me(),b=bal(p.id),mine=reqsOf(p.id).sort((a,c)=>a.debut<c.debut?1:-1),tv=toValidate(),per=period();
-  const c=cfg(),minD=S(addD(D(today),c.notice));
-  const form='<div class="card"><h2>Nouvelle demande</h2><form class="form" id="f" novalidate><div class="two"><label>Premier jour<input type="date" id="fa" min="'+minD+'"></label>'+(c.half?'<label>Début<select id="fpm"><option value="">Le matin</option><option value="1">L\'après-midi</option></select></label>':"<div></div>")+'</div>'+
-  '<div class="two"><label>Dernier jour<input type="date" id="fb" min="'+minD+'"></label>'+(c.half?'<label>Fin<select id="fam"><option value="">Le soir</option><option value="1">À midi</option></select></label>':"<div></div>")+'</div>'+
+  if(!eligible(p,ftype))ftype="CP";
+  const c=cfg(),minD=S(addD(D(today),c.notice)),halfOk=c.half&&(ftype==="CP"||ftype==="RTT");
+  const form='<div class="card"><h2>Nouvelle demande</h2><form class="form" id="f" novalidate>'+typeCards(p)+'<p class="rule" id="frule"></p><div class="two"><label>Premier jour<input type="date" id="fa" min="'+(ftype==="EM"?today:minD)+'"></label>'+(halfOk?'<label>Début<select id="fpm"><option value="">Le matin</option><option value="1">L\'après-midi</option></select></label>':"<div></div>")+'</div>'+
+  '<div class="two"><label>Dernier jour<input type="date" id="fb" min="'+(ftype==="EM"?today:minD)+'"></label>'+(halfOk?'<label>Fin<select id="fam"><option value="">Le soir</option><option value="1">À midi</option></select></label>':"<div></div>")+'</div>'+
   '<label>Commentaire pour votre manager (facultatif)<input id="fc" maxlength="140" placeholder="Ex. vacances en famille"></label><div class="calc" id="calc">Choisissez vos dates pour voir le nombre de jours décomptés.</div><div class="err" id="ferr" role="alert"></div><div><button class="pri" type="submit">Envoyer à '+esc(full(byId[p.manager]))+"</button></div></form></div>";
-  const soldes='<div class="bal"><div class="key"><span class="lbl">Disponible pour une demande</span><div class="v">'+num(b.dispo)+' j</div></div><div><span class="lbl">Solde '+plab(per.y-1)+'</span><div class="v">'+num(b.solde)+' j</div></div><div><span class="lbl">En attente</span><div class="v">'+num(b.wait)+' j</div></div><div><span class="lbl">Acquis '+plab(per.y)+'</span><div class="v">'+num(b.acq)+" j</div></div></div>"+
+  const soldes='<h2>Congés payés</h2><div class="bal"><div class="key"><span class="lbl">Disponible pour une demande</span><div class="v">'+num(b.dispo)+' j</div></div><div><span class="lbl">Solde '+plab(per.y-1)+'</span><div class="v">'+num(b.solde)+' j</div></div><div><span class="lbl">En attente</span><div class="v">'+num(b.wait)+' j</div></div><div><span class="lbl">Acquis '+plab(per.y)+'</span><div class="v">'+num(b.acq)+" j</div></div></div>"+
   '<p class="note">'+num(c.rate*12)+' jours ouvrés par an, acquis à raison de '+num(c.rate)+' j par mois du 1er '+MOIS[c.start]+' au '+new Date(2001,c.start,0).getDate()+' '+MOIS[(c.start+11)%12]+'. Les jours acquis sur la période en cours seront utilisables à partir du 1er '+MOIS[c.start]+' '+(per.y+1)+"."+(c.notice?" Délai de prévenance : "+c.notice+" jours.":"")+(c.maxReq?" Maximum "+c.maxReq+" jours ouvrés par demande.":"")+"</p>";
   const valid=st.role==="manager"?'<div class="card" style="margin-bottom:20px;border-color:var(--signal);border-width:2px"><h2>À valider '+(tv.length?'<span class="cnt">'+tv.length+"</span>":"")+"</h2>"+(tv.length?tv.map(r=>reqLine(r,{who:true,decide:true})).join(""):'<p class="empty">Aucune demande en attente. Votre équipe est à jour.</p>')+"</div>":"";
-  return '<div class="head"><div><h1>Congés</h1><p class="sub">Posez vos congés payés et suivez vos demandes.</p></div></div>'+valid+
-  '<div class="g2"><div class="stack"><div class="card">'+soldes+"</div>"+form+'</div><div class="card"><h2>Mes demandes</h2>'+(mine.length?mine.map(r=>reqLine(r,{cancel:true})).join(""):'<p class="empty">Aucune demande pour l\'instant.</p>')+"</div></div>";
+  return '<div class="head"><div><h1>Absences</h1><p class="sub">Posez une absence, suivez vos demandes et vos soldes.</p></div></div>'+valid+
+  '<div class="g2"><div class="stack">'+form+'<div class="card">'+soldes+'</div></div><div class="card"><h2>Mes demandes</h2>'+(mine.length?mine.map(r=>reqLine(r,{cancel:true})).join(""):'<p class="empty">Aucune demande pour l\'instant.</p>')+"</div></div>";
 }
 const hv=i=>!!($(i)&&$(i).value);
+const RULES={CP:"Décompté de votre solde de congés payés.",RTT:"Décompté de vos RTT de l'année civile.",TT:"Pas de solde : {tt} jours de télétravail maximum par semaine.",EM:"{em} jours par an. Peut être posé pour aujourd'hui.",FOR:"Sans décompte de solde. Joignez le nom de la formation en commentaire."};
 after.conges=()=>{
+  const c0=cfg();$("frule").textContent=RULES[ftype].replace("{tt}",c0.ttMax).replace("{em}",c0.em);
+  document.querySelectorAll('input[name=ft]').forEach(x=>x.addEventListener("change",()=>{ftype=x.value;render()}));
   const f=$("f"),calc=()=>{const a=$("fa").value,b=$("fb").value||a;if(a&&!$("fb").value)$("fb").value=a;if(!a)return null;
     if(b<a){$("calc").textContent="La date de fin doit être après la date de début.";return null}
     const c=countDays(a,b,hv("fpm"),hv("fam"));
     $("calc").innerHTML="<b>"+num(c.n)+" jour"+(c.n>1?"s":"")+" ouvré"+(c.n>1?"s":"")+"</b> décompté"+(c.n>1?"s":"")+(c.h.length?" · férié"+(c.h.length>1?"s":"")+" non décompté"+(c.h.length>1?"s":"")+" : "+c.h.map(h=>esc(holi(h))+" ("+esc(fds(h))+")").join(", "):"")+". Week-ends exclus.";return c};
   ["fa","fb","fpm","fam"].filter(i=>$(i)).forEach(i=>$(i).addEventListener("change",()=>{$("ferr").textContent="";calc()}));
-  f.onsubmit=e=>{e.preventDefault();const a=$("fa").value,b=$("fb").value||a,pm=hv("fpm"),am=hv("fam"),er=$("ferr"),cf=cfg();
+  f.onsubmit=e=>{e.preventDefault();const a=$("fa").value,b=$("fb").value||a,pm=hv("fpm"),am=hv("fam"),er=$("ferr"),cf=cfg(),t=ftype,p=me();
     if(!a){er.textContent="Indiquez le premier jour du congé.";return}
     if(a<today){er.textContent="Impossible de poser un congé sur une date passée.";return}
-    if(cf.notice&&a<S(addD(D(today),cf.notice))){er.textContent="Les congés doivent être posés au moins "+cf.notice+" jours à l'avance (règle de l'entreprise). Premier jour possible : "+fd(S(addD(D(today),cf.notice)))+".";return}
+    if(t!=="EM"&&cf.notice&&a<S(addD(D(today),cf.notice))){er.textContent="Les congés doivent être posés au moins "+cf.notice+" jours à l'avance (règle de l'entreprise). Premier jour possible : "+fd(S(addD(D(today),cf.notice)))+".";return}
     if(b<a){er.textContent="La date de fin doit être après la date de début.";return}
     const c=countDays(a,b,pm,am);if(c.n<=0){er.textContent="Cette période ne contient aucun jour ouvré à décompter.";return}
-    if(cf.maxReq&&c.n>cf.maxReq){er.textContent="Une demande ne peut pas dépasser "+cf.maxReq+" jours ouvrés. Découpez-la en plusieurs demandes ou contactez les RH.";return}
-    const ov=reqsOf(me().id).find(r=>(r.statut==="En attente"||r.statut==="Validée")&&r.debut<=b&&r.fin>=a);
+    if(t==="CP"&&cf.maxReq&&c.n>cf.maxReq){er.textContent="Une demande ne peut pas dépasser "+cf.maxReq+" jours ouvrés. Découpez-la en plusieurs demandes ou contactez les RH.";return}
+    const ov=reqsOf(p.id).find(r=>(r.statut==="En attente"||r.statut==="Validée")&&r.debut<=b&&r.fin>=a);
     if(ov){er.textContent="Vous avez déjà une demande sur cette période (du "+fd(ov.debut)+" au "+fd(ov.fin)+", "+ov.statut.toLowerCase()+").";return}
-    const bl=bal(me().id);if(c.n>bl.dispo+cf.advance){er.textContent="Solde insuffisant : "+num(c.n)+" j demandés pour "+num(bl.dispo)+" j disponibles (demandes en attente déduites)"+(cf.advance?", avance autorisée de "+num(cf.advance)+" j comprise":"")+".";return}
-    st.reqs.push({id:st.next++,emp:me().id,debut:a,fin:b,pm,am,nb:c.n,comment:$("fc").value.trim(),statut:"En attente",cree:today,par:"",motif:""});
-    log("Demande créée",me().id,perTxt(st.reqs[st.reqs.length-1]));toast("Demande envoyée à "+full(byId[me().manager])+".");render()};
+    if(t==="CP"){const bl=bal(p.id);if(c.n>bl.dispo+cf.advance){er.textContent="Solde insuffisant : "+num(c.n)+" j demandés pour "+num(bl.dispo)+" j disponibles (demandes en attente déduites)"+(cf.advance?", avance autorisée de "+num(cf.advance)+" j comprise":"")+".";return}}
+    if(t==="RTT"||t==="EM"){const y=a.slice(0,4),bt=balT(p.id,t,y);if(c.n>bt.dispo){er.textContent="Solde insuffisant : "+num(c.n)+" j demandés pour "+num(bt.dispo)+" j "+(t==="RTT"?"de RTT":"d'enfant malade")+" disponibles "+(y===today.slice(0,4)?"cette année":"en "+y)+".";return}}
+    if(t==="TT"){const wk={};for(let d=D(a);S(d)<=b;d=addD(d,1))if(isWD(S(d))){const m=monday(S(d));wk[m]=(wk[m]||0)+1}
+      for(const m in wk){const used=reqsOf(p.id).filter(r=>typ(r)==="TT"&&(r.statut==="Validée"||r.statut==="En attente")).reduce((s,r)=>{let n=0;for(let d=D(r.debut);S(d)<=r.fin;d=addD(d,1))if(isWD(S(d))&&monday(S(d))===m)n++;return s+n},0);
+        if(used+wk[m]>cf.ttMax){er.textContent="Télétravail limité à "+cf.ttMax+" jour"+(cf.ttMax>1?"s":"")+" par semaine : vous en avez déjà "+used+" la semaine du "+fd(m)+".";return}}}
+    st.reqs.push({id:st.next++,type:t,emp:p.id,debut:a,fin:b,pm,am,nb:c.n,comment:$("fc").value.trim(),statut:"En attente",cree:today,par:"",motif:""});
+    log("Demande créée",p.id,perTxt(st.reqs[st.reqs.length-1]));toast("Demande envoyée à "+full(byId[p.manager])+".");render()};
 };
-function decide(id,ok,motif){const r=st.reqs.find(x=>x.id===id);r.statut=ok?"Validée":"Refusée";r.par=me().id;r.motif=motif||"";log(ok?"Demande validée":"Demande refusée",r.emp,perTxt(r)+(motif?" · motif : "+motif:""));toast(ok?"Demande de "+full(byId[r.emp])+" validée.":"Demande refusée, "+byId[r.emp].prenom+" est informé·e du motif.");render()}
+function decide(id,ok,motif){const r=st.reqs.find(x=>x.id===id),vd=viaDel(r.emp);r.statut=ok?"Validée":"Refusée";r.par=me().id;r.motif=motif||"";log(ok?"Demande validée":"Demande refusée",r.emp,perTxt(r)+(motif?" · motif : "+motif:"")+(vd?" · par délégation de "+full(vd):""));toast(ok?"Demande de "+full(byId[r.emp])+" validée.":"Demande refusée, "+byId[r.emp].prenom+" est informé·e du motif.");render()}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.cancel){const r=st.reqs.find(x=>x.id==d.cancel);r.statut="Annulée";r.par=me().id;log("Demande annulée",r.emp,perTxt(r));toast("Demande annulée.");render()}
   if(d.ok)decide(+d.ok,true);
@@ -406,22 +515,37 @@ function plist(){const t=norm(q.t);const r=P.filter(p=>(!q.d||p.dept===q.d)&&(!q
 after.annuaire=()=>{plist();$("qt").addEventListener("input",e=>{q.t=e.target.value;q.n=24;plist()});$("qd").onchange=e=>{q.d=e.target.value;q.n=24;plist()};$("qs").onchange=e=>{q.s=e.target.value;q.n=24;plist()};$("more").onclick=()=>{q.n+=24;plist()}};
 
 /* équipe */
-function equipe(){const t=teamOf(me().id);
+function equipe(){const t=teamOf(me().id),p=me(),mine=st.dels.filter(d=>d.from===p.id||d.to===p.id).sort((a,b)=>a.debut<b.debut?1:-1);
+  const cands=P.filter(q=>q.id!==p.id&&(q.id===p.manager||(q.manager===p.manager&&teamOf(q.id).length))).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+  const dstate=d=>d.rev?'<span class="bd ann">Révoquée</span>':d.fin<today?'<span class="bd ann">Terminée</span>':d.debut>today?'<span class="bd att">Programmée</span>':'<span class="bd val">Active</span>';
+  const dels='<div class="card" style="margin-top:20px"><h2>Délégation de validation</h2><p class="sub" style="margin:-4px 0 14px">Pendant votre absence, un autre manager valide les demandes de votre équipe. Tout est tracé au journal d\'audit.</p>'+
+  '<div class="g2"><form class="form" id="df" novalidate><label>Déléguer à<select id="dto">'+cands.map(q=>'<option value="'+q.id+'">'+esc(full(q))+" · "+esc(q.poste)+"</option>").join("")+'</select></label><div class="two"><label>Du<input type="date" id="dda" min="'+today+'"></label><label>Au<input type="date" id="ddb" min="'+today+'"></label></div><div class="err" id="derr" role="alert"></div><div><button class="pri" type="submit">Créer la délégation</button></div></form>'+
+  '<div>'+(mine.length?'<div class="mini">'+mine.map(d=>{const out=d.from===p.id;return'<div><span>'+(out?"Donnée à <b>"+esc(full(byId[d.to]))+"</b>":"Reçue de <b>"+esc(full(byId[d.from]))+"</b>")+'<br><span class="lbl">du '+esc(fd(d.debut))+" au "+esc(fd(d.fin))+'</span></span><span class="r">'+dstate(d)+(out&&!d.rev&&d.fin>=today?' <button class="ghost dng" style="min-height:36px;padding:4px 8px" data-drev="'+d.id+'">Révoquer</button>':"")+"</span></div>"}).join("")+"</div>":'<p class="empty">Aucune délégation.</p>')+"</div></div></div>";
   return '<div class="head"><div><h1>Mon équipe</h1><p class="sub">'+t.length+" personnes vous sont rattachées.</p></div></div>"+
   '<div class="card"><div class="scroll"><table><thead><tr><th>Collaborateur</th><th>Poste</th><th>Contrat</th><th style="text-align:right">Solde CP</th><th>Prochaine absence</th></tr></thead><tbody>'+
   t.map(p=>{const b=bal(p.id),nx=reqsOf(p.id).filter(r=>r.statut!=="Refusée"&&r.statut!=="Annulée"&&r.fin>=today).sort((a,c)=>a.debut<c.debut?-1:1)[0];
     return '<tr><td><button class="ghost" style="padding:4px 0;border:0;text-align:left;color:var(--link)" data-pid="'+p.id+'">'+esc(full(p))+"</button></td><td>"+esc(p.poste)+"</td><td>"+esc(p.contrat)+'</td><td class="n">'+num(b.solde)+" j</td><td>"+(nx?esc(fds(nx.debut))+' <span class="bd '+(nx.statut==="Validée"?"val":"att")+'">'+nx.statut+"</span>":'<span class="lbl">Aucune</span>')+"</td></tr>"}).join("")+
-  "</tbody></table></div></div>"}
+  "</tbody></table></div></div>"+dels}
+after.equipe=()=>{$("df").onsubmit=e=>{e.preventDefault();const to=$("dto").value,a=$("dda").value,b=$("ddb").value,er=$("derr");
+  if(!a||!b){er.textContent="Indiquez la période de délégation.";return}if(b<a){er.textContent="La date de fin doit être après la date de début.";return}
+  if(st.dels.some(d=>d.from===me().id&&!d.rev&&d.debut<=b&&d.fin>=a)){er.textContent="Une délégation existe déjà sur cette période.";return}
+  st.dels.push({id:st.dnext++,from:me().id,to,debut:a,fin:b,cree:today});log("Délégation créée",to,"Validations déléguées du "+fd(a)+" au "+fd(b));toast("Délégation créée pour "+full(byId[to])+".");render()}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-drev]");if(!b)return;const d=st.dels.find(x=>x.id==b.dataset.drev);d.rev=true;log("Délégation révoquée",d.to,"Délégation du "+fd(d.debut)+" au "+fd(d.fin));toast("Délégation révoquée.");render()});
 
 /* suivi RH */
 let fs="En attente";
 function demandes(){const list=st.reqs.filter(r=>!fs||r.statut===fs).sort((a,c)=>a.debut<c.debut?1:-1);
-  return '<div class="head"><div><h1>Suivi des demandes</h1><p class="sub">Toutes les demandes de congés de l\'entreprise. Les décisions appartiennent aux managers.</p></div></div>'+
+  const mal='<div class="card" style="margin-bottom:20px"><h2>Saisir un arrêt maladie</h2><form class="form" id="mf" novalidate><div class="two"><label>Salarié<input id="memp" list="mlist" placeholder="Nom ou prénom" autocomplete="off"><datalist id="mlist">'+P.map(p=>'<option value="'+esc(full(p))+" ("+p.id+')">').join("")+'</datalist></label><div class="two"><label>Du<input type="date" id="mda"></label><label>Au<input type="date" id="mdb"></label></div></div><div class="err" id="merr" role="alert"></div><div><button class="pri" type="submit">Enregistrer l\'arrêt</button></div></form><p class="note">À partir de l\'arrêt de travail reçu. Aucune validation manager : l\'absence apparaît aussitôt au planning.</p></div>';
+  return '<div class="head"><div><h1>Suivi des absences</h1><p class="sub">Toutes les demandes d\'absence de l\'entreprise. Les décisions appartiennent aux managers.</p></div></div>'+mal+
   '<div class="chips" style="margin-bottom:16px">'+["En attente","Validée","Refusée","Annulée",""].map(s=>'<button class="chip" data-fs="'+s+'" aria-pressed="'+(fs===s)+'">'+(s||"Toutes")+"</button>").join("")+"</div>"+
-  '<div class="card"><div class="scroll"><table><thead><tr><th>Collaborateur</th><th>Période</th><th style="text-align:right">Jours</th><th>Manager</th><th>Statut</th></tr></thead><tbody>'+
-  (list.length?list.map(r=>{const p=byId[r.emp];return'<tr><td><b>'+esc(full(p))+'</b><div class="lbl">'+esc(p.dept)+" · "+esc(p.site)+"</div></td><td>"+esc(fd(r.debut))+(r.fin!==r.debut?" → "+esc(fd(r.fin)):"")+'</td><td class="n">'+num(r.nb)+"</td><td>"+(byId[p.manager]?esc(full(byId[p.manager])):"—")+'</td><td><span class="bd '+{"En attente":"att","Validée":"val","Refusée":"ref","Annulée":"ann"}[r.statut]+'">'+r.statut+"</span></td></tr>"}).join(""):'<tr><td colspan="5" class="empty">Aucune demande avec ce statut.</td></tr>')+
+  '<div class="card"><div class="scroll"><table><thead><tr><th>Collaborateur</th><th>Type</th><th>Période</th><th style="text-align:right">Jours</th><th>Manager</th><th>Statut</th></tr></thead><tbody>'+
+  (list.length?list.map(r=>{const p=byId[r.emp];return'<tr><td><b>'+esc(full(p))+'</b><div class="lbl">'+esc(p.dept)+" · "+esc(p.site)+"</div></td><td><span class=\"ty\" style=\"--tc:"+TYPES[typ(r)].c+"\">"+TYPES[typ(r)].l+"</span></td><td>"+esc(fd(r.debut))+(r.fin!==r.debut?" → "+esc(fd(r.fin)):"")+'</td><td class="n">'+num(r.nb)+"</td><td>"+(byId[p.manager]?esc(full(byId[p.manager])):"—")+'</td><td><span class="bd '+{"En attente":"att","Validée":"val","Refusée":"ref","Annulée":"ann"}[r.statut]+'">'+r.statut+"</span></td></tr>"}).join(""):'<tr><td colspan="6" class="empty">Aucune demande avec ce statut.</td></tr>')+
   "</tbody></table></div></div>"}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(b){fs=b.dataset.fs;render()}});
+after.demandes=()=>{$("mf").onsubmit=e=>{e.preventDefault();const v=$("memp").value,m=v.match(/\((N\d+)\)$/),a=$("mda").value,b=$("mdb").value||a,er=$("merr");
+  if(!m||!byId[m[1]]){er.textContent="Choisissez un salarié dans la liste.";return}if(!a){er.textContent="Indiquez la date de début de l'arrêt.";return}if(b<a){er.textContent="La date de fin doit être après la date de début.";return}
+  const c=countDays(a,b);st.reqs.push({id:st.next++,type:"MAL",emp:m[1],debut:a,fin:b,pm:false,am:false,nb:c.n,comment:"Arrêt de travail reçu",statut:"Validée",cree:today,par:me().id,motif:"",past:a<today});
+  log("Arrêt maladie saisi",m[1],perTxt(st.reqs[st.reqs.length-1]));toast("Arrêt maladie enregistré pour "+full(byId[m[1]])+".");render()}};
 
 /* pilotage */
 const Y=N.stats.years;let py="2026";
@@ -471,20 +595,20 @@ function planRows(){const p=me();
   if(st.role==="manager")return[p,...teamOf(p.id)];
   const m=byId[pteam||N.personas.manager];return[m,...teamOf(m.id)]}
 function cellOf(id,s){const r=reqsOf(id).find(x=>(x.statut==="Validée"||x.statut==="En attente")&&x.debut<=s&&x.fin>=s);if(!r)return null;
-  return{k:r.statut==="Validée"?"v":"p",h:(s===r.debut&&r.pm)?" pmh":(s===r.fin&&r.am)?" amh":"",t:r.statut}}
+  return{k:r.statut==="Validée"?"v":"p",h:(s===r.debut&&r.pm)?" pmh":(s===r.fin&&r.am)?" amh":"",t:r.statut,ty:typ(r)}}
 function planning(){
   const t=D(today),m0=new Date(t.getFullYear(),t.getMonth()+pmo,1),y=m0.getFullYear(),mo=m0.getMonth(),n=new Date(y,mo+1,0).getDate();
   const days=[...Array(n)].map((_,i)=>S(new Date(y,mo,i+1))),rows=planRows(),WD=["D","L","M","M","J","V","S"];
   const sel=st.role==="rh"?'<label style="min-width:16em">Équipe de<select id="pt">'+MGRS.map(m=>'<option value="'+m.id+'"'+(m.id===(pteam||N.personas.manager)?" selected":"")+">"+esc(full(m))+" · "+esc(m.poste)+" ("+teamOf(m.id).length+")</option>").join("")+"</select></label>":"";
   const head="<tr><th></th>"+days.map(s=>{const d=D(s);return'<th class="'+(s===today?"tdy":"")+'">'+WD[d.getDay()]+"<br>"+d.getDate()+"</th>"}).join("")+"</tr>";
   const body=rows.map((p,i)=>"<tr><td class=\"nm\">"+esc(full(p))+"<small>"+(i===0?"Manager":esc(p.poste))+"</small></td>"+days.map(s=>{const w=D(s).getDay(),h=holi(s),c=cellOf(p.id,s);
-    let k=w%6===0?"we":h?"fe":"";let tt=h?h:"";if(c&&!k){k=c.k+c.h;tt=(c.t==="Validée"?"Congé validé":"Congé en attente")+(c.h?" (demi-journée)":"")}
-    return'<td class="c '+k+'"'+(tt?' title="'+esc(tt)+'"':"")+"></td>"}).join("")+"</tr>").join("");
+    let k=w%6===0?"we":h?"fe":"";let tt=h?h:"",sty="";if(c&&!k){k=c.k+c.h;tt=TYPES[c.ty].l+(c.t==="Validée"?"":" (en attente)")+(c.h?" (demi-journée)":"");if(c.k==="v")sty=' style="--tc:'+TYPES[c.ty].c+'"'}
+    return'<td class="c '+k+'"'+sty+(tt?' title="'+esc(tt)+'"':"")+"></td>"}).join("")+"</tr>").join("");
   const foot="<tr><td class=\"nm\">Présents</td>"+days.map(s=>{if(!isWD(s))return'<td class="c"></td>';const a=rows.filter(p=>{const c=cellOf(p.id,s);return c&&!c.h}).length,pr=rows.length-a;return'<td class="c'+(pr<rows.length/2?" low":"")+'">'+pr+"</td>"}).join("")+"</tr>";
   return'<div class="head"><div><h1>Planning des absences</h1><p class="sub">'+(st.role==="salarie"?"Les congés de votre équipe, pour vous organiser entre collègues.":st.role==="manager"?"Votre équipe, avant de valider une demande.":"Choisissez une équipe pour voir ses absences.")+"</p></div>"+sel+"</div>"+
   '<div class="card"><div class="ph"><button data-pm="-1" aria-label="Mois précédent">‹</button><span class="mo">'+esc(m0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><button data-pm="1" aria-label="Mois suivant">›</button>'+(pmo?'<button class="ghost" data-pm="0">Aujourd\'hui</button>':"")+"</div>"+
   '<div class="scroll plan"><table><thead>'+head+"</thead><tbody>"+body+"</tbody><tfoot>"+foot+"</tfoot></table></div>"+
-  '<div class="leg" style="margin:14px 0 0"><span><i class="sw" style="background:var(--brand)"></i>Congé validé</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--signal) 0 4px,#ffeb9c 4px 8px)"></i>En attente</span><span><i class="sw" style="background:#e1e6f2"></i>Jour férié</span><span><i class="sw" style="background:var(--panel)"></i>Week-end</span><span>Demi-case : demi-journée</span><span style="color:var(--ko);font-weight:600">Chiffre rouge : moins de la moitié de l\'équipe présente</span></div></div>'}
+  '<div class="leg" style="margin:14px 0 0"><span><i class="sw" style="background:var(--brand)"></i>Congés payés</span><span><i class="sw" style="background:#5b7be0"></i>RTT</span><span><i class="sw" style="background:#0f8b8d"></i>Télétravail</span><span><i class="sw" style="background:#c2410c"></i>Enfant malade</span><span><i class="sw" style="background:#7c3aed"></i>Formation</span><span><i class="sw" style="background:#b3261e"></i>Arrêt maladie</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--signal) 0 4px,#ffeb9c 4px 8px)"></i>En attente</span><span><i class="sw" style="background:#e1e6f2"></i>Jour férié</span><span><i class="sw" style="background:var(--panel)"></i>Week-end</span><span>Demi-case : demi-journée</span><span style="color:var(--ko);font-weight:600">Chiffre rouge : moins de la moitié de l\'équipe présente</span></div></div>'}
 after.planning=()=>{const s=$("pt");if(s)s.onchange=e=>{pteam=e.target.value;render()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(b){pmo=+b.dataset.pm===0?0:pmo+ +b.dataset.pm;render()}});
 
@@ -495,7 +619,11 @@ const FIELDS=[["rate","Acquisition mensuelle","Jours ouvrés acquis par mois tra
   ["notice","Délai de prévenance minimum","Nombre de jours entre la demande et le premier jour de congé. 0 = aucun délai.","n",0,90,1],
   ["maxReq","Maximum par demande","En jours ouvrés. 0 = pas de limite.","n",0,60,1],
   ["advance","Avance sur solde autorisée","Jours que le salarié peut poser au-delà de son solde. 0 = aucune avance.","n",0,10,.5],
-  ["pentecote","Lundi de Pentecôte travaillé","Journée de solidarité : le lundi de Pentecôte n'est plus férié et compte comme un jour ouvré.","b"]];
+  ["pentecote","Lundi de Pentecôte travaillé","Journée de solidarité : le lundi de Pentecôte n'est plus férié et compte comme un jour ouvré.","b"],
+  ["rttCadre","RTT des cadres","Jours de RTT par année civile.","n",0,25,1],["rttAM","RTT des agents de maîtrise","Jours de RTT par année civile. Employés et ouvriers : pas de RTT.","n",0,25,1],
+  ["ttMax","Télétravail par semaine","Nombre de jours maximum. Postes sur site (Production, Logistique) non éligibles.","n",0,5,1],
+  ["em","Enfant malade","Jours par an et par salarié.","n",0,10,1],["hsCont","Contingent d'heures supplémentaires","Heures par an et par salarié. Alerte à 80 %.","n",0,450,10],
+  ["riskSolde","Seuil de solde à risque","Jours de congés payés restants à moins de 6 mois de la fin de période.","n",0,30,1]];
 const fv=(k,v)=>k==="start"?MOIS[v]:typeof v==="boolean"?(v?"oui":"non"):num(v);
 function parametrage(){const c=cfg(),y=D(today).getFullYear();
   const hl=[y,y+1].map(yy=>'<div class="card tint"><h3 style="margin-bottom:8px">Jours fériés '+yy+'</h3><div class="hl">'+Object.entries(holidays(yy)).sort().map(([d,n])=>"<div><span>"+esc(n)+"</span><span>"+esc(fds(d))+"</span></div>").join("")+(c.pentecote?"<div><s>Lundi de Pentecôte</s><span>travaillé</span></div>":"")+"</div></div>").join("");
@@ -531,6 +659,57 @@ after.journal=()=>{jrows();$("jq").addEventListener("input",e=>{jq=e.target.valu
   $("jcopy").onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=["Date et heure;Auteur;Action;Concerné;Détail"].concat(jlist().map(l=>[l.ts.replace("T"," "),byId[l.actor]?full(byId[l.actor]):"",l.act,byId[l.target]?full(byId[l.target]):"",l.detail].map(q).join(";"))).join("\n");
     try{navigator.clipboard.writeText(csv).then(()=>toast("Journal copié : collez-le dans un tableur."),()=>toast("Le navigateur a refusé la copie."))}catch(e){toast("Le navigateur a refusé la copie.")}}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-jf]");if(b){jf=b.dataset.jf;jn=50;render()}});
+
+/* heures supplémentaires */
+function hsLine(x,decide){const p=byId[x.emp],dl=decide&&viaDel(x.emp)?'<span class="dele">par délégation de '+esc(full(viaDel(x.emp)))+"</span>":"",cls={"En attente":"att","Validée":"val","Refusée":"ref"}[x.statut];
+  return'<div class="rq"><div>'+(decide?'<div class="d">'+esc(full(p))+dl+"</div>":"")+'<div class="'+(decide?"m":"d")+'">'+num(x.h)+" h le "+esc(fd(x.date))+'</div><div class="m">'+esc(x.motif)+"</div>"+(x.statut==="Refusée"&&x.mot?'<div class="m">Motif du refus : '+esc(x.mot)+"</div>":"")+'</div><div><span class="bd '+cls+'">'+x.statut+"</span></div>"+
+  (decide?'<div class="acts" id="hact'+x.id+'"><button class="pri" data-hok="'+x.id+'">Valider</button><button data-hko="'+x.id+'">Refuser</button></div><div class="acts" id="href'+x.id+'" hidden><label style="flex:1 1 100%">Motif du refus (obligatoire)<textarea id="hmot'+x.id+'"></textarea></label><button class="pri" data-hkoc="'+x.id+'">Confirmer le refus</button></div>':"")+"</div>"}
+function heures(){const p=me(),hc=hsCount(p.id),mine=hsOf(p.id).sort((a,b)=>a.date<b.date?1:-1),tv=hsToValidate();
+  const valid=st.role==="manager"?'<div class="card" style="margin-bottom:20px;border-color:var(--signal);border-width:2px"><h2>À valider '+(tv.length?'<span class="cnt">'+tv.length+"</span>":"")+"</h2>"+(tv.length?tv.map(x=>hsLine(x,true)).join(""):'<p class="empty">Aucune déclaration en attente.</p>')+"</div>":"";
+  return'<div class="head"><div><h1>Heures supplémentaires</h1><p class="sub">Déclarez les heures effectuées au-delà de 35 h. Votre manager les valide.</p></div></div>'+valid+
+  '<div class="g2"><div class="stack"><div class="card"><h2>Déclarer des heures</h2><form class="form" id="hf" novalidate><div class="two"><label>Date<input type="date" id="hd" max="'+today+'"></label><label>Nombre d\'heures<input type="number" id="hh" min="0.5" max="8" step="0.5" placeholder="Ex. 2"></label></div><label>Motif<input id="hm" maxlength="120" placeholder="Ex. inventaire, remplacement d\'un collègue"></label><div class="err" id="herr" role="alert"></div><div><button class="pri" type="submit">Envoyer à '+esc(full(byId[p.manager]))+"</button></div></form></div>"+
+  '<div class="card"><h2>Mon compteur '+today.slice(0,4)+'</h2><div class="bal"><div class="key"><span class="lbl">Heures validées</span><div class="v">'+num(hc.tot,1)+' h</div></div><div><span class="lbl">Majorées à 25 %</span><div class="v">'+num(hc.h25,1)+' h</div></div><div><span class="lbl">Majorées à 50 %</span><div class="v">'+num(hc.h50,1)+' h</div></div></div><div class="meter"><i'+(hc.pct>=80?' class="al"':"")+' style="width:'+Math.min(100,hc.pct).toFixed(1)+'%"></i></div><p class="note">'+num(hc.pct,0)+" % du contingent annuel de "+hc.cont+" h"+(hc.pct>=80?' · <span class="alert">alerte contingent</span>':"")+". Les 8 premières heures supplémentaires d'une semaine sont majorées à 25 %, les suivantes à 50 %.</p></div></div>"+
+  '<div class="card"><h2>Mes déclarations</h2>'+(mine.length?mine.slice(0,30).map(x=>hsLine(x,false)).join(""):'<p class="empty">Aucune déclaration pour l\'instant.</p>')+"</div></div>"}
+after.heures=()=>{$("hf").onsubmit=e=>{e.preventDefault();const d=$("hd").value,h=Number($("hh").value),m=$("hm").value.trim(),er=$("herr");
+  if(!d){er.textContent="Indiquez la date des heures effectuées.";return}if(d>today){er.textContent="Impossible de déclarer des heures pour une date future.";return}
+  if(d<S(addD(D(today),-30))){er.textContent="Les heures se déclarent dans les 30 jours. Au-delà, contactez les RH.";return}
+  if(!h||h<.5||h>8||h*2!==Math.round(h*2)){er.textContent="Indiquez un nombre d'heures entre 0,5 et 8, par demi-heure.";return}
+  if(!m){er.textContent="Le motif est obligatoire.";return}
+  const x={id:st.hnext++,emp:me().id,date:d,h,motif:m,statut:"En attente",par:"",cree:today};st.hs.push(x);log("Heures sup. déclarées",me().id,hsTxt(x));toast("Déclaration envoyée à "+full(byId[me().manager])+".");render()}};
+function hsDecide(id,ok,mot){const x=st.hs.find(y=>y.id===id),vd=viaDel(x.emp);x.statut=ok?"Validée":"Refusée";x.par=me().id;x.mot=mot||"";log(ok?"Heures sup. validées":"Heures sup. refusées",x.emp,hsTxt(x)+(mot?" · motif : "+mot:"")+(vd?" · par délégation de "+full(vd):""));toast(ok?"Heures de "+full(byId[x.emp])+" validées.":"Déclaration refusée.");render()}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.hok)hsDecide(+d.hok,true);if(d.hko){$("hact"+d.hko).hidden=true;$("href"+d.hko).hidden=false;$("hmot"+d.hko).focus()}
+  if(d.hkoc){const m=$("hmot"+d.hkoc).value.trim();if(!m){$("hmot"+d.hkoc).setAttribute("aria-invalid","true");$("hmot"+d.hkoc).focus();return}hsDecide(+d.hkoc,false,m)}});
+
+/* tableau de bord GTA */
+let gsite="";
+const daysSince=s=>Math.round((D(today)-D(s))/864e5);
+function periodEnd(){const c=cfg(),y=period().y;return S(addD(new Date(y+1,c.start,1),-1))}
+function riskList(pop){const end=periodEnd(),months=(D(end)-D(today))/864e5/30.4;if(months>6)return[];return pop.map(p=>({p,s:bal(p.id).solde})).filter(x=>x.s>=cfg().riskSolde).sort((a,b)=>b.s-a.s)}
+function gta(){
+  const rh=st.role==="rh",pop=rh?P.filter(p=>!gsite||p.site===gsite):teamOf(me().id),ids=pop.map(p=>p.id),set=new Set(ids);
+  const absT=absentsOn(today,ids),mon=monday(today),week=[0,1,2,3,4].map(i=>S(addD(D(mon),i)));
+  const absW=st.reqs.filter(r=>r.statut==="Validée"&&set.has(r.emp)&&r.debut<=week[4]&&r.fin>=week[0]);
+  const pend=st.reqs.filter(r=>r.statut==="En attente"&&set.has(r.emp)).sort((a,b)=>a.cree<b.cree?-1:1);
+  const risk=riskList(pop),end=periodEnd();
+  const in30=S(addD(D(today),30)),up={};st.reqs.filter(r=>(r.statut==="Validée"||r.statut==="En attente")&&set.has(r.emp)&&r.fin>=today&&r.debut<=in30).forEach(r=>{up[TYPES[typ(r)].l]=(up[TYPES[typ(r)].l]||0)+countDays(r.debut<today?today:r.debut,r.fin>in30?in30:r.fin).n});
+  const mo=today.slice(0,7),hsM=st.hs.filter(x=>x.statut==="Validée"&&set.has(x.emp)&&x.date.slice(0,7)===mo).reduce((a,x)=>a+x.h,0);
+  const hsP=pop.filter(hsEligible).map(p=>({p,c:hsCount(p.id)})).filter(x=>x.c.tot>0).sort((a,b)=>b.c.tot-a.c.tot),hsAl=hsP.filter(x=>x.c.pct>=80);
+  const more=(n,k)=>n>k?'<p class="note">et '+(n-k)+" autre"+(n-k>1?"s":"")+"</p>":"";
+  const tyCol=Object.fromEntries(Object.values(TYPES).map(t=>[t.l,t.c]));
+  return'<div class="head"><div><h1>Tableau de bord GTA</h1><p class="sub">'+(rh?"Temps et absences de l'entreprise":"Temps et absences de votre équipe")+" · "+pop.length+" salarié"+(pop.length>1?"s":"")+" · au "+esc(fd(today))+"</p></div>"+
+  (rh?'<div class="chips" role="group" aria-label="Site">'+[["","Tous les sites"],...N.stats.sites.map(x=>[x,x])].map(([k,l])=>'<button class="chip" data-gsite="'+esc(k)+'" aria-pressed="'+(gsite===k)+'">'+esc(l)+"</button>").join("")+"</div>":"")+"</div>"+
+  '<div class="kpis"><div class="kpi"><span class="lbl">Absents aujourd\'hui</span><div class="v" id="k-abs">'+new Set(absT.map(r=>r.emp)).size+'</div><span class="c">sur '+pop.length+" · "+absW.length+" absence"+(absW.length>1?"s":"")+" cette semaine</span></div>"+
+  '<div class="kpi'+(pend.length?" key":"")+'"><span class="lbl">Demandes en attente</span><div class="v" id="k-pend">'+pend.length+'</div><span class="c">'+(pend.length?"la plus ancienne depuis "+daysSince(pend[0].cree)+" j":"rien en attente")+"</span></div>"+
+  '<div class="kpi"><span class="lbl">Soldes de congés à risque</span><div class="v" id="k-risk">'+risk.length+'</div><span class="c">'+cfg().riskSolde+" j ou plus à poser avant le "+esc(fd(end))+"</span></div>"+
+  '<div class="kpi"><span class="lbl">Heures sup. validées en '+esc(new Date().toLocaleDateString("fr-FR",{month:"long"}))+'</span><div class="v">'+num(hsM,1)+' h</div><span class="c'+(hsAl.length?" alert":"")+'">'+hsAl.length+" alerte"+(hsAl.length>1?"s":"")+" contingent</span></div></div>"+
+  '<div class="g2" style="margin-bottom:20px"><div class="card"><h2>Absents cette semaine</h2>'+(absW.length?'<div class="mini">'+absW.slice(0,10).map(r=>"<div><span><b>"+esc(full(byId[r.emp]))+'</b><br><span class="lbl">'+esc(fds(r.debut))+(r.fin!==r.debut?" → "+esc(fds(r.fin)):"")+'</span></span><span class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+"</span></div>").join("")+"</div>"+more(absW.length,10):'<p class="empty">Aucune absence cette semaine.</p>')+"</div>"+
+  '<div class="card"><h2>Absences des 30 prochains jours</h2><p class="lbl" style="margin:-6px 0 12px">En jours ouvrés, demandes validées et en attente</p>'+(Object.keys(up).length?bars(up,0,v=>num(v,1)+" j"):'<p class="empty">Aucune absence prévue.</p>')+"</div></div>"+
+  '<div class="g2" style="margin-bottom:20px"><div class="card"><h2>Demandes en attente</h2>'+(pend.length?'<div class="scroll"><table><thead><tr><th>Salarié</th><th>Type</th><th style="text-align:right">Attente</th></tr></thead><tbody>'+pend.slice(0,10).map(r=>{const a=daysSince(r.cree);return"<tr><td>"+esc(full(byId[r.emp]))+'</td><td><span class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+'</span></td><td class="n'+(a>5?" alert":"")+'">'+a+" j</td></tr>"}).join("")+"</tbody></table></div>"+more(pend.length,10):'<p class="empty">Aucune demande en attente.</p>')+"</div>"+
+  '<div class="card"><h2>Soldes de congés à risque</h2>'+(risk.length?'<div class="scroll"><table id="risk"><thead><tr><th>Salarié</th><th style="text-align:right">Solde</th><th style="text-align:right">Jours ouvrés restants</th></tr></thead><tbody>'+risk.slice(0,10).map(x=>"<tr><td>"+esc(full(x.p))+'<div class="lbl">'+esc(x.p.dept)+" · "+esc(x.p.site)+'</div></td><td class="n"><b>'+num(x.s)+' j</b></td><td class="n">'+countDays(today,end).n+" j</td></tr>").join("")+"</tbody></table></div>"+more(risk.length,10)+'<p class="note">Jours non posés au '+esc(fd(end))+" : à anticiper avec les managers.</p>":'<p class="empty">Aucun solde à risque.</p>')+"</div></div>"+
+  '<div class="card"><h2>Heures supplémentaires et contingent '+today.slice(0,4)+"</h2>"+(hsP.length?'<div class="bars">'+hsP.slice(0,12).map(x=>'<div class="br"><span>'+esc(full(x.p))+'</span><span class="t"><i'+(x.c.pct>=80?' style="background:var(--ko);width:':' style="width:')+Math.min(100,x.c.pct).toFixed(1)+'%"></i></span><em'+(x.c.pct>=80?' class="alert"':"")+">"+num(x.c.tot,0)+" h</em></div>").join("")+"</div>"+more(hsP.length,12)+'<p class="note">Barre pleine = contingent de '+cfg().hsCont+" h. En rouge : 80 % ou plus.</p>":'<p class="empty">Aucune heure supplémentaire cette année.</p>')+"</div>";
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gsite]");if(b){gsite=b.dataset.gsite;render()}});
 
 /* recettes */
 const RC=window.RECETTES||[];let rsel=RC[0]?RC[0].id:"",rf="";
