@@ -449,6 +449,28 @@ tr.rqhl td{background:color-mix(in srgb,var(--signal) 22%,var(--bg))}tr.rqhl:foc
 @media(max-width:1000px){.ccsum{grid-template-columns:repeat(2,minmax(0,1fr))}.ccr{grid-template-columns:1fr;gap:6px}.ccact{justify-content:flex-start}.ckh .nb2{display:none}.ckd{padding-left:0}}
 @media(max-width:560px){.cch,.ckh{flex-wrap:wrap;position:relative;padding-right:34px}.cch>.chev{position:absolute;right:16px;top:28px}.ckh>.chev{position:absolute;right:0;top:17px}.cbs{width:100%;justify-content:flex-start;padding-left:54px}.ckh .t{flex-basis:calc(100% - 40px)}.ckh .sv{margin-left:20px}}
 @media(prefers-reduced-motion:reduce){.fly,.mod.open .fly,.mod.open.closing .fly{transition:none;transform:none}}
+a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}a.btn:hover{border-color:var(--brand)}
+.simlay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+@media (max-width:1100px){.simlay{grid-template-columns:1fr}}
+.simper{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 14px}
+label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{width:18px;height:18px;min-height:0}
+.simpre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}.simpre button{min-height:34px;padding:3px 12px;font-size:13.5px}
+.simli{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:6px}
+.simli li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
+.simf{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.simf h3{margin:0;font:400 18px/1.2 var(--f-title)}
+.simg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.simg .simsk{grid-column:1/-1}
+.simsk{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 16px}.simsk legend{font-weight:600;font-size:14px;padding:0 4px}
+.simtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 6px}
+.simt{cursor:default}.simt.bad{border-left:4px solid var(--ko)}.simt.ok{border-left:4px solid var(--ok)}.simt b{font-size:28px}
+.simv{padding:12px 14px;border-radius:10px;margin:0 0 14px;font-size:14.5px}
+.simv.ok{background:color-mix(in srgb,var(--ok) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--ok) 35%,var(--bg))}
+.simv.ko{background:color-mix(in srgb,var(--ko) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--ko) 30%,var(--bg))}
+.simvg{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.simvg li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px}
+.simvg li.bad{box-shadow:inset 3px 0 0 var(--ko)}.simvg button{min-height:34px;padding:3px 12px;font-size:13.5px;flex:none}
+.simplan td.c{font-size:12.5px;text-align:center;font-weight:600}.simplan td.c.chg{text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:2px;text-underline-offset:3px}
+.simplan td.c.low{color:var(--ko);font-weight:800;background:color-mix(in srgb,var(--ko) 10%,var(--bg))}
+.simplan th.wk{border-left:2px solid var(--line)}.simplan th .mo{display:block;font-size:11px;color:var(--soft);text-transform:capitalize}
 </style>
 </head>
 <body>
@@ -611,15 +633,15 @@ function level(viewer,target){if(viewer.id===target.id)return"soi";if(isRH())ret
 
 /* ---------- navigation ---------- */
 const VIEWS=[["accueil","Accueil",0,"Mon espace"],["profil","Mon profil","self","Mon espace"],["conges","Absences","self","Mon espace"],["heures","Heures sup.","hs","Mon espace"],
- ["gta","Tableau de bord GTA","mr","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
+ ["gta","Tableau de bord GTA","mr","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["simul","Simulateur « et si ? »","mr","Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
  ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Centre de contrôle RH","admin","Projet"],["recettes","Recettes","admin","Projet"]];
-const ICON={'accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
+const ICON={'simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
 const okRole=r=>{const p=me(),ps=pseudo(p);if(!r)return true;if(r==="self")return!ps;if(r==="hs")return!ps&&hsEligible(p);if(r==="manager")return!ps&&isMgr();
   if(r==="mr")return isMgr()||isRH()||isDir();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
 const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&okRole(x[2])};
 const MODS=[["accueil","Accueil","Votre tableau de bord",["accueil"],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],
  ["moi","Mon espace","Profil, absences, heures",["profil","conges","heures"],'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
- ["temps","Temps et équipe","Planning, GTA, équipe",["gta","planning","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
+ ["temps","Temps et équipe","Planning, GTA, équipe",["gta","planning","simul","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
  ["rh","Administration RH","Suivi, pilotage, règles",["demandes","pilotage","parametrage","docs","journal"],'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],
  ["projet","Projet","Qualité et recette",["controles","recettes"],'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>']];
 const modOf=v=>MODS.find(m=>m[3].includes(v));
@@ -654,10 +676,106 @@ function render(){
   $("nav").innerHTML=MODS.map(([id,name,desc,views,ic])=>{const vs=views.filter(allowed);if(!vs.length)return"";const tot=vs.reduce((a,k)=>a+cnt(k),0),solo=id==="accueil";
     return'<div class="mod'+(cur[0]===id?" on":"")+(openMod===id?" open":"")+'" data-mod="'+id+'"><a class="mi" href="#'+(vs.includes(v)?v:vs[0])+'" data-l="'+esc(name)+'" aria-label="'+esc(name)+(tot?" ("+tot+" à traiter)":"")+'"'+(solo?"":' data-sub aria-expanded="'+(openMod===id)+'" aria-controls="fly-'+id+'"')+(cur[0]===id?' aria-current="true"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span class="ml" aria-hidden="true">'+esc(id==="rh"?"RH":id==="temps"?"Équipe":name)+"</span>"+(tot?'<span class="dot" aria-hidden="true">'+(tot>99?"99+":tot)+"</span>":"")+"</a>"+
       '<div class="fly'+(solo?" solo":"")+'" id="fly-'+id+'"><div class="pan"><div class="t"><b>'+esc(name)+"</b>"+(solo?"":"<span>"+esc(desc)+"</span>")+"</div>"+(solo?"":vs.map(k=>{const n=cnt(k);return'<a href="#'+k+'" data-l="'+esc(lab(k))+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+esc(lab(k))+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join(""))+"</div></div></div>"}).join("");
-  $("main").innerHTML="<section>"+({accueil,profil,conges,heures,gta,planning,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
+  $("main").innerHTML="<section>"+({accueil,profil,conges,heures,gta,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
   after[v]&&after[v]();
 }
 const after={};
+/* simulateur « et si ? » : rien n'est enregistré, tout est calculé dans le navigateur à partir des données visibles */
+const SIMT={CP:"Congés payés",RTT:"RTT",FOR:"Formation",MAL:"Arrêt maladie"};
+let sim={m:"",a:"",b:"",pend:true,pct:50,items:[],ft:"abs",seq:1,err:""};
+function simTeams(){if(isRH()||isAdmin()||isDir())return MGRS_();return[me(),...delegFrom().map(id=>byId[id])].filter(Boolean)}
+function simInit(){const T=simTeams();if(!T.length)return;if(!sim.m||!T.some(m=>m.id===sim.m)){sim.m=(T.find(m=>m.id===N.personas.manager)||T[0]).id;sim.items=[]}
+  if(!sim.a){sim.a=today;sim.b=S(addD(D(today),55))}}
+const simCrew=()=>teamOf(sim.m).filter(q=>q.entree),simAll=()=>[byId[sim.m],...simCrew()].filter(Boolean);
+const simCov=d=>sim.items.filter(x=>x.a<=d&&(x.b||"9999")>=d);
+function simOff(id,d,scen){if(offOn(id,d))return"v";if(!scen)return"";
+  if(sim.pend&&st.reqs.some(x=>x.emp===id&&x.statut==="En attente"&&!x.masked&&x.debut<=d&&x.fin>=d))return"p";
+  for(const x of simCov(d)){if(x.t==="abs"&&x.emp===id)return"h";if(x.t==="dep"&&x.emp===id)return"d"}return""}
+function simMins(d,scen){const o={};SKILLS.forEach(([k,,,,key])=>{o[k]=cfg()[key]||0});let pct=sim.pct;
+  if(scen)simCov(d).filter(x=>x.t==="pic").forEach(x=>{pct=Math.max(pct,x.pct);SKILLS.forEach(([k])=>{if(x.mins[k]!=null)o[k]=Math.max(o[k],x.mins[k])})});return{o,pct}}
+function simRun(scen){const all=simAll(),crew=simCrew(),tot=all.length,sk=SKILLS.filter(([k])=>crew.some(q=>skillsOf(q)[k])||sim.items.some(x=>x.t==="ren"&&x.sk.includes(k)));
+  return{tot,sk,days:wdays(sim.a,sim.b).map(d=>{const ren=scen?simCov(d).filter(x=>x.t==="ren"):[],{o,pct}=simMins(d,scen);
+    const pr=all.filter(q=>!simOff(q.id,d,scen)).length+ren.reduce((a,x)=>a+x.n,0),thr=Math.ceil(tot*pct/100),s={};
+    sk.forEach(([k])=>{s[k]={n:crew.filter(q=>(skillsOf(q)[k]||"")>=d&&!simOff(q.id,d,scen)).length+ren.filter(x=>x.sk.includes(k)).reduce((a,x)=>a+x.n,0),min:o[k]}});
+    return{d,pr,thr,s}})}}
+const simBadSk=x=>Object.values(x.s).some(v=>v.min&&v.n<v.min);
+/* solde à la date de l'absence : pour les congés payés, on ajoute ce qui sera acquis d'ici là ; pour les RTT, le droit de l'année concernée */
+function simSoldes(){const by={},mo=s=>+s.slice(0,4)*12+ +s.slice(5,7);sim.items.filter(x=>x.t==="abs"&&(x.ty==="CP"||x.ty==="RTT")).forEach(x=>{const k=x.emp+"|"+x.ty+"|"+(x.ty==="RTT"?x.a.slice(0,4):"");by[k]=by[k]||{n:0,a:x.a};by[k].n+=wdays(x.a,x.b).length;if(x.a<by[k].a)by[k].a=x.a});
+  return Object.entries(by).map(([k,{n,a}])=>{const[emp,ty,y]=k.split("|"),gain=ty==="CP"?Math.round(Math.max(0,mo(a)-mo(today))*cfg().rate*100)/100:0,dispo=ty==="CP"?Math.round((bal(emp).dispo+gain)*100)/100:(balT(emp,"RTT",y)||{dispo:0}).dispo,lim=ty==="CP"?-(cfg().advance||0):0;return{emp,ty,n,dispo,gain,over:dispo-n<lim,lim}})}
+function simDesc(x){const p=byId[x.emp],per=!x.b?"":x.a===x.b?"le "+fds(x.a):"du "+fds(x.a)+" au "+fds(x.b);
+  if(x.t==="abs")return"<b>"+esc(full(p))+"</b> absent"+(p.sexe==="F"?"e":"")+" ("+esc(SIMT[x.ty])+") "+esc(per)+" · "+wdays(x.a,x.b).length+" j";
+  if(x.t==="dep")return"<b>Départ "+esc(deN(full(p)))+"</b> à partir du "+esc(fds(x.a));
+  if(x.t==="ren")return"<b>Renfort de "+x.n+" personne"+(x.n>1?"s":"")+"</b>"+(x.sk.length?" ("+esc(x.sk.map(k=>SKILLS.find(s=>s[0]===k)[1]).join(", "))+")":"")+" "+esc(per);
+  return"<b>Pic d'activité</b> "+esc(per)+" : présence minimale "+x.pct+" %"+SKILLS.filter(([k])=>x.mins[k]!=null).map(([k,l])=>", "+esc(l)+" ≥ "+x.mins[k]).join("")}
+function simPreset(w){const crew=simCrew(),Y=+today.slice(0,4)+(today.slice(5)>"05-31"?1:0);sim.items=[];sim.err="";
+  if(w==="ete"){sim.a=Y+"-07-01";sim.b=Y+"-08-31";let d0=D(Y+"-07-01");while(d0.getDay()!==1)d0=addD(d0,1);
+    /* roulement en 3 vagues de 3 semaines : on évite d'envoyer ensemble les titulaires d'une même habilitation */
+    const hold=k=>crew.filter(q=>skillsOf(q)[k]).length,rar=q=>Math.min(99,...Object.keys(skillsOf(q)).map(hold)),W=[[],[],[]];
+    [...crew].sort((p,q)=>rar(p)-rar(q)).forEach(q=>{const ks=Object.keys(skillsOf(q)),cost=w=>w.filter(r=>ks.some(k=>skillsOf(r)[k])).length*100+w.length,w=W.reduce((b,x)=>cost(x)<cost(b)?x:b,W[0]);w.push(q)});
+    let st0=S(d0);W.forEach(w=>{const[a,b]=spanWD(st0,15);w.forEach(q=>sim.items.push({id:sim.seq++,t:"abs",emp:q.id,ty:"CP",a,b}));st0=addWD(b,1)})}
+  if(w==="pic"){const Yc=+today.slice(0,4),a=today>Yc+"-12-01"&&today<=Yc+"-12-20"?today:(today>Yc+"-12-20"?(Yc+1):Yc)+"-12-01",b=a.slice(0,4)+"-12-23";sim.a=a;sim.b=S(addD(D(b),14));
+    const mins={};SKILLS.forEach(([k,,,,key])=>{if(cfg()[key]&&crew.some(q=>skillsOf(q)[k]))mins[k]=cfg()[key]+1});sim.items.push({id:sim.seq++,t:"pic",a,b,pct:75,mins})}
+  if(w==="dep"){const cnt=k=>crew.filter(q=>skillsOf(q)[k]).length,cand=crew.filter(q=>Object.keys(skillsOf(q)).length).sort((p,q)=>Math.min(...Object.keys(skillsOf(p)).map(cnt))-Math.min(...Object.keys(skillsOf(q)).map(cnt)))[0]||crew[0];
+    if(cand){const a=addWD(today,22);sim.a=today;sim.b=S(addD(D(a),56));sim.items.push({id:sim.seq++,t:"dep",emp:cand.id,a})}}
+  render()}
+function simul(){simInit();const T=simTeams(),c=cfg(),crew=simCrew(),all=simAll(),A=simRun(false),B=simRun(true),m=byId[sim.m];
+  const cnt=(R,f)=>R.days.filter(f).length,u0=cnt(A,x=>x.pr<x.thr),u1=cnt(B,x=>x.pr<x.thr),s0=cnt(A,simBadSk),s1=cnt(B,simBadSk);
+  const avg=R=>R.days.length&&R.tot?Math.round(R.days.reduce((a,x)=>a+x.pr,0)/R.days.length/R.tot*100):100,so=simSoldes().filter(x=>x.over);
+  const tile=(l,a,b,s,bad)=>'<div class="cct simt'+(bad?" bad":b===a?"":" ok")+'"><span class="l">'+l+"</span><b>"+b+"</b><span class=\"s\">"+(a===b?"inchangé":"avant le scénario : "+a)+(s?" · "+s:"")+"</span></div>";
+  const sel=T.length>1?'<label style="min-width:16em">Équipe de<select id="simm">'+T.map(q=>'<option value="'+q.id+'"'+(q.id===sim.m?" selected":"")+">"+esc(full(q))+" · "+esc(q.poste)+" ("+teamOf(q.id).length+")</option>").join("")+"</select></label>":"";
+  const emps=all.map(q=>'<option value="'+q.id+'">'+esc(full(q))+"</option>").join(""),skc=SKILLS.filter(([k])=>A.sk.some(s=>s[0]===k)||true);
+  const fields=sim.ft==="abs"?'<label>Salarié<select id="sie">'+emps+'</select></label><label>Type<select id="sit">'+Object.entries(SIMT).map(([k,l])=>'<option value="'+k+'">'+l+"</option>").join("")+"</select></label>"+'<label>Du<input type="date" id="sia" value="'+sim.a+'"></label><label>Au<input type="date" id="sib" value="'+sim.a+'"></label>':
+    sim.ft==="dep"?'<label>Salarié<select id="sie">'+emps.replace('<option value="'+sim.m+'">','<option value="'+sim.m+'" disabled>')+'</select></label><label>Dernier jour de présence le<input type="date" id="sia" value="'+sim.a+'"></label>':
+    sim.ft==="ren"?'<label>Nombre de personnes<input type="number" id="sin" min="1" max="5" value="1"></label><fieldset class="simsk"><legend>Habilitations du renfort</legend>'+skc.map(([k,l])=>'<label class="ck"><input type="checkbox" value="'+k+'" name="sisk">'+esc(l)+"</label>").join("")+'</fieldset><label>Du<input type="date" id="sia" value="'+sim.a+'"></label><label>Au<input type="date" id="sib" value="'+sim.b+'"></label>':
+    '<label>Du<input type="date" id="sia" value="'+sim.a+'"></label><label>Au<input type="date" id="sib" value="'+sim.b+'"></label><label>Présence minimale (%)<input type="number" id="sip" min="10" max="100" step="5" value="75"></label>'+SKILLS.filter(([k])=>A.sk.some(s=>s[0]===k)).map(([k,l,,sN,key])=>'<label>Minimum '+esc(sN)+'<input type="number" class="simmin" data-k="'+k+'" min="0" max="10" value="'+((c[key]||0)+1)+'"></label>').join("");
+  const scen='<div class="card simc"><h2>Le scénario</h2><div class="simper"><label>Période étudiée du<input type="date" id="sima" value="'+sim.a+'"></label><label>au<input type="date" id="simb" value="'+sim.b+'"></label>'+
+    '<label class="ck"><input type="checkbox" id="simp"'+(sim.pend?" checked":"")+'>Compter les demandes en attente comme validées</label></div>'+
+    '<div class="simpre"><span class="lbl">Partir d\'un modèle :</span><button data-simpre="ete">Congés d\'été en roulement</button><button data-simpre="pic">Pic d\'activité de fin d\'année</button><button data-simpre="dep">Départ d\'un titulaire clé</button></div>'+
+    (sim.items.length?'<ul class="simli">'+sim.items.map(x=>'<li><span>'+simDesc(x)+'</span><button class="scx" data-simdel="'+x.id+'" aria-label="Retirer cette hypothèse">×</button></li>').join("")+'</ul><button class="ghost" data-simclr>Tout effacer</button>':'<p class="empty">Aucune hypothèse pour l\'instant : ajoutez-en une ou partez d\'un modèle.</p>')+
+    '<form class="form simf" id="simf" novalidate><h3>Ajouter une hypothèse</h3><div class="chips" role="group" aria-label="Type d\'hypothèse">'+[["abs","Une absence"],["dep","Un départ"],["ren","Un renfort"],["pic","Un pic d'activité"]].map(([k,l])=>'<button type="button" class="chip" data-simft="'+k+'" aria-pressed="'+(sim.ft===k)+'">'+l+"</button>").join("")+"</div>"+
+    '<div class="simg">'+fields+'</div><div class="err" id="simerr" role="alert">'+esc(sim.err)+'</div><div><button class="pri" type="submit">Ajouter au scénario</button></div></form></div>';
+  /* points de vigilance */
+  const vig=[];
+  B.sk.forEach(([k,l,s1,sN])=>{const bad=B.days.filter(x=>x.s[k].min&&x.s[k].n<x.s[k].min),was=A.days.filter(x=>x.s[k].min&&x.s[k].n<x.s[k].min).length;if(!bad.length)return;const def=Math.max(...bad.map(x=>x.s[k].min-x.s[k].n));
+    vig.push({bad:true,h:bad.length+" jour"+(bad.length>1?"s":"")+" sous le minimum de "+sN+" ("+esc(l)+")"+(was?" dont "+was+" déjà sans le scénario":"")+" : "+esc(dRange(bad.map(x=>x.d))),fix:'<button data-simfix="'+k+"|"+bad[0].d+"|"+bad[bad.length-1].d+"|"+def+'">Tester un renfort de '+def+" "+(def>1?sN:s1)+"</button>"})});
+  {const bad=B.days.filter(x=>x.pr<x.thr);if(bad.length)vig.push({bad:true,h:bad.length+" jour"+(bad.length>1?"s":"")+" sous l'effectif minimum ("+(B.days.find(x=>x.pr<x.thr)||{}).thr+" présents sur "+B.tot+") : "+esc(dRange(bad.map(x=>x.d)))})}
+  so.forEach(x=>vig.push({bad:true,h:esc(full(byId[x.emp]))+" : "+x.n+" j de "+(x.ty==="CP"?"congés payés":"RTT")+" simulés pour "+num(x.dispo)+" j disponibles"+(x.gain?" à cette date (dont "+num(x.gain)+" j acquis d'ici là)":"")+(x.lim?" (avance autorisée : "+(-x.lim)+" j)":"")}));
+  sim.items.filter(x=>x.t==="dep").forEach(x=>{const q=byId[x.emp],ks=Object.keys(skillsOf(q));ks.forEach(k=>{const n=crew.filter(r=>skillsOf(r)[k]).length,s=SKILLS.find(z=>z[0]===k);vig.push({bad:false,h:"Avec le départ "+esc(deN(full(q)))+", l'équipe passe de "+n+" à "+(n-1)+" "+(n-1>1?s[3]:s[2])+" ("+esc(s[1])+")."})})});
+  sim.items.filter(x=>x.t==="abs").forEach(x=>{const dup=wdays(x.a,x.b).filter(d=>offOn(x.emp,d));if(dup.length)vig.push({bad:false,h:esc(full(byId[x.emp]))+" est déjà absent"+(byId[x.emp].sexe==="F"?"e":"")+" "+esc(dRange(dup))+" : ces jours ne changent rien."})});
+  const ok=sim.items.length&&!vig.some(v=>v.bad);
+  const verdict=!sim.items.length?"":'<div class="simv '+(ok?"ok":"ko")+'" role="status"><b>'+(ok?"Le scénario tient.":"Le scénario met l'équipe en difficulté.")+"</b> "+(ok?"Aucun jour sous l'effectif minimum ni sous les minimums d'habilités, aucun solde dépassé.":vig.filter(v=>v.bad).length+" point"+(vig.filter(v=>v.bad).length>1?"s":"")+" à régler avant de décider.")+"</div>";
+  const res='<div class="card"><h2>Résultat</h2><p class="sub" style="margin:0 0 14px">Équipe de '+esc(full(m))+" · "+all.length+" personnes · "+B.days.length+" jours ouvrés du "+esc(fd(sim.a))+" au "+esc(fd(sim.b))+".</p>"+verdict+
+    '<div class="cctiles simtiles">'+tile("Jours sous l'effectif minimum",u0,u1,"seuil "+sim.pct+" % de l'équipe",u1>u0)+tile("Jours sous un minimum d'habilités",s0,s1,"",s1>s0)+tile("Présence moyenne",avg(A)+" %",avg(B)+" %","",avg(B)<avg(A)-10)+tile("Soldes dépassés",0,so.length,"congés payés et RTT simulés",so.length>0)+"</div>"+
+    (vig.length?'<h3 class="echs">Points de vigilance</h3><ul class="simvg">'+vig.map(v=>'<li class="'+(v.bad?"bad":"")+'"><span>'+v.h+"</span>"+(v.fix||"")+"</li>").join("")+"</ul>":"")+"</div>";
+  /* jour par jour */
+  const DW=["D","L","M","M","J","V","S"],cell=(a,b,low,unit)=>'<td class="c'+(low?" low":"")+(a!==b?" chg":"")+(b===undefined?"":"")+'" title="'+(a!==b?"Avant : "+a+" · avec le scénario : "+b:b+" "+unit)+(low?" · sous le minimum":"")+'">'+b+"</td>";
+  const hd="<tr><th></th>"+B.days.map((x,i)=>{const d=D(x.d),mo=i===0||x.d.slice(5,7)!==B.days[i-1].d.slice(5,7);return'<th class="'+(d.getDay()===1?"wk":"")+'">'+(mo?'<span class="mo">'+esc(d.toLocaleDateString("fr-FR",{month:"short"}))+"</span>":"")+DW[d.getDay()]+"<br>"+d.getDate()+"</th>"}).join("")+"</tr>";
+  const rows='<tr><td class="nm">Présents<small>sur '+B.tot+" · seuil selon la période</small></td>"+B.days.map((x,i)=>cell(A.days[i].pr,x.pr,x.pr<x.thr,"présents")).join("")+"</tr>"+
+    B.sk.map(([k,l,,sN])=>'<tr class="covr"><td class="nm">'+esc(sN.charAt(0).toUpperCase()+sN.slice(1))+"<small>"+esc(l)+"</small></td>"+B.days.map((x,i)=>cell(A.days[i].s[k].n,x.s[k].n,x.s[k].min&&x.s[k].n<x.s[k].min,"titulaires")).join("")+"</tr>").join("");
+  const grid='<div class="card"><h2>Jour par jour</h2><p class="note" style="margin:0 0 10px">Chaque case donne la valeur avec le scénario. En rouge : sous le minimum. Soulignée : différente de la situation actuelle (survolez pour comparer).</p><div class="scroll plan simplan"><table><thead>'+hd+"</thead><tbody>"+rows+"</tbody></table></div></div>";
+  return'<div class="head"><div><h1>Simulateur « et si ? »</h1><p class="sub">Testez un scénario avant de décider : congés d\'été, départ, renfort, pic d\'activité. Rien n\'est enregistré ni envoyé.</p></div>'+sel+"</div>"+
+    (crew.length?'<div class="simlay">'+scen+'<div class="simres">'+res+"</div></div>"+grid:'<p class="empty">Aucun membre d\'équipe à simuler.</p>')}
+after.simul=()=>{const on=(id,f)=>{const e=$(id);if(e)e.onchange=f};
+  on("simm",e=>{sim.m=e.target.value;sim.items=[];sim.err="";render()});
+  on("sima",e=>{const v=e.target.value;if(v){sim.a=v;if(sim.b<v)sim.b=v;if(Math.round((D(sim.b)-D(v))/864e5)>183)sim.b=S(addD(D(v),183));render()}});
+  on("simb",e=>{const v=e.target.value;if(v&&v>=sim.a){sim.b=Math.round((D(v)-D(sim.a))/864e5)>183?S(addD(D(sim.a),183)):v;render()}else render()});
+  on("simp",e=>{sim.pend=e.target.checked;render()})};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-simgo]");if(g&&g.dataset.simgo&&g.dataset.simgo!==sim.m){sim.m=g.dataset.simgo;sim.items=[]}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-simpre],[data-simdel],[data-simclr],[data-simft],[data-simfix]");if(!t)return;const d=t.dataset;
+  if(d.simpre)return simPreset(d.simpre);
+  if(d.simdel){sim.items=sim.items.filter(x=>x.id!=d.simdel);render();return}
+  if(d.simclr!==undefined){sim.items=[];render();return}
+  if(d.simft){sim.ft=d.simft;sim.err="";render();return}
+  if(d.simfix){const[k,a,b,n]=d.simfix.split("|");sim.items.push({id:sim.seq++,t:"ren",n:+n,sk:[k],a,b});render();toast("Renfort ajouté au scénario : le résultat est recalculé.")}});
+document.addEventListener("submit",e=>{if(e.target.id!=="simf")return;e.preventDefault();const v=id=>($(id)||{}).value,a=v("sia"),b=v("sib")||a;sim.err="";
+  if(!a||(sim.ft!=="dep"&&!b))sim.err="Indiquez les dates.";else if(b<a)sim.err="La date de fin est avant la date de début.";
+  else if(sim.ft!=="dep"&&!wdays(a,b).length)sim.err="Cette période ne contient aucun jour ouvré.";
+  if(!sim.err){if(sim.ft==="abs")sim.items.push({id:sim.seq++,t:"abs",emp:v("sie"),ty:v("sit"),a,b});
+    else if(sim.ft==="dep"){if(v("sie")===sim.m)sim.err="Le manager de l'équipe ne peut pas être retiré ici.";else sim.items.push({id:sim.seq++,t:"dep",emp:v("sie"),a:addWD(a,1)})}
+    else if(sim.ft==="ren"){const n=Math.min(5,Math.max(1,+v("sin")||1));sim.items.push({id:sim.seq++,t:"ren",n,sk:[...document.querySelectorAll("[name=sisk]:checked")].map(x=>x.value),a,b})}
+    else{const mins={};document.querySelectorAll(".simmin").forEach(x=>{if(x.value!=="")mins[x.dataset.k]=Math.max(0,Math.min(10,+x.value))});sim.items.push({id:sim.seq++,t:"pic",a,b,pct:Math.max(10,Math.min(100,+v("sip")||75)),mins})}}
+  if(!sim.err&&(a<sim.a||b>sim.b)){sim.a=a<sim.a?a:sim.a;sim.b=b>sim.b?b:sim.b;if(Math.round((D(sim.b)-D(sim.a))/864e5)>183)sim.b=S(addD(D(sim.a),183))}
+  render();if(!sim.err)toast("Hypothèse ajoutée : le résultat est recalculé.")});
 
 /* ---------- vues ---------- */
 const QI={doc:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',fold:'<path d="M3 6h7l2 2h9v11H3z"/>',abs:'<path d="M12 5v14M5 12h14"/>',hs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/>'};
@@ -994,7 +1112,7 @@ function planning(){
     return'<tr class="covr"><td class="nm">'+esc(sN.charAt(0).toUpperCase()+sN.slice(1))+"<small>"+esc(l)+" · minimum "+min+"</small></td>"+days.map(s=>{if(!isWD(s))return'<td class="c"></td>';
       const hold=crew.filter(q=>(skillsOf(q)[k]||"")>=s&&!offOn(q.id,s)),n=hold.length,w=hold.filter(q=>st.reqs.some(x=>x.emp===q.id&&x.statut==="En attente"&&x.debut<=s&&x.fin>=s)).length,risk=n>=min&&n-w<min;
       return'<td class="c'+(n<min?" low":risk?" risk":"")+'"'+(n<min?' title="Sous le minimum de '+min+'"':risk?' title="Passerait sous le minimum de '+min+' si les demandes en attente étaient validées"':"")+">"+n+(risk?"<i>!</i>":"")+"</td>"}).join("")+"</tr>"}).join("");
-  return'<div class="head"><div><h1>Planning des absences</h1><p class="sub">'+(!isRH()&&!R.has("manager")?"Les congés de votre équipe, pour vous organiser entre collègues.":st.role==="manager"?"Votre équipe, avant de valider une demande.":"Choisissez une équipe pour voir ses absences.")+"</p></div>"+sel+"</div>"+
+  return'<div class="head"><div><h1>Planning des absences</h1><p class="sub">'+(!isRH()&&!R.has("manager")?"Les congés de votre équipe, pour vous organiser entre collègues.":st.role==="manager"?"Votre équipe, avant de valider une demande.":"Choisissez une équipe pour voir ses absences.")+"</p></div>"+'<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">'+sel+(allowed("simul")?'<a class="btn ghost" href="#simul" data-simgo="'+esc((planRows()[0]||{}).id||"")+'">Simuler un scénario</a>':"")+"</div></div>"+
   '<div class="card"><div class="ph"><button data-pm="-1" aria-label="Mois précédent">‹</button><span class="mo">'+esc(m0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><button data-pm="1" aria-label="Mois suivant">›</button>'+(pmo?'<button class="ghost" data-pm="0">Aujourd\'hui</button>':"")+"</div>"+
   '<div class="scroll plan"><table><thead>'+head+"</thead><tbody>"+body+"</tbody><tfoot>"+foot+cov+"</tfoot></table></div>"+(cov?'<p class="note" style="margin:10px 0 0">Les dernières lignes comptent les titulaires d\'une habilitation valide présents dans l\'équipe (absences validées déduites). En rouge : sous le minimum fixé au paramétrage. En laiton avec « ! » : le minimum ne tiendrait plus si les demandes en attente étaient validées. La ligne « Présents » compte, elle, les demandes en attente comme des absences.</p>':"")+
   '<div class="leg" style="margin:14px 0 0"><span><i class="sw" style="background:var(--brand)"></i>Congés payés</span><span><i class="sw" style="background:#6f9468"></i>RTT</span><span><i class="sw" style="background:#3f7480"></i>Télétravail</span><span><i class="sw" style="background:#b5652f"></i>Enfant malade</span><span><i class="sw" style="background:#7d5a8c"></i>Formation</span><span><i class="sw" style="background:#a4372a"></i>Arrêt maladie</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#a8842f 0 3px,#ead8a6 3px 6px)"></i>En attente</span><span><i class="sw" style="background:repeating-linear-gradient(-45deg,#e4dccb 0 2px,#f3ede1 2px 5px)"></i>Jour férié</span><span><i class="sw" style="background:var(--panel)"></i>Week-end</span><span>Demi-case : demi-journée</span><span style="color:var(--ko);font-weight:600">Chiffre rouge : moins de la moitié de l\'équipe présente</span></div></div>'}
@@ -1258,7 +1376,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.
 const echGroup=k=>k==="vm"?"vm":k==="EP"||k==="BILAN"?"ent":"hab";
 function echeancier(where){const all=dueItems(P,90),staff=(isRH()||isAdmin())&&!viewAs,lim=S(addD(D(today),ech.h));
   const it=all.filter(x=>(ech.h===0?x.due<today:x.due<=lim)&&(!ech.t||echGroup(x.kind)===ech.t)),sites=[...new Set(P.map(p=>p.site))].filter(Boolean).sort();
-  const late=x=>x.due<today,band=x=>late(x)?0:x.due<=S(addD(D(today),30))?1:x.due<=S(addD(D(today),60))?2:3;
+  const late=x=>x.due<today||!!(x.planned&&x.planned<today),band=x=>late(x)?0:x.due<=S(addD(D(today),30))?1:x.due<=S(addD(D(today),60))?2:3;
   const plan='<p class="note" style="margin:0 0 6px">Toutes les échéances des 90 prochains jours, retards compris, quel que soit l\'horizon choisi plus haut.</p><div class="scroll"><table class="echplan"><thead><tr><th>Site</th><th>En retard</th><th>Sous 30 j</th><th>31 à 60 j</th><th>61 à 90 j</th><th>Déjà planifiées</th></tr></thead><tbody>'+
     sites.map(si=>{const a=all.filter(x=>x.p.site===si&&(!ech.t||echGroup(x.kind)===ech.t));return"<tr><td><b>"+esc(si)+"</b></td>"+[0,1,2,3].map(b=>{const n=a.filter(x=>band(x)===b).length;return'<td class="n'+(b===0&&n?" late":"")+'">'+n+"</td>"}).join("")+'<td class="n">'+a.filter(x=>x.planned).length+"</td></tr>"}).join("")+"</tbody></table></div>";
   const row=x=>{const n=Math.round((D(x.due)-D(today))/864e5),o=ech.open===x.key;
@@ -1266,7 +1384,7 @@ function echeancier(where){const all=dueItems(P,90),staff=(isRH()||isAdmin())&&!
       (x.planned?(x.planned<today?'<span class="bd ref">Date prévue dépassée ('+esc(fds(x.planned))+")</span>":'<span class="bd val">Planifié le '+esc(fds(x.planned))+"</span>"):'<span class="bd '+(late(x)?"ref":"att")+'">À planifier</span>')+"</td><td>"+
       (staff?(o?'<form class="echf" data-echk="'+x.key+'"><label>'+(ech.mode==="plan"?"Date prévue":x.kind==="EP"||x.kind==="BILAN"?"Réalisé le":"Renouvelé le")+'<input type="date" id="echd" required value="'+(ech.mode==="plan"?(x.planned||(x.due>today?x.due:S(addD(D(today),14)))):today)+'" '+(ech.mode==="plan"?'min="'+today+'"':'max="'+today+'"')+'></label><button class="pri" type="submit">Enregistrer</button><button type="button" class="ghost" data-echx>Annuler</button></form>':
         '<div class="echa"><button data-echp="'+x.key+'">'+(x.planned?"Replanifier":"Planifier")+'</button><button data-echr="'+x.key+'">'+(x.kind==="EP"||x.kind==="BILAN"?"Réalisé":"Renouvelé")+"</button></div>"):"")+"</td></tr>"};
-  const few=it.length<=15,bySite=sites.map(si=>{const L=it.filter(x=>x.p.site===si),nl=L.filter(x=>late(x)||(x.planned&&x.planned<today)).length;return L.length?'<details class="echd" data-echsite="'+esc(si)+'"'+(few||ech.sites.has(si)||L.some(x=>x.key===ech.open)?" open":"")+'><summary><span class="echs">'+esc(si)+'</span><span class="lbl">'+L.length+" échéance"+(L.length>1?"s":"")+(nl?' · <b class="late">'+nl+" en retard</b>":"")+" · "+L.filter(x=>x.planned).length+' planifiée'+(L.filter(x=>x.planned).length>1?"s":"")+'</span></summary><div class="scroll"><table><thead><tr><th>Salarié</th><th>Échéance de</th><th>Date</th><th>Statut</th><th></th></tr></thead><tbody>'+L.slice(0,60).map(row).join("")+"</tbody></table></div>"+(L.length>60?'<p class="note">et '+(L.length-60)+" autres.</p>":"")+"</details>":""}).join("");
+  const few=it.length<=15,bySite=sites.map(si=>{const L=it.filter(x=>x.p.site===si),nl=L.filter(late).length;return L.length?'<details class="echd" data-echsite="'+esc(si)+'"'+(few||ech.sites.has(si)||L.some(x=>x.key===ech.open)?" open":"")+'><summary><span class="echs">'+esc(si)+'</span><span class="lbl">'+L.length+" échéance"+(L.length>1?"s":"")+(nl?' · <b class="late">'+nl+" en retard</b>":"")+" · "+L.filter(x=>x.planned).length+' planifiée'+(L.filter(x=>x.planned).length>1?"s":"")+'</span></summary><div class="scroll"><table><thead><tr><th>Salarié</th><th>Échéance de</th><th>Date</th><th>Statut</th><th></th></tr></thead><tbody>'+L.slice(0,60).map(row).join("")+"</tbody></table></div>"+(L.length>60?'<p class="note">et '+(L.length-60)+" autres.</p>":"")+"</details>":""}).join("");
   return'<section class="card ech" id="exp"><div class="head" style="margin:0 0 6px"><div><h2 style="margin:0">Échéancier préventif</h2><p class="sub" style="margin:4px 0 0">Habilitations, visites médicales, entretiens professionnels (tous les 2 ans) et bilans à 6 ans, avant qu\'ils ne deviennent des anomalies.</p></div></div>'+
    '<div class="ccbar"><div class="chips" role="group" aria-label="Horizon">'+[[0,"En retard"],[30,"Sous 30 jours"],[60,"Sous 60 jours"],[90,"Sous 90 jours"]].map(([h,l])=>'<button class="chip" data-echh="'+h+'" aria-pressed="'+(ech.h===h)+'">'+l+"</button>").join("")+'</div><div class="chips" role="group" aria-label="Type">'+[["","Tout"],["hab","Habilitations"],["vm","Visites médicales"],["ent","Entretiens"]].map(([k,l])=>'<button class="chip" data-echt="'+k+'" aria-pressed="'+(ech.t===k)+'">'+l+"</button>").join("")+"</div></div>"+
    '<h3 class="echs">Plan de renouvellement par site <span class="lbl">· 90 prochains jours</span></h3>'+plan+(it.length?bySite:'<p class="empty ok">Aucune échéance sur cet horizon.</p>')+"</section>"}
