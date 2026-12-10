@@ -450,7 +450,8 @@ begin
   if new.obtenu > sirh.today() then raise exception 'La date d''obtention ne peut pas être dans le futur.'; end if;
   if new.planned is not null and new.planned < sirh.today() and (tg_op = 'INSERT' or new.planned is distinct from old.planned)
     then raise exception 'La date planifiée ne peut pas être dans le passé.'; end if;
-  if new.expire > new.obtenu + interval '6 years' then raise exception 'Durée de validité trop longue.'; end if;
+  if new.expire > new.obtenu + make_interval(years => case new.kind when 'caces' then 5 when 'elec' then 3 when 'sst' then 2 else 5 end) + interval '31 days'
+    then raise exception 'Durée de validité trop longue pour ce titre.'; end if;
   new.par := sirh.me(); return new;
 end $$;
 drop trigger if exists hab_check on sirh.habilitations;
@@ -462,6 +463,7 @@ begin
   if new.planned is not null and new.planned < sirh.today() and (tg_op = 'INSERT' or new.planned is distinct from old.planned)
     then raise exception 'La date planifiée ne peut pas être dans le passé.'; end if;
   if tg_op = 'UPDATE' and old.date is not null and new.date is distinct from old.date then raise exception 'Un entretien réalisé ne se modifie pas.'; end if;
+  if tg_op = 'UPDATE' and (new.emp, new.kind) is distinct from (old.emp, old.kind) then raise exception 'Le salarié et le type d''un entretien ne se modifient pas.'; end if;
   new.par := sirh.me(); return new;
 end $$;
 drop trigger if exists ent_check on sirh.entretiens;
