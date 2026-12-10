@@ -294,6 +294,7 @@ begin
   truncate absences, heures_sup, delegations, documents, doc_requests, audit_log restart identity;
   delete from settings where true;
   delete from sirh_auth.attempts where true;
+  delete from prefs where true;
   insert into absences select * from jsonb_populate_recordset(null::absences, s->'absences');
   insert into heures_sup select * from jsonb_populate_recordset(null::heures_sup, s->'heures_sup');
   insert into delegations select * from jsonb_populate_recordset(null::delegations, s->'delegations');
@@ -345,3 +346,27 @@ create or replace function sirh.delegators() returns setof text language sql sta
   select from_emp from delegations where to_emp = sirh.me() and not rev and debut <= sirh.today() and fin >= sirh.today() $$;
 drop policy if exists hs_ins on sirh.heures_sup;
 create policy hs_ins on sirh.heures_sup for insert to authenticated with check ((emp = sirh.me() and statut = 'En attente' and date <= sirh.today()) or sirh.has_role('admin'));
+
+-- ---------- 5. tableau de bord personnalisable : préférences individuelles ----------
+create table if not exists sirh.prefs(emp text primary key, v jsonb not null, updated timestamptz not null default now());
+alter table sirh.prefs enable row level security;
+drop policy if exists prefs_own on sirh.prefs;
+create policy prefs_own on sirh.prefs for all to authenticated using (emp = sirh.me()) with check (emp = sirh.me());
+grant select, insert, update on sirh.prefs to authenticated;
+grant all on sirh.prefs to service_role;
+-- forme attendue : {"w":[{"id":"cp","s":"S"},…], "sc":["conges",…]} ; seuls des identifiants, jamais de données
+create or replace function sirh.check_prefs() returns trigger language plpgsql as $$
+begin
+  if octet_length(new.v::text) > 4000 or jsonb_typeof(new.v) <> 'object'
+     or exists(select 1 from jsonb_object_keys(new.v) k where k not in ('w','sc'))
+     or jsonb_typeof(coalesce(new.v->'w','[]')) <> 'array' or jsonb_typeof(coalesce(new.v->'sc','[]')) <> 'array'
+     or jsonb_array_length(coalesce(new.v->'w','[]')) > 30 or jsonb_array_length(coalesce(new.v->'sc','[]')) > 12
+     or exists(select 1 from jsonb_array_elements(coalesce(new.v->'w','[]')) x
+               where jsonb_typeof(x) <> 'object' or coalesce(x->>'id','') !~ '^[a-z][a-z-]{0,19}$' or coalesce(x->>'s','') not in ('S','M','L'))
+     or exists(select 1 from jsonb_array_elements(coalesce(new.v->'sc','[]')) x where jsonb_typeof(x) <> 'string' or (x#>>'{}') !~ '^[a-z][a-z-]{0,19}$')
+  then raise exception 'Préférences de tableau de bord invalides.'; end if;
+  new.updated := now();
+  return new;
+end $$;
+drop trigger if exists prefs_check on sirh.prefs;
+create trigger prefs_check before insert or update on sirh.prefs for each row execute function sirh.check_prefs();

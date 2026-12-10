@@ -297,6 +297,39 @@ header .hb{display:flex;gap:8px;align-items:center}
 a.who{color:inherit;text-decoration:none;border-radius:8px;padding:2px 6px}
 a.who:hover{background:#ffffff1a}
 @media(max-width:1100px){.who span:last-child{display:none}}
+/* tableau de bord */
+.wgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}
+.w-S{grid-column:span 2}.w-M{grid-column:span 3}.w-L{grid-column:1/-1}
+.w.key{border-color:var(--signal);border-width:2px}
+.w.bare{border:0;padding:0}
+.w .wb>h2{margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.w .doc{min-height:46px;padding:8px 10px}
+.cust{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:600;border:1px dashed var(--line);border-radius:8px;padding:8px 14px;color:var(--soft)}
+.cust:hover{color:var(--link);border-color:var(--brand)}
+.cust svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.dedit{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid var(--brand);background:color-mix(in srgb,var(--brand) 5%,var(--bg));border-radius:12px;padding:12px 16px;margin:-8px 0 20px}
+.dedit b{display:block;font-family:var(--f-title)}.dedit span{font-size:13px;color:var(--soft)}
+.dedit .acts{display:flex;flex-wrap:wrap;gap:8px}
+.dedit button{min-height:40px}
+.wgrid.editing .w{outline:2px dashed color-mix(in srgb,var(--brand) 35%,transparent);outline-offset:3px}
+.wgrid.editing .w.bare{padding:8px}
+.wt{display:flex;align-items:center;gap:4px;margin:-8px -8px 12px;padding:6px;border-radius:9px;background:var(--panel)}
+.wt button{min-height:34px;min-width:34px;padding:2px 8px;border:1px solid transparent;background:none;border-radius:7px;font-weight:700;color:var(--soft)}
+.wt button:hover:not(:disabled){background:var(--bg);border-color:var(--line);color:var(--ink)}
+.wt button:disabled{opacity:.35}
+.wt .wh{cursor:grab;touch-action:none;font-size:18px;color:var(--ink)}
+.wt .wn{flex:1;font-size:12.5px;font-weight:600;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:1px;background:var(--bg)}
+.wt .seg button{min-width:30px;min-height:30px;font-size:12px}
+.wt .seg button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink)}
+.wt .wx{color:var(--ko)}
+.w.drag{box-shadow:0 24px 48px -12px #14182b55;cursor:grabbing;opacity:.96;pointer-events:none;background:var(--bg)}
+.wph{border:2px dashed var(--brand);border-radius:12px;background:color-mix(in srgb,var(--brand) 6%,var(--bg))}
+.qa.edq a,.qa.edq button{position:relative;padding-right:34px}
+.scx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ko);font-weight:800;cursor:pointer}
+.qa.edq a.pri .scx{background:#ffffff33;color:#fff}
+@media(max-width:1100px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.w-S{grid-column:span 1}.w-M,.w-L{grid-column:1/-1}}
+@media(max-width:600px){.wgrid{grid-template-columns:minmax(0,1fr)}.w-S,.w-M,.w-L{grid-column:1/-1}}
 @media(max-width:1100px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}
   /* mobile : barre d'onglets en bas, sous-rubriques dans un panneau qui remonte */
@@ -436,15 +469,15 @@ const pseudo=p=>p.id==="ADMIN"||p.id==="RECETTE";
 async function loadAll(){
   const q=(t,sel="*",f)=>{let x=db.from(t).select(sel);if(f)x=f(x);return x.then(({data,error})=>{if(error){console.warn(t,error);return[]}return data})};
   const staff=U.roles.includes("rh")||U.roles.includes("admin"),dir=staff||U.roles.includes("direction");
-  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
-    staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([])]);
+  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa,pf]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
+    staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([]),q("prefs")]);
   const full_=Object.fromEntries(em.map(e=>[e.id,e])),priv=Object.fromEntries(pr.map(e=>[e.id,e]));
   P=an.map(a=>Object.assign({},a,full_[a.id]||{},priv[a.id]||{},{cp:full_[a.id]?Number(full_[a.id].cp):undefined,salaire:priv[a.id]?Number(priv[a.id].salaire):undefined})).sort((a,b)=>a.id<b.id?-1:1);
   byId=Object.fromEntries(P.map(p=>[p.id,p]));
   const um=U.meta||{};byId[U.emp]=byId[U.emp]||{id:U.emp,prenom:um.prenom||"Admin",nom:um.nom||"",poste:um.poste||"Administratrice SIRH",dept:"Administration",site:"Lyon",manager:null,csp:"Cadre",email:U.email};
   const num_=o=>{o.nb=Number(o.nb);return o};
   const reqs=ab.map(num_),ids=new Set(reqs.map(r=>r.id));ae.forEach(r=>{if(!ids.has(r.id))reqs.push(Object.assign(num_(r),{comment:"",par:"",motif:"",cree:r.debut,masked:true}))});
-  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse()};
+  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse(),prefs:(pf.find(x=>x.emp===U.emp)||{}).v||null};
   N.stats=(sa.find(x=>x.k==="main")||{}).v||null;setRoles()}
 async function reload(){await loadAll();render()}
 
@@ -526,24 +559,99 @@ const after={};
 const QI={doc:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',fold:'<path d="M3 6h7l2 2h9v11H3z"/>',abs:'<path d="M12 5v14M5 12h14"/>',hs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/>'};
 const qa=(h,l,i,pri)=>'<a href="#'+h+'"'+(pri?' class="pri"':"")+'><svg viewBox="0 0 24 24">'+QI[i]+"</svg>"+l+"</a>";
 function absentsOn(day,ids){return st.reqs.filter(r=>r.statut==="Validée"&&r.debut<=day&&r.fin>=day&&(!ids||ids.includes(r.emp)))}
+/* ---------- tableau de bord personnalisable ---------- */
+/* Chaque widget n'est proposé que si le rôle de la personne l'autorise (ok) ; les données restent filtrées par la base. */
+const tileW=(l,v,u,sub)=>'<span class="lbl">'+l+'</span><div class="big">'+v+"<small>"+u+'</small></div><p class="sub">'+sub+"</p>";
+const W={};
+[["cp","Congés payés disponibles","Votre solde et les jours en attente","S",()=>!pseudo(me()),()=>{const b=bal(me().id);return tileW("Congés payés disponibles",num(b.dispo),"j",num(b.wait)+" j en attente de validation")}],
+ ["rtt","RTT disponibles","Vos RTT de l'année civile","S",()=>!pseudo(me())&&eligible(me(),"RTT"),()=>{const r=balT(me().id,"RTT");return tileW("RTT disponibles "+today.slice(0,4),num(r.dispo),"j","sur "+num(r.right)+" j de droit annuel")}],
+ ["em","Enfant malade","Jours restants cette année","S",()=>!pseudo(me()),()=>{const r=balT(me().id,"EM");return tileW("Enfant malade "+today.slice(0,4),num(r.dispo),"j","sur "+num(r.right)+" j par an")}],
+ ["hs","Heures supplémentaires","Compteur et contingent annuel","S",()=>!pseudo(me())&&hsEligible(me()),()=>{const hc=hsCount(me().id);return'<span class="lbl">Heures supplémentaires '+today.slice(0,4)+'</span><div class="big">'+num(hc.tot,1)+'<small>h</small></div><div class="meter"><i'+(hc.pct>=80?' class="al"':"")+' style="width:'+Math.min(100,hc.pct).toFixed(1)+'%"></i></div><p class="sub">'+num(hc.pct,0)+" % du contingent de "+hc.cont+" h"+(hc.wait?" · "+num(hc.wait,1)+" h en attente":"")+"</p>"}],
+ ["next","Prochaine absence","Votre prochaine absence validée","S",()=>!pseudo(me()),()=>{const n=reqsOf(me().id).filter(r=>r.statut==="Validée"&&r.fin>=today&&typ(r)!=="TT").sort((a,c)=>a.debut<c.debut?-1:1)[0];return tileW("Prochaine absence",n?esc(fds(n.debut)):"Aucune","",n?TYPES[typ(n)].l+" jusqu'au "+esc(fd(n.fin)):"Aucune absence validée à venir.")}],
+ ["todo","À traiter","Absences et heures sup. à valider","M",()=>isMgr(),()=>{const tv=toValidate(),th=hsToValidate(),n=tv.length+th.length;return"<h2>À traiter "+(n?'<span class="cnt">'+n+"</span>":"")+"</h2>"+(n?tv.slice(0,3).map(r=>reqLine(r,{who:true,decide:true})).join("")+th.slice(0,2).map(x=>hsLine(x,true)).join("")+(tv.length>3||th.length>2?'<p class="note">'+(tv.length>3?'<a href="#conges">Toutes les absences ('+tv.length+")</a> ":"")+(th.length>2?'<a href="#heures">Toutes les heures sup. ('+th.length+")</a>":"")+"</p>":""):'<p class="empty">Rien à valider. Votre équipe est à jour.</p>')+(delegFrom().length?'<p class="note">Délégation reçue de '+delegFrom().map(id=>esc(full(byId[id]))).join(", ")+".</p>":"")},"key"],
+ ["mates","Présents aujourd'hui","Qui est absent dans votre équipe","M",()=>!pseudo(me()),()=>{const p=me(),mg=R.has("manager"),mates=(mg?teamOf(p.id):P.filter(q=>q.manager===p.manager&&q.id!==p.id)).map(q=>q.id),abs=absentsOn(today,mates);
+   return"<h2>"+(mg?"Mon équipe aujourd'hui":"Mes collègues aujourd'hui")+"</h2>"+(isRH()&&!mg?'<p class="empty">'+absentsOn(today).length+' salariés absents aujourd\'hui dans l\'entreprise. <a href="#gta">Voir le tableau de bord GTA</a></p>':
+   (abs.length?'<div class="mini">'+abs.map(r=>"<div><span>"+esc(full(byId[r.emp]))+'</span><span class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+"</span></div>").join("")+"</div>":'<p class="empty">Tout le monde est présent aujourd\'hui.</p>')+'<p class="note">'+(mates.length-abs.length)+" présent"+(mates.length-abs.length>1?"s":"")+" sur "+mates.length+'. <a href="#planning">Voir le planning</a></p>')}],
+ ["teamabs","Absences à venir de l'équipe","Les 14 prochains jours","M",()=>!pseudo(me())&&R.has("manager"),()=>{const ids=teamOf(me().id).map(q=>q.id),lim=S(addD(D(today),14)),L=st.reqs.filter(r=>ids.includes(r.emp)&&(r.statut==="Validée"||r.statut==="En attente")&&r.debut>today&&r.debut<=lim).sort((a,b)=>a.debut<b.debut?-1:1);
+   return"<h2>Absences à venir de l'équipe</h2>"+(L.length?'<div class="mini">'+L.slice(0,6).map(r=>"<div><span>"+esc(full(byId[r.emp]))+'<br><span class="lbl">'+esc(fds(r.debut))+(r.fin!==r.debut?" → "+esc(fds(r.fin)):"")+'</span></span><span class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+"</span></div>").join("")+"</div>":'<p class="empty">Aucune absence prévue dans les 14 prochains jours.</p>')+'<p class="note"><a href="#planning">Voir le planning</a></p>'}],
+ ["manager","Mon manager","La personne qui valide vos demandes","S",()=>!pseudo(me())&&!!byId[me().manager],()=>{const m=byId[me().manager];return'<h2>Mon manager</h2><div style="display:flex;gap:12px;align-items:center"><span class="av">'+esc(ini(m))+'</span><div><b>'+esc(full(m))+'</b><div class="lbl">'+esc(m.poste)+'</div></div></div><p class="note">Valide vos absences et vos heures supplémentaires.</p>'}],
+ ["mydemandes","Mes dernières demandes","Statut de vos 4 dernières demandes","M",()=>!pseudo(me()),()=>{const L=reqsOf(me().id).filter(r=>!r.masked).sort((a,b)=>(a.cree+a.debut)<(b.cree+b.debut)?1:-1).slice(0,4);return"<h2>Mes dernières demandes</h2>"+(L.length?L.map(r=>reqLine(r)).join(""):'<p class="empty">Aucune demande pour l\'instant.</p>')+'<p class="note"><a href="#conges">Toutes mes absences</a></p>'}],
+ ["mydocs","Mes documents récents","Les 4 derniers documents de votre dossier","M",()=>!pseudo(me()),()=>{const p=me(),L=docsOf(p).slice(0,4);return"<h2>Mes documents récents</h2>"+L.map(d=>'<button class="doc" data-dl="'+p.id+"|"+d.k+'"><span class="ic">PDF</span><span class="tx"><b>'+esc(d.t)+"</b><span>"+esc(fd(d.d))+'</span></span><span class="go">Télécharger</span></button>').join("")+'<p class="note"><a href="#profil" data-ftabgo="docs">Tout mon dossier</a></p>'}],
+ ["alertes","Alertes GTA","Soldes à risque, contingent, échéances","M",()=>isRH(),()=>{const risk=riskList(P).length,al=P.filter(q=>hsEligible(q)&&hsCount(q.id).pct>=80).length,old=st.reqs.filter(r=>r.statut==="En attente"&&daysSince(r.cree)>5).length;
+   return'<h2>Alertes GTA</h2><div class="mini"><div><span>Soldes de congés à risque</span><a href="#gta"><b>'+risk+'</b> salariés</a></div><div><span>Contingent d\'heures sup. à 80 % et plus</span><a href="#gta"><b>'+al+'</b> salariés</a></div><div><span>Demandes en attente depuis plus de 5 jours</span><a href="#demandes"><b>'+old+'</b></a></div><div><span>Habilitations et visites à renouveler (60 j)</span><a href="#docs"><b id="a-exp">'+expiring(P).length+'</b> documents</a></div><div><span>Demandes de documents</span><a href="#docs"><b>'+st.dreqs.filter(x=>x.statut==="En attente").length+"</b> à traiter</a></div></div>"},"key"],
+ ["rhpend","Demandes en attente","Toutes les équipes de l'entreprise","S",()=>isRH(),()=>{const n=st.reqs.filter(r=>r.statut==="En attente").length;return tileW("Demandes en attente",n,"",'toutes équipes · <a href="#demandes">Suivi des absences</a>')}],
+ ["effectif","Effectif","Effectif et absents du jour","S",()=>isRH()||isDir(),()=>{const n=P.filter(q=>!pseudo(q)).length;return tileW("Effectif",n,"salariés",absentsOn(today).length+' absents aujourd\'hui · <a href="#pilotage">Pilotage RH</a>')}],
+ ["adm-kpi","Indicateurs du projet","Comptes, incohérences, demandes, recette","L",()=>isAdmin(),()=>{const pend=st.reqs.filter(r=>r.statut==="En attente").length,ck=checks(),bad=ck.reduce((a,c)=>a+c.rows.length,0),rc=(window.RECETTES||[])[0];
+   return'<div class="kpis" style="margin:0"><div class="kpi"><span class="lbl">Comptes salariés</span><div class="v">'+P.length+'</div><span class="c">'+P.filter(p=>roleSet(p).has("manager")).length+" managers · "+P.filter(p=>p.dept==="RH").length+' RH</span></div>'+
+   '<div class="kpi'+(bad?" key":"")+'"><span class="lbl">Incohérences détectées</span><div class="v" id="k-bad">'+bad+'</div><span class="c">sur '+ck.length+' contrôles</span></div>'+
+   '<div class="kpi"><span class="lbl">Demandes en attente</span><div class="v">'+pend+'</div><span class="c">toutes équipes</span></div>'+
+   '<div class="kpi"><span class="lbl">Dernière recette</span><div class="v">'+(rc?esc(rc.recommandation):"—")+'</div><span class="c">'+(rc?esc(rc.id)+" · "+rc.ok+"/"+rc.total+" OK":"aucune")+"</span></div></div>"},"bare"],
+ ["adm-viewas","Voir le SIRH en tant que","Les quatre comptes de démonstration","M",()=>isAdmin(),()=>{const pb=k=>{const p=byId[CONF.personas[k]];return p?'<button class="doc" data-viewas="'+p.id+'"><span class="av">'+esc(ini(p))+'</span><span class="tx"><b>'+esc(full(p))+"</b><span>"+esc(p.poste)+" · "+{salarie:"salariée",manager:"manager",rh:"RH",direction:"direction"}[k]+'</span></span><span class="go">Voir en tant que</span></button>':""};
+   return'<h2>Voir le SIRH en tant que</h2><p class="sub" style="margin:-4px 0 10px">Vous voyez exactement ce que voit la personne. Pour quelqu\'un d\'autre : ouvrez sa fiche dans l\'annuaire ou avec la recherche (touche /).</p>'+["salarie","manager","rh","direction"].map(pb).join("")}],
+ ["adm-checks","Contrôles de cohérence","Le résultat des 14 contrôles","M",()=>isAdmin(),()=>'<h2>Contrôles</h2><div class="mini">'+checks().map(c=>'<div><span>'+esc(c.l)+'</span><a href="#controles" class="'+(c.rows.length?"alert":"")+'"><b>'+c.rows.length+"</b></a></div>").join("")+"</div>"]
+].forEach(([id,t,d,sz,ok,r,cls])=>W[id]={id,t,d,sz,ok,r,cls});
+const WORDER=Object.keys(W);
+/* raccourcis : actions et pages, filtrés par les droits */
+const SC={conges:["Poser une absence",QI.abs,()=>!pseudo(me()),1],heures:["Déclarer des heures sup.",QI.hs,()=>!pseudo(me())&&hsEligible(me())],
+  bulletin:["Dernier bulletin de paie",QI.doc,()=>!pseudo(me())],mesdocs:["Mes documents",QI.fold,()=>!pseudo(me())]};
+["planning","annuaire","equipe","gta","demandes","pilotage","parametrage","docs","journal","controles","recettes"].forEach(k=>SC[k]=[VIEWS.find(w=>w[0]===k)[1],ICON[k],()=>allowed(k)]);
+function scHtml(k,edit){const[l,ic,,pri]=SC[k],svg='<svg viewBox="0 0 24 24" aria-hidden="true">'+ic+"</svg>",x=edit?'<span class="scx" role="button" tabindex="0" data-scdel="'+k+'" aria-label="Retirer le raccourci '+esc(l)+'">×</span>':"";
+  if(k==="bulletin")return'<button data-dl="'+me().id+"|"+lastPay()+'"'+(edit?' class="ed"':"")+">"+svg+esc(l)+x+"</button>";
+  if(k==="mesdocs")return'<a href="#profil" data-ftabgo="docs"'+(edit?' class="ed"':"")+">"+svg+esc(l)+x+"</a>";
+  return'<a href="#'+k+'"'+(pri||edit?' class="'+(pri?"pri":"")+(edit?" ed":"")+'"':"")+">"+svg+esc(l)+x+"</a>"}
+function dashDefault(){const p=me(),ok=id=>W[id].ok();let ids;
+  if(pseudo(p))ids=["adm-kpi","adm-viewas","adm-checks"];
+  else{ids=["cp",ok("rtt")?"rtt":"em",isDir()&&!isRH()?"effectif":ok("hs")?"hs":"next"];if(isMgr())ids.push("todo");if(isRH())ids.push("alertes");ids.push("mates");if(!isMgr()&&!isRH())ids.push("manager")}
+  return{w:ids.filter(ok).map(id=>({id,s:W[id].sz})),sc:pseudo(p)?["controles","recettes","journal"]:["conges","heures","bulletin","mesdocs"]}}
+/* l'administratrice en « voir en tant que » voit la disposition par défaut de la personne, sans la modifier */
+const dashRO=()=>!!viewAs;
+function dashState(){const d=dashDefault(),v=!dashRO()&&st.prefs?st.prefs:d;
+  return{w:(v.w||[]).filter(x=>W[x.id]&&W[x.id].ok()).map(x=>({id:x.id,s:["S","M","L"].includes(x.s)?x.s:W[x.id].sz})),sc:(v.sc||[]).filter(k=>SC[k]&&SC[k][2]())}}
+let dashEdit=false;
+function dashSave(v){st.prefs=v;db.from("prefs").upsert({emp:U.emp,v}).then(({error})=>{if(error)fail(error)})}
 function accueil(){
-  if(pseudo(me()))return adminHome();
-  const p=me(),b=bal(p.id),next=reqsOf(p.id).filter(r=>r.statut==="Validée"&&r.fin>=today&&typ(r)!=="TT").sort((a,c)=>a.debut<c.debut?-1:1)[0];
-  const rtt=eligible(p,"RTT")?balT(p.id,"RTT"):null,em=balT(p.id,"EM"),hc=hsEligible(p)?hsCount(p.id):null;
-  const mgrV=R.has("manager"),mates=(mgrV?teamOf(p.id):P.filter(q=>q.manager===p.manager&&q.id!==p.id)).map(q=>q.id),abs=absentsOn(today,mates);
-  let side="";
-  if(isMgr()){const tv=toValidate(),th=hsToValidate();side='<div class="card" style="border-color:var(--signal);border-width:2px"><h2>À traiter '+(tv.length+th.length?'<span class="cnt">'+(tv.length+th.length)+"</span>":"")+"</h2>"+(tv.length+th.length?tv.slice(0,3).map(r=>reqLine(r,{who:true,decide:true})).join("")+th.slice(0,2).map(x=>hsLine(x,true)).join("")+(tv.length>3||th.length>2?'<p class="note">'+(tv.length>3?'<a href="#conges">Toutes les absences ('+tv.length+")</a> ":"")+(th.length>2?'<a href="#heures">Toutes les heures sup. ('+th.length+")</a>":"")+"</p>":""):'<p class="empty">Rien à valider. Votre équipe est à jour.</p>')+(delegFrom().length?'<p class="note">Délégation reçue de '+delegFrom().map(id=>esc(full(byId[id]))).join(", ")+".</p>":"")+"</div>"}
-  else if(isRH()){const risk=riskList(P).length,al=P.filter(q=>hsEligible(q)&&hsCount(q.id).pct>=80).length,old=st.reqs.filter(r=>r.statut==="En attente"&&daysSince(r.cree)>5).length;
-    side='<div class="card" style="border-color:var(--signal);border-width:2px"><h2>Alertes GTA</h2><div class="mini"><div><span>Soldes de congés à risque</span><a href="#gta"><b>'+risk+'</b> salariés</a></div><div><span>Contingent d\'heures sup. à 80 % et plus</span><a href="#gta"><b>'+al+'</b> salariés</a></div><div><span>Demandes en attente depuis plus de 5 jours</span><a href="#demandes"><b>'+old+'</b></a></div><div><span>Habilitations et visites à renouveler (60 j)</span><a href="#docs"><b id="a-exp">'+expiring(P).length+'</b> documents</a></div><div><span>Demandes de documents</span><a href="#docs"><b>'+st.dreqs.filter(x=>x.statut==="En attente").length+"</b> à traiter</a></div></div></div>"}
-  else side='<div class="card"><h2>Mon manager</h2><div style="display:flex;gap:12px;align-items:center"><span class="av">'+esc(ini(byId[p.manager]))+'</span><div><b>'+esc(full(byId[p.manager]))+'</b><div class="lbl">'+esc(byId[p.manager].poste)+"</div></div></div><p class=\"note\">Valide vos absences et vos heures supplémentaires.</p></div>";
-  const tile=(l,v,u,sub,key)=>'<div class="card'+(key?" tint":"")+'"><span class="lbl">'+l+'</span><div class="big">'+v+"<small>"+u+'</small></div><p class="sub">'+sub+"</p></div>";
-  return '<div class="head"><div><h1>Bonjour '+esc(p.prenom)+'</h1><p class="sub">'+esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</p></div><div class="qa">'+qa("conges","Poser une absence","abs",1)+(hc?qa("heures","Déclarer des heures sup.","hs"):"")+'<button data-dl="'+p.id+"|"+lastPay()+'"><svg viewBox="0 0 24 24">'+QI.doc+"</svg>Dernier bulletin de paie</button>"+'<a href="#profil" data-ftabgo="docs"><svg viewBox="0 0 24 24">'+QI.fold+"</svg>Mes documents</a></div></div>"+
-  '<div class="g3" style="margin-bottom:20px">'+tile("Congés payés disponibles",num(b.dispo),"j",num(b.wait)+" j en attente de validation")+
-  (rtt?tile("RTT disponibles "+today.slice(0,4),num(rtt.dispo),"j","sur "+num(rtt.right)+" j de droit annuel"):tile("Enfant malade "+today.slice(0,4),num(em.dispo),"j","sur "+num(em.right)+" j par an"))+
-  (hc?'<div class="card"><span class="lbl">Heures supplémentaires '+today.slice(0,4)+'</span><div class="big">'+num(hc.tot,1)+'<small>h</small></div><div class="meter"><i'+(hc.pct>=80?' class="al"':"")+' style="width:'+Math.min(100,hc.pct).toFixed(1)+'%"></i></div><p class="sub">'+num(hc.pct,0)+" % du contingent de "+hc.cont+" h"+(hc.wait?" · "+num(hc.wait,1)+" h en attente":"")+"</p></div>":tile("Prochaine absence",next?esc(fds(next.debut)):"Aucune","",next?TYPES[typ(next)].l+" jusqu'au "+esc(fd(next.fin)):"Aucune absence validée à venir."))+"</div>"+
-  '<div class="g2"><div class="card"><h2>'+(mgrV?"Mon équipe aujourd'hui":"Mes collègues aujourd'hui")+"</h2>"+(isRH()&&!mgrV?'<p class="empty">'+absentsOn(today).length+' salariés absents aujourd\'hui dans l\'entreprise. <a href="#gta">Voir le tableau de bord GTA</a></p>':
-   (abs.length?'<div class="mini">'+abs.map(r=>"<div><span>"+esc(full(byId[r.emp]))+'</span><span class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+"</span></div>").join("")+"</div>":'<p class="empty">Tout le monde est présent aujourd\'hui.</p>')+'<p class="note">'+(mates.length-abs.length)+" présent"+(mates.length-abs.length>1?"s":"")+" sur "+mates.length+'. <a href="#planning">Voir le planning</a></p>')+"</div>"+side+"</div>";
-}
+  const p=me(),ds=dashState(),ed=dashEdit&&!dashRO();
+  const sub=pseudo(p)?"Compte administratrice · accès à toutes les vues et à toutes les données.":esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+  const tools=dashRO()?"":ed?"":'<button class="ghost cust" id="dcust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Personnaliser</button>';
+  const bar=ed?'<div class="dedit" role="region" aria-label="Personnalisation du tableau de bord"><div><b>Personnalisation</b><span>Glissez les widgets par la poignée ⠿ pour les réorganiser, changez leur taille, ajoutez-en ou retirez-en. Tout est enregistré automatiquement, pour vous seul·e.</span></div><div class="acts"><button id="dwadd" class="pri">+ Ajouter un widget</button><button id="dscadd">+ Ajouter un raccourci</button><button id="dreset">Rétablir par défaut</button><button id="ddone">Terminer</button></div></div>':"";
+  const grid=ds.w.map((x,i)=>{const w=W[x.id];
+    const tb=ed?'<div class="wt"><button class="wh" data-drag aria-label="Déplacer « '+esc(w.t)+' » (glisser)" title="Glisser pour déplacer">⠿</button><span class="wn">'+esc(w.t)+'</span><span class="seg" role="group" aria-label="Taille">'+["S","M","L"].map(z=>'<button data-wsize="'+z+'" aria-pressed="'+(x.s===z)+'" title="'+{S:"Petit",M:"Moyen",L:"Large"}[z]+'">'+z+"</button>").join("")+'</span><button data-wmove="-1" aria-label="Monter « '+esc(w.t)+' »"'+(i?"":" disabled")+'>↑</button><button data-wmove="1" aria-label="Descendre « '+esc(w.t)+' »"'+(i<ds.w.length-1?"":" disabled")+'>↓</button><button class="wx" data-wdel aria-label="Retirer « '+esc(w.t)+' »">×</button></div>':"";
+    return'<div class="w w-'+x.s+(w.cls==="bare"?" bare":" card")+(w.cls==="key"?" key":"")+'" data-w="'+x.id+'">'+tb+'<div class="wb">'+w.r()+"</div></div>"}).join("");
+  return'<div class="head"><div><h1>Bonjour '+esc(p.prenom)+'</h1><p class="sub">'+sub+'</p></div><div class="qa'+(ed?" edq":"")+'">'+ds.sc.map(k=>scHtml(k,ed)).join("")+tools+"</div></div>"+bar+
+    '<div class="wgrid'+(ed?" editing":"")+'" id="wgrid">'+(grid||'<div class="card empty w w-L">Votre tableau de bord est vide. '+(dashRO()?"":'<button class="lk" id="dwadd2">Ajouter un widget</button>')+"</div>")+"</div>"}
+function dashMut(f){const ds=dashState();f(ds);dashSave({w:ds.w,sc:ds.sc});render()}
+function dashCatalog(kind){const ds=dashState();let items;
+  if(kind==="w")items=WORDER.filter(id=>W[id].ok()&&!ds.w.some(x=>x.id===id)).map(id=>'<button class="doc" data-wadd="'+id+'"><span class="tx"><b>'+esc(W[id].t)+"</b><span>"+esc(W[id].d)+'</span></span><span class="go">Ajouter</span></button>');
+  else items=Object.keys(SC).filter(k=>SC[k][2]()&&!ds.sc.includes(k)).map(k=>'<button class="doc" data-scadd="'+k+'"><span class="tx"><b>'+esc(SC[k][0])+'</b></span><span class="go">Ajouter</span></button>');
+  $("dlgc").innerHTML="<h2>"+(kind==="w"?"Ajouter un widget":"Ajouter un raccourci")+'</h2><p class="sub" style="margin:4px 0 12px">'+(kind==="w"?"Seuls les widgets autorisés pour votre rôle sont proposés.":"Actions et pages auxquelles votre rôle donne accès.")+'</p><div id="dcat">'+(items.join("")||'<p class="empty">Tout est déjà sur votre tableau de bord.</p>')+'</div><div style="margin-top:16px;display:flex;justify-content:flex-end"><button id="close">Fermer</button></div>';
+  $("dlg").showModal()}
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-scdel]");if(!t)return;const w=t.closest(".w"),id=w&&w.dataset.w;
+  if(t.id==="dcust"){dashEdit=true;render();const b=$("dwadd");if(b)b.focus();return}
+  if(t.id==="ddone"){dashEdit=false;render();toast("Tableau de bord enregistré.");return}
+  if(t.id==="dwadd"||t.id==="dwadd2"){dashCatalog("w");return}
+  if(t.id==="dscadd"){dashCatalog("sc");return}
+  if(t.id==="dreset"){st.prefs=null;db.from("prefs").upsert({emp:U.emp,v:dashDefault()}).then(({error})=>{if(error)fail(error)});st.prefs=dashDefault();render();toast("Disposition par défaut rétablie.");return}
+  if(t.dataset.wadd){const k=t.dataset.wadd;$("dlg").close();dashMut(ds=>ds.w.push({id:k,s:W[k].sz}));toast("Widget « "+W[k].t+" » ajouté.");return}
+  if(t.dataset.scadd){const k=t.dataset.scadd;$("dlg").close();dashMut(ds=>ds.sc.push(k));toast("Raccourci « "+SC[k][0]+" » ajouté.");return}
+  if(t.dataset.scdel){e.preventDefault();e.stopPropagation();const k=t.dataset.scdel;dashMut(ds=>ds.sc=ds.sc.filter(x=>x!==k));return}
+  if(!id||!dashEdit)return;
+  if(t.hasAttribute("data-wdel")){const nm=W[id].t;dashMut(ds=>ds.w=ds.w.filter(x=>x.id!==id));toast("Widget « "+nm+" » retiré.");return}
+  if(t.dataset.wsize){dashMut(ds=>ds.w.find(x=>x.id===id).s=t.dataset.wsize);const b=document.querySelector('[data-w="'+id+'"] [data-wsize="'+t.dataset.wsize+'"]');if(b)b.focus();return}
+  if(t.dataset.wmove){const d=+t.dataset.wmove;dashMut(ds=>{const i=ds.w.findIndex(x=>x.id===id),j=i+d;if(j<0||j>=ds.w.length)return;const[x]=ds.w.splice(i,1);ds.w.splice(j,0,x)});const b=document.querySelector('[data-w="'+id+'"] [data-wmove="'+t.dataset.wmove+'"]');if(b&&!b.disabled)b.focus();else{const o=document.querySelector('[data-w="'+id+'"] [data-drag]');if(o)o.focus()}}},true);
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.scdel){e.preventDefault();e.target.click()}});
+/* glisser-déposer (souris, stylet et doigt) par la poignée */
+let drag=null;
+document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-drag]");if(!h||!dashEdit)return;e.preventDefault();const w=h.closest(".w"),r=w.getBoundingClientRect(),ph=document.createElement("div");
+  ph.className="w wph w-"+[...w.classList].find(c=>/^w-[SML]$/.test(c)).slice(2);ph.style.height=r.height+"px";w.parentNode.insertBefore(ph,w);
+  Object.assign(w.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",zIndex:60});w.classList.add("drag");
+  drag={w,ph,dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const{w,ph}=drag;w.style.left=e.clientX-drag.dx+"px";w.style.top=e.clientY-drag.dy+"px";
+  if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-50)scrollBy(0,14);
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest("#wgrid .w:not(.drag):not(.wph)");if(!t)return;const r=t.getBoundingClientRect(),g=$("wgrid").getBoundingClientRect();
+  const before=r.width<g.width*.9?e.clientX<r.left+r.width/2:e.clientY<r.top+r.height/2;t.parentNode.insertBefore(ph,before?t:t.nextSibling)});
+function dragEnd(e){if(!drag||e.pointerId!==drag.id)return;const{w,ph}=drag;drag=null;ph.parentNode.insertBefore(w,ph);ph.remove();w.removeAttribute("style");w.classList.remove("drag");
+  const order=[...$("wgrid").querySelectorAll(".w[data-w]")].map(x=>x.dataset.w);dashMut(ds=>ds.w.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)))}
+document.addEventListener("pointerup",dragEnd);document.addEventListener("pointercancel",dragEnd);
 function anc(s){const a=D(s),t=D(today);let m=(t.getFullYear()-a.getFullYear())*12+t.getMonth()-a.getMonth();if(t.getDate()<a.getDate())m--;const y=Math.floor(m/12);m%=12;return(y?y+" an"+(y>1?"s":""):"")+(y&&m?" et ":"")+(m||!y?m+" mois":"")}
 function age(s){const a=D(s),t=D(today);let y=t.getFullYear()-a.getFullYear();if(t<new Date(t.getFullYear(),a.getMonth(),a.getDate()))y--;return y}
 let ftab="info",fcur=null;
@@ -848,15 +956,6 @@ function gta(){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-gsite]");if(b){gsite=b.dataset.gsite;render()}});
 
 /* ---------- administratrice ---------- */
-function adminHome(){const pend=st.reqs.filter(r=>r.statut==="En attente").length,ck=checks(),bad=ck.reduce((a,c)=>a+c.rows.length,0),rc=(window.RECETTES||[])[0];
-  const pb=k=>{const p=byId[CONF.personas[k]];return p?'<button class="doc" data-viewas="'+p.id+'"><span class="av">'+esc(ini(p))+'</span><span class="tx"><b>'+esc(full(p))+"</b><span>"+esc(p.poste)+" · "+{salarie:"salariée",manager:"manager",rh:"RH",direction:"direction"}[k]+'</span></span><span class="go">Voir en tant que</span></button>':""};
-  return'<div class="head"><div><h1>Bonjour '+esc(me().prenom)+'</h1><p class="sub">Compte administratrice · accès à toutes les vues et à toutes les données.</p></div><div class="qa"><a href="#controles" class="pri">Contrôles de cohérence</a><a href="#recettes">Recettes</a><a href="#journal">Journal d\'audit</a></div></div>'+
-  '<div class="kpis"><div class="kpi"><span class="lbl">Comptes salariés</span><div class="v">'+P.length+'</div><span class="c">'+P.filter(p=>roleSet(p).has("manager")).length+" managers · "+P.filter(p=>p.dept==="RH").length+' RH</span></div>'+
-  '<div class="kpi'+(bad?" key":"")+'"><span class="lbl">Incohérences détectées</span><div class="v" id="k-bad">'+bad+'</div><span class="c">sur '+ck.length+' contrôles</span></div>'+
-  '<div class="kpi"><span class="lbl">Demandes en attente</span><div class="v">'+pend+'</div><span class="c">toutes équipes</span></div>'+
-  '<div class="kpi"><span class="lbl">Dernière recette</span><div class="v">'+(rc?esc(rc.recommandation):"—")+'</div><span class="c">'+(rc?esc(rc.id)+" · "+rc.ok+"/"+rc.total+" OK":"aucune")+"</span></div></div>"+
-  '<div class="g2"><div class="card"><h2>Voir le SIRH en tant que</h2><p class="sub" style="margin:-4px 0 10px">Vous voyez exactement ce que voit la personne. Pour quelqu\'un d\'autre : ouvrez sa fiche dans l\'annuaire ou avec la recherche (touche /).</p>'+["salarie","manager","rh","direction"].map(pb).join("")+"</div>"+
-  '<div class="card"><h2>Contrôles</h2><div class="mini">'+ck.map(c=>'<div><span>'+esc(c.l)+'</span><a href="#controles" class="'+(c.rows.length?"alert":"")+'"><b>'+c.rows.length+"</b></a></div>").join("")+"</div></div></div>"}
 /* contrôles de cohérence : calculés sur les données réelles de la base */
 function checks(){const L=[],add=(id,l,why,rows)=>L.push({id,l,why,rows});const act=st.reqs.filter(r=>!r.masked&&(r.statut==="Validée"||r.statut==="En attente"));
   const ov=[];const byE={};act.forEach(r=>(byE[r.emp]=byE[r.emp]||[]).push(r));for(const e in byE){const a=byE[e].sort((x,y)=>x.debut<y.debut?-1:1);for(let i=1;i<a.length;i++)if(a[i].debut<=a[i-1].fin)ov.push({p:e,t:perTxt(a[i-1])+" et "+perTxt(a[i])})}
@@ -1055,7 +1154,7 @@ document.addEventListener("click",e=>{if($("gsr")&&!e.target.closest(".gs")){$("
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 $("reset").onclick=()=>{const b=$("reset"),bt=b.querySelector(".tx");if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo";sbc.schema("sirh").rpc("reset_from_seed").then(({error})=>{if(error)return toast("Réinitialisation refusée : "+error.message);log("Démo réinitialisée","","Données de démonstration rechargées");toast("Démo réinitialisée.");location.hash="accueil";reload()})}else{b.dataset.c=1;bt.textContent="Confirmer la réinitialisation";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo"}},4000)}};
 $("logout").onclick=async()=>{await Promise.race([log("Déconnexion",U.emp,""),new Promise(r=>setTimeout(r,1500))]);await sbc.auth.signOut();U=null;viewAs="";location.hash="";showLogin()};
-window.addEventListener("hashchange",()=>{if(!U||!ready)return;if($("dlg").open)$("dlg").close();render();window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{if(!U||!ready)return;if(route()!=="accueil")dashEdit=false;if($("dlg").open)$("dlg").close();render();window.scrollTo(0,0)});
 
 /* ---------- connexion ---------- */
 const DEMO=[["salarie","Salariée"],["manager","Manager"],["rh","RH"],["direction","Direction"]];
