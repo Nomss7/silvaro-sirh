@@ -389,6 +389,7 @@ alter table sirh.doc_requests alter column cree set default sirh.today();
 -- ---------- 7. centre de contrôle RH : historique des anomalies (administratrice uniquement) ----------
 create table if not exists sirh.ctrl_anom(k text primary key, chk text not null, cat text not null, sev text not null, emp text, label text not null,
   first_seen timestamptz not null default now(), resolved_at timestamptz);
+alter table sirh.ctrl_anom add column if not exists origin date;
 alter table sirh.ctrl_anom enable row level security;
 drop policy if exists ctrl_admin on sirh.ctrl_anom;
 create policy ctrl_admin on sirh.ctrl_anom for select to authenticated using (sirh.admin_free());
@@ -400,15 +401,18 @@ declare res jsonb;
 begin
   if not sirh.admin_free() then raise exception 'Réservé à l''administratrice.'; end if;
   if jsonb_typeof(cur) <> 'array' or jsonb_array_length(cur) > 5000 then raise exception 'Liste d''anomalies invalide.'; end if;
-  insert into ctrl_anom(k, chk, cat, sev, emp, label)
-    select left(x->>'k',200), left(x->>'chk',20), left(x->>'cat',40), left(x->>'sev',20), left(x->>'emp',20), left(x->>'label',300)
-    from jsonb_array_elements(cur) x where coalesce(x->>'k','') <> ''
-  on conflict (k) do update set label = excluded.label, sev = excluded.sev,
+  if exists(select 1 from jsonb_array_elements(cur) x where jsonb_typeof(x) <> 'object' or coalesce(x->>'k','') = '' or coalesce(x->>'chk','') = ''
+              or coalesce(x->>'sev','') not in ('crit','verif') or (x->>'origin' is not null and x->>'origin' !~ '^\d{4}-\d{2}-\d{2}$')) then
+    raise exception 'Liste d''anomalies invalide.'; end if;
+  insert into ctrl_anom(k, chk, cat, sev, emp, label, origin)
+    select distinct on (x->>'k') left(x->>'k',200), left(x->>'chk',20), left(x->>'cat',40), x->>'sev', left(x->>'emp',20), left(x->>'label',300), (x->>'origin')::date
+    from jsonb_array_elements(cur) x
+  on conflict (k) do update set label = excluded.label, sev = excluded.sev, origin = excluded.origin,
     first_seen = case when ctrl_anom.resolved_at is not null then now() else ctrl_anom.first_seen end, resolved_at = null;
-  update ctrl_anom set resolved_at = now() where resolved_at is null and k not in (select x->>'k' from jsonb_array_elements(cur) x);
+  update ctrl_anom a set resolved_at = now() where a.resolved_at is null and not exists(select 1 from jsonb_array_elements(cur) x where x->>'k' = a.k);
   select jsonb_build_object(
     'open', coalesce((select jsonb_object_agg(k, first_seen) from ctrl_anom where resolved_at is null), '{}'::jsonb),
-    'resolved', coalesce((select jsonb_agg(r order by r.resolved_at desc) from (select chk, cat, sev, emp, label, first_seen, resolved_at from ctrl_anom
+    'resolved', coalesce((select jsonb_agg(r order by r.resolved_at desc) from (select chk, cat, sev, emp, label, origin, first_seen, resolved_at from ctrl_anom
                  where resolved_at is not null and resolved_at > now() - interval '30 days' order by resolved_at desc limit 100) r), '[]'::jsonb)) into res;
   return res;
 end $$;
