@@ -166,21 +166,21 @@ def build_habs(P, today, caces_yes=(), caces_no=(), sst_yes=()):
     for p in P:
         if not p.get("entree") or p["entree"] > today: continue
         h = hh(p); poste = p.get("poste") or ""; ouvrier = p.get("csp") != "Cadre"
-        hab(p, "vm", (h * 7) % 1800 - 30)
+        hab(p, "vm", (h * 7) % 1800 - 12)
         if p["dept"] == "Logistique" and ouvrier and p["id"] not in caces_no and (p["id"] in caces_yes or poste == "Cariste" or h % 2 == 0):
-            hab(p, "caces", 45 if p["id"] == sal else h % 1100 - 60)
+            hab(p, "caces", 45 if p["id"] == sal else h % 1100 - 20)
         if p["dept"] == "Production" and ouvrier and h % 5 != 0:
-            hab(p, "elec", hh(p, "e") % 1000 - 40)
+            hab(p, "elec", hh(p, "e") % 1000 - 15)
         if p["id"] in sst_yes or h % 7 == 2:
             hab(p, "sst", (h * 3) % 700 + 20)
         # entretien professionnel tous les 2 ans depuis l'entrée, bilan récapitulatif tous les 6 ans
         k = 1; mine = []
         while add_y(p["entree"], 2 * k) <= today:
             due = add_y(p["entree"], 2 * k); last = add_y(p["entree"], 2 * (k + 1)) > today
-            if not (last and hh(p, "ep") % 20 == 1):
+            if not (last and hh(p, "ep") % 70 == 1):
                 dd = add_d(due, -(hh(p, str(k)) % 40))
                 mine.append(("EP", dd))
-                if (2 * k) % 6 == 0 and not (last and hh(p, "bi") % 15 == 4): mine.append(("BILAN", dd))
+                if (2 * k) % 6 == 0 and not (last and hh(p, "bi") % 50 == 4): mine.append(("BILAN", dd))
             k += 1
         for kind in ("EP", "BILAN"):   # on ne garde que le dernier de chaque sorte : il suffit pour calculer l'échéance suivante
             dd = max((d for kd, d in mine if kd == kind), default=None)
