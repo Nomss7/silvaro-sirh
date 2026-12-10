@@ -42,7 +42,7 @@ a{color:var(--link)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{font-size:14px}
 button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #a8842f;outline-offset:2px}
 .pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .ghost{background:none}
 .dng{color:var(--ko)}
@@ -209,7 +209,7 @@ svg text{font:13px var(--f-text);fill:var(--soft);paint-order:stroke;stroke:var(
 .c.we{background:var(--panel)}
 .c.fe{background:#ebe4d4}
 .c.v{background:var(--brand)}
-.c.p{background:repeating-linear-gradient(45deg,var(--signal) 0 5px,#ead8a6 5px 10px)}
+.c.p{background:repeating-linear-gradient(45deg,#a8842f 0 4px,#ead8a6 4px 9px)}
 .c.v.pmh{background:linear-gradient(90deg,transparent 50%,var(--brand) 50%)}
 .c.v.amh{background:linear-gradient(90deg,var(--brand) 50%,transparent 50%)}
 .c.p.pmh{background:linear-gradient(90deg,transparent 50%,var(--signal) 50%)}
@@ -298,7 +298,7 @@ header .hb{display:flex;gap:8px;align-items:center}
 .doc .tx span{font-size:12.5px;color:var(--soft)}
 .doc .go{flex:none;font-size:13px;font-weight:700;color:var(--link);display:flex;align-items:center;gap:4px}
 .doc .go svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.gs{position:relative;width:min(380px,34vw)}
+.gs{position:relative;width:min(340px,26vw)}
 .gs input{width:100%;min-height:38px;font-size:13.5px;padding:6px 10px 6px 34px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6478' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 10px 50%/16px;border-color:transparent}
 .gs input:focus{background-color:var(--bg);border-color:var(--brand)}
 .gsr{position:absolute;left:0;right:0;top:42px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #1c262022;z-index:20;padding:4px;max-height:360px;overflow:auto}
@@ -368,11 +368,60 @@ a.who:hover{background:#ffffff1a}
 @media(max-width:600px){.g3,.two,.tools,.fld{grid-template-columns:minmax(0,1fr)}.fld .ck{grid-column:1}.roles{width:100%}.roles button{flex:1;padding:6px 8px}.br,.pay .r{grid-template-columns:7.5em minmax(0,1fr) 3.8em}.dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin-bottom:6px}.pyr{grid-template-columns:minmax(0,1fr) 6.5em minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){main>section{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 /* finitions de l'identité Silvarô */
+#logout,#reset{white-space:nowrap}#who>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+@media(max-width:1560px){#reset .tx{display:none}}@media(max-width:1320px){#logout .tx{display:none}}
 .card{box-shadow:0 1px 2px #1c26200a}
 button.pri,.pri{letter-spacing:.01em}
 .cnt{background:var(--signal);color:var(--signal-ink)}
 header{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 ::selection{background:#c9a55c55}
+/* centre de contrôle RH */
+.sv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 10px 2px 8px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--soft)}
+.sv::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.sv.crit{color:var(--ko);border-color:color-mix(in srgb,var(--ko) 28%,var(--bg))}.sv.verif{color:#7a5d1c;border-color:#e2cf9f}.sv.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 28%,var(--bg))}
+.ccsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.cct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:18px 20px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:0;box-shadow:0 1px 2px #1c26200a;position:relative;overflow:hidden}
+.cct::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.cct.crit::before{background:var(--ko)}.cct.verif::before{background:var(--signal)}.cct.ok::before{background:var(--ok)}.cct.hist::before{background:var(--brand)}
+.cct .l{font-size:13.5px;font-weight:600;color:var(--soft)}.cct b{font:700 32px/1.1 var(--f-text);letter-spacing:-.02em}.cct .s{font-size:13px;color:var(--soft)}
+.cct[aria-pressed=true],.cct[aria-expanded=true]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.cct:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.ccprio{margin-bottom:20px}.ccprio h2,.cchistp h2{font-size:21px;margin-bottom:4px}.ccprio>.sub,.cchistp>.sub{margin:0 0 12px}
+.ccl{list-style:none;margin:0;padding:0}
+.ccr{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,2.2fr) auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ccr:first-child{border-top:0}
+.ccr .who2{display:flex;flex-direction:column;min-width:0}.ccr .who2 span{font-size:13px;color:var(--soft)}
+.ccr .what{font-size:14.5px;min-width:0}.ccr .ckl{display:block;font-weight:600;margin-bottom:2px}.ccr .since{display:block;font-size:12.5px;color:var(--soft);margin-top:2px}
+.ccact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.cca{min-height:36px;padding:4px 14px;font-size:13.5px;white-space:nowrap}
+.ccbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.chip .cn{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--panel);color:var(--soft);font-size:12px}
+.chip[aria-pressed=true] .cn{background:#f6f1e733;color:inherit}
+.cchide{margin:0 0 12px}
+.cccat{margin-bottom:14px;padding:0;overflow:hidden}
+.cccat h2{margin:0;font:inherit}
+.cch{display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;border:0;border-radius:0;background:none;text-align:left;color:var(--ink);min-height:0}
+.cch:hover{background:color-mix(in srgb,var(--panel) 55%,var(--bg))}
+.cch .ci{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 9%,var(--bg));color:var(--brand)}
+.cch .ci svg,#ckrun svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cch .cn2{flex:1;font:400 19px/1.2 var(--f-title);min-width:0}.cch .cn2 small{display:block;font:500 13px/1.4 var(--f-text);color:var(--soft)}
+.cbs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chev{flex:none;width:18px;height:18px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.ccks{list-style:none;margin:0;padding:0 20px 8px;border-top:1px solid var(--line)}
+.cck{border-top:1px solid var(--line)}.cck:first-child{border-top:0}
+.ckh{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border:0;border-radius:0;background:none;text-align:left;color:var(--ink);min-height:0;font-weight:500}
+.ckh .d{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}.cck.crit .d{background:var(--ko)}.cck.verif .d{background:var(--signal)}
+.ckh .t{flex:1;min-width:0}.ckh .nb2{font-size:13px;color:var(--soft);min-width:150px;text-align:right}
+.ckd{padding:0 0 14px 20px}
+.ckd dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 10px;padding:12px 14px;border-radius:10px;background:var(--panel)}
+.ckd dt{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin-bottom:2px}.ckd dd{margin:0;font-size:14px}
+.empty.ok{color:var(--ok)}
+#ckrun{display:inline-flex;align-items:center;gap:8px;flex:none}
+.ccw{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+tr.rqhl td{background:color-mix(in srgb,var(--signal) 22%,var(--bg))}tr.rqhl:focus{outline:2px solid var(--brand);outline-offset:-2px}
+@media(max-width:1000px){.ccsum{grid-template-columns:repeat(2,minmax(0,1fr))}.ccr{grid-template-columns:1fr;gap:6px}.ccact{justify-content:flex-start}.ckh .nb2{display:none}.ckd{padding-left:0}}
+@media(max-width:560px){.cch,.ckh{flex-wrap:wrap;position:relative;padding-right:34px}.cch>.chev{position:absolute;right:16px;top:28px}.ckh>.chev{position:absolute;right:0;top:17px}.cbs{width:100%;justify-content:flex-start;padding-left:54px}.ckh .t{flex-basis:calc(100% - 40px)}.ckh .sv{margin-left:20px}}
 @media(prefers-reduced-motion:reduce){.fly,.mod.open .fly,.mod.open.closing .fly{transition:none;transform:none}}
 </style>
 </head>
@@ -535,7 +584,7 @@ function level(viewer,target){if(viewer.id===target.id)return"soi";if(isRH())ret
 /* ---------- navigation ---------- */
 const VIEWS=[["accueil","Accueil",0,"Mon espace"],["profil","Mon profil","self","Mon espace"],["conges","Absences","self","Mon espace"],["heures","Heures sup.","hs","Mon espace"],
  ["gta","Tableau de bord GTA","mr","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
- ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Contrôles de cohérence","admin","Projet"],["recettes","Recettes","admin","Projet"]];
+ ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Centre de contrôle RH","admin","Projet"],["recettes","Recettes","admin","Projet"]];
 const ICON={'accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
 const okRole=r=>{const p=me(),ps=pseudo(p);if(!r)return true;if(r==="self")return!ps;if(r==="hs")return!ps&&hsEligible(p);if(r==="manager")return!ps&&isMgr();
   if(r==="mr")return isMgr()||isRH()||isDir();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
@@ -595,7 +644,7 @@ const W={};
  ["em","Enfant malade","Jours restants cette année","S",()=>!pseudo(me()),()=>{const r=balT(me().id,"EM");return tileW("Enfant malade "+today.slice(0,4),num(r.dispo),"j","sur "+num(r.right)+" j par an")}],
  ["hs","Heures supplémentaires","Compteur et contingent annuel","S",()=>!pseudo(me())&&hsEligible(me()),()=>{const hc=hsCount(me().id);return'<span class="lbl">Heures supplémentaires '+today.slice(0,4)+'</span><div class="big">'+num(hc.tot,1)+'<small>h</small></div><div class="meter"><i'+(hc.pct>=80?' class="al"':"")+' style="width:'+Math.min(100,hc.pct).toFixed(1)+'%"></i></div><p class="sub">'+num(hc.pct,0)+" % du contingent de "+hc.cont+" h"+(hc.wait?" · "+num(hc.wait,1)+" h en attente":"")+"</p>"}],
  ["next","Prochaine absence","Votre prochaine absence validée","S",()=>!pseudo(me()),()=>{const n=reqsOf(me().id).filter(r=>r.statut==="Validée"&&r.fin>=today&&typ(r)!=="TT").sort((a,c)=>a.debut<c.debut?-1:1)[0];return tileW("Prochaine absence",n?esc(fds(n.debut)):"Aucune","",n?TYPES[typ(n)].l+" jusqu'au "+esc(fd(n.fin)):"Aucune absence validée à venir.")}],
- ["todo","À traiter","Absences et heures sup. à valider","M",()=>isMgr(),()=>{const tv=toValidate(),th=hsToValidate(),n=tv.length+th.length;return"<h2>À traiter "+(n?'<span class="cnt">'+n+"</span>":"")+"</h2>"+(n?tv.slice(0,3).map(r=>reqLine(r,{who:true,decide:true})).join("")+th.slice(0,2).map(x=>hsLine(x,true)).join("")+(tv.length>3||th.length>2?'<p class="note">'+(tv.length>3?'<a href="#conges">Toutes les absences ('+tv.length+")</a> ":"")+(th.length>2?'<a href="#heures">Toutes les heures sup. ('+th.length+")</a>":"")+"</p>":""):'<p class="empty">Rien à valider. Votre équipe est à jour.</p>')+(delegFrom().length?'<p class="note">Délégation reçue de '+delegFrom().map(id=>esc(full(byId[id]))).join(", ")+".</p>":"")},"key"],
+ ["todo","À traiter","Absences et heures sup. à valider","M",()=>isMgr(),()=>{const tv=toValidate(),th=hsToValidate(),n=tv.length+th.length;return"<h2>À traiter "+(n?'<span class="cnt">'+n+"</span>":"")+"</h2>"+(n?tv.slice(0,3).map(r=>reqLine(r,{who:true,decide:true})).join("")+th.slice(0,2).map(x=>hsLine(x,true)).join("")+(tv.length>3||th.length>2?'<p class="note">'+(tv.length>3?'<a href="#conges">Toutes les absences ('+tv.length+")</a>"+(th.length>2?" · ":""):"")+(th.length>2?'<a href="#heures">Toutes les heures sup. ('+th.length+")</a>":"")+"</p>":""):'<p class="empty">Rien à valider. Votre équipe est à jour.</p>')+(delegFrom().length?'<p class="note">Délégation reçue de '+delegFrom().map(id=>esc(full(byId[id]))).join(", ")+".</p>":"")},"key"],
  ["mates","Présents aujourd'hui","Qui est absent dans votre équipe","M",()=>!pseudo(me()),()=>{const p=me(),mg=R.has("manager"),mates=(mg?teamOf(p.id):P.filter(q=>q.manager===p.manager&&q.id!==p.id)).map(q=>q.id),abs=absentsOn(today,mates);
    return"<h2>"+(mg?"Mon équipe aujourd'hui":"Mes collègues aujourd'hui")+"</h2>"+(isRH()&&!mg?'<p class="empty">'+absentsOn(today).length+' salariés absents aujourd\'hui dans l\'entreprise. <a href="#gta">Voir le tableau de bord GTA</a></p>':
    (abs.length?'<div class="mini">'+abs.map(r=>"<div><span>"+esc(full(byId[r.emp]))+'</span><span class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+"</span></div>").join("")+"</div>":'<p class="empty">Tout le monde est présent aujourd\'hui.</p>')+'<p class="note">'+(mates.length-abs.length)+" présent"+(mates.length-abs.length>1?"s":"")+" sur "+mates.length+'. <a href="#planning">Voir le planning</a></p>')}],
@@ -615,7 +664,7 @@ const W={};
    '<div class="kpi"><span class="lbl">Dernière recette</span><div class="v">'+(rc?esc(rc.recommandation):"—")+'</div><span class="c">'+(rc?esc(rc.id)+" · "+rc.ok+"/"+rc.total+" OK":"aucune")+"</span></div></div>"},"bare"],
  ["adm-viewas","Voir le SIRH en tant que","Les quatre comptes de démonstration","M",()=>isAdmin(),()=>{const pb=k=>{const p=byId[CONF.personas[k]];return p?'<button class="doc" data-viewas="'+p.id+'"><span class="av">'+esc(ini(p))+'</span><span class="tx"><b>'+esc(full(p))+"</b><span>"+esc(p.poste)+" · "+{salarie:"salariée",manager:"manager",rh:"RH",direction:"direction"}[k]+'</span></span><span class="go">Voir en tant que</span></button>':""};
    return'<h2>Voir le SIRH en tant que</h2><p class="sub" style="margin:-4px 0 10px">Vous voyez exactement ce que voit la personne. Pour quelqu\'un d\'autre : ouvrez sa fiche dans l\'annuaire ou avec la recherche (touche /).</p>'+["salarie","manager","rh","direction"].map(pb).join("")}],
- ["adm-checks","Contrôles de cohérence","Le résultat des 14 contrôles","M",()=>isAdmin(),()=>'<h2>Contrôles</h2><div class="mini">'+checks().map(c=>'<div><span>'+esc(c.l)+'</span><a href="#controles" class="'+(c.rows.length?"alert":"")+'"><b>'+c.rows.length+"</b></a></div>").join("")+"</div>"]
+ ["adm-checks","Centre de contrôle RH","Anomalies par catégorie et priorité","M",()=>isAdmin(),()=>{const ck=checks(),n=s=>ck.filter(c=>c.sev===s).reduce((a,c)=>a+c.rows.length,0);return'<h2>Centre de contrôle RH</h2><p class="ccw"><span class="sv crit">'+n("crit")+' critiques</span><span class="sv verif">'+n("verif")+' à vérifier</span><span class="sv ok">'+ck.filter(c=>c.sev==="ok").length+" contrôles conformes</span></p><div class=\"mini\">"+CCAT.map(([id,l])=>{const cs=ck.filter(c=>c.cat===id),c1=cs.filter(c=>c.sev==="crit").reduce((a,c)=>a+c.rows.length,0),t=cs.reduce((a,c)=>a+c.rows.length,0);return"<div><span>"+esc(l)+'</span><a href="#controles" class="'+(c1?"alert":"")+'"><b>'+t+"</b></a></div>"}).join("")+"</div>"}]
 ].forEach(([id,t,d,sz,ok,r,cls])=>W[id]={id,t,d,sz,ok,r,cls});
 const WORDER=Object.keys(W);
 /* raccourcis : actions et pages, filtrés par les droits */
@@ -734,9 +783,9 @@ function conges(){
   '<div class="g2"><div class="stack">'+form+'<div class="card">'+soldes+'</div></div><div class="card"><h2>Mes demandes</h2>'+(mine.length?mine.map(r=>reqLine(r,{cancel:true})).join(""):'<p class="empty">Aucune demande pour l\'instant.</p>')+"</div></div>";
 }
 const hv=i=>!!($(i)&&$(i).value);
-const RULES={CP:"Décompté de votre solde de congés payés.",RTT:"Décompté de vos RTT de l'année civile.",TT:"Pas de solde : {tt} jours de télétravail maximum par semaine.",EM:"{em} jours par an. Peut être posé pour aujourd'hui.",FOR:"Sans décompte de solde. Joignez le nom de la formation en commentaire."};
+const RULES={CP:"Décompté de votre solde de congés payés.",RTT:"Décompté de vos RTT de l'année civile.",TT:"Pas de solde : {tt} de télétravail maximum par semaine.",EM:"{em} jours par an. Peut être posé pour aujourd'hui.",FOR:"Sans décompte de solde. Joignez le nom de la formation en commentaire."};
 after.conges=()=>{
-  const c0=cfg();$("frule").textContent=RULES[ftype].replace("{tt}",c0.ttMax).replace("{em}",c0.em);
+  const c0=cfg();$("frule").textContent=RULES[ftype].replace("{tt}",c0.ttMax+" jour"+(c0.ttMax>1?"s":"")).replace("{em}",c0.em);
   document.querySelectorAll('input[name=ft]').forEach(x=>x.addEventListener("change",()=>{ftype=x.value;render()}));
   const f=$("f"),calc=()=>{const a=$("fa").value,b=$("fb").value||a;if(a&&!$("fb").value)$("fb").value=a;if(!a)return null;
     if(b<a){$("calc").textContent="La date de fin doit être après la date de début.";return null}
@@ -756,7 +805,7 @@ after.conges=()=>{
     if(t==="RTT"||t==="EM"){const y=a.slice(0,4),bt=balT(p.id,t,y);if(c.n>bt.dispo){er.textContent="Solde insuffisant : "+num(c.n)+" j demandés pour "+num(bt.dispo)+" j "+(t==="RTT"?"de RTT":"d'enfant malade")+" disponibles "+(y===today.slice(0,4)?"cette année":"en "+y)+".";return}}
     if(t==="TT"){const wk={};for(let d=D(a);S(d)<=b;d=addD(d,1))if(isWD(S(d))){const m=monday(S(d));wk[m]=(wk[m]||0)+1}
       for(const m in wk){const used=reqsOf(p.id).filter(r=>typ(r)==="TT"&&(r.statut==="Validée"||r.statut==="En attente")).reduce((s,r)=>{let n=0;for(let d=D(r.debut);S(d)<=r.fin;d=addD(d,1))if(isWD(S(d))&&monday(S(d))===m)n++;return s+n},0);
-        if(used+wk[m]>cf.ttMax){er.textContent="Télétravail limité à "+cf.ttMax+" jour"+(cf.ttMax>1?"s":"")+" par semaine : vous en avez déjà "+used+" la semaine du "+fd(m)+".";return}}}
+        if(used+wk[m]>cf.ttMax){er.textContent="Télétravail limité à "+cf.ttMax+" jour"+(cf.ttMax>1?"s":"")+" par semaine : "+(used?"vous en avez déjà "+num(used)+", cette demande en ajoute "+num(wk[m]):"cette demande en compte "+num(wk[m]))+" la semaine du "+fd(m)+".";return}}}
     const nr={id:tmpId(),type:t,emp:p.id,debut:a,fin:b,pm,am,nb:c.n,comment:$("fc").value.trim(),statut:"En attente",cree:today,par:"",motif:""};st.reqs.push(nr);dbAdd("absences",nr);
     log("Demande créée",p.id,perTxt(nr));toast("Demande envoyée à "+full(byId[p.manager])+".");render()};
 };
@@ -811,14 +860,15 @@ function demandes(){const list=st.reqs.filter(r=>!fs||r.statut===fs).sort((a,c)=
   return '<div class="head"><div><h1>Suivi des absences</h1><p class="sub">Toutes les demandes d\'absence de l\'entreprise. Les décisions appartiennent aux managers.</p></div></div>'+mal+
   '<div class="chips" style="margin-bottom:16px">'+["En attente","Validée","Refusée","Annulée",""].map(s=>'<button class="chip" data-fs="'+s+'" aria-pressed="'+(fs===s)+'">'+(s||"Toutes")+"</button>").join("")+"</div>"+
   '<div class="card"><div class="scroll"><table><thead><tr><th>Collaborateur</th><th>Type</th><th>Période</th><th style="text-align:right">Jours</th><th>Manager</th><th>Statut</th></tr></thead><tbody>'+
-  (list.length?list.map(r=>{const p=byId[r.emp];return'<tr><td><b>'+esc(full(p))+'</b><div class="lbl">'+esc(p.dept)+" · "+esc(p.site)+"</div></td><td><span class=\"ty\" style=\"--tc:"+TYPES[typ(r)].c+"\">"+TYPES[typ(r)].l+"</span></td><td>"+esc(fd(r.debut))+(r.fin!==r.debut?" → "+esc(fd(r.fin)):"")+'</td><td class="n">'+num(r.nb)+"</td><td>"+(byId[p.manager]?esc(full(byId[p.manager])):"—")+'</td><td><span class="bd '+{"En attente":"att","Validée":"val","Refusée":"ref","Annulée":"ann"}[r.statut]+'">'+r.statut+"</span></td></tr>"}).join(""):'<tr><td colspan="6" class="empty">Aucune demande avec ce statut.</td></tr>')+
+  (list.length?list.map(r=>{const p=byId[r.emp];return'<tr id="rq'+r.id+'"'+(hlReq===r.id?' class="rqhl" tabindex="-1"':"")+'><td><b>'+esc(full(p))+'</b><div class="lbl">'+esc(p.dept)+" · "+esc(p.site)+"</div></td><td><span class=\"ty\" style=\"--tc:"+TYPES[typ(r)].c+"\">"+TYPES[typ(r)].l+"</span></td><td>"+esc(fd(r.debut))+(r.fin!==r.debut?" → "+esc(fd(r.fin)):"")+'</td><td class="n">'+num(r.nb)+"</td><td>"+(byId[p.manager]?esc(full(byId[p.manager])):"—")+'</td><td><span class="bd '+{"En attente":"att","Validée":"val","Refusée":"ref","Annulée":"ann"}[r.statut]+'">'+r.statut+"</span></td></tr>"}).join(""):'<tr><td colspan="6" class="empty">Aucune demande avec ce statut.</td></tr>')+
   "</tbody></table></div></div>"}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(b){fs=b.dataset.fs;render()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(b){fs=b.dataset.fs;hlReq=null;render()}});
 after.demandes=()=>{$("mf").onsubmit=e=>{e.preventDefault();const v=$("memp").value,m=v.match(/\(([A-Z]\d+)\)$/),a=$("mda").value,b=$("mdb").value||a,er=$("merr");
   if(!m||!byId[m[1]]){er.textContent="Choisissez un salarié dans la liste.";return}if(!a){er.textContent="Indiquez la date de début de l'arrêt.";return}if(b<a){er.textContent="La date de fin doit être après la date de début.";return}
   const c=countDays(a,b),nr={id:tmpId(),type:"MAL",emp:m[1],debut:a,fin:b,pm:false,am:false,nb:c.n,comment:"Arrêt de travail reçu",statut:"Validée",cree:today,par:me().id,motif:"",past:a<today};st.reqs.push(nr);dbAdd("absences",nr);
   log("Arrêt maladie saisi",m[1],perTxt(st.reqs[st.reqs.length-1]));toast("Arrêt maladie enregistré pour "+full(byId[m[1]])+".");render()}};
 
+{const ad=after.demandes;after.demandes=()=>{ad();if(hlReq)setTimeout(()=>{const tr=$("rq"+hlReq);if(tr){tr.scrollIntoView({block:"center"});tr.focus({preventScroll:true})}},60)}}
 /* pilotage */
 let py="2026";
 const ylab=y=>y==="2026"?"2026 (janv.-nov.)":y;
@@ -880,7 +930,7 @@ function planning(){
   return'<div class="head"><div><h1>Planning des absences</h1><p class="sub">'+(!isRH()&&!R.has("manager")?"Les congés de votre équipe, pour vous organiser entre collègues.":st.role==="manager"?"Votre équipe, avant de valider une demande.":"Choisissez une équipe pour voir ses absences.")+"</p></div>"+sel+"</div>"+
   '<div class="card"><div class="ph"><button data-pm="-1" aria-label="Mois précédent">‹</button><span class="mo">'+esc(m0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><button data-pm="1" aria-label="Mois suivant">›</button>'+(pmo?'<button class="ghost" data-pm="0">Aujourd\'hui</button>':"")+"</div>"+
   '<div class="scroll plan"><table><thead>'+head+"</thead><tbody>"+body+"</tbody><tfoot>"+foot+"</tfoot></table></div>"+
-  '<div class="leg" style="margin:14px 0 0"><span><i class="sw" style="background:var(--brand)"></i>Congés payés</span><span><i class="sw" style="background:#6f9468"></i>RTT</span><span><i class="sw" style="background:#3f7480"></i>Télétravail</span><span><i class="sw" style="background:#b5652f"></i>Enfant malade</span><span><i class="sw" style="background:#7d5a8c"></i>Formation</span><span><i class="sw" style="background:#b3261e"></i>Arrêt maladie</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--signal) 0 4px,#ead8a6 4px 8px)"></i>En attente</span><span><i class="sw" style="background:#ebe4d4"></i>Jour férié</span><span><i class="sw" style="background:var(--panel)"></i>Week-end</span><span>Demi-case : demi-journée</span><span style="color:var(--ko);font-weight:600">Chiffre rouge : moins de la moitié de l\'équipe présente</span></div></div>'}
+  '<div class="leg" style="margin:14px 0 0"><span><i class="sw" style="background:var(--brand)"></i>Congés payés</span><span><i class="sw" style="background:#6f9468"></i>RTT</span><span><i class="sw" style="background:#3f7480"></i>Télétravail</span><span><i class="sw" style="background:#b5652f"></i>Enfant malade</span><span><i class="sw" style="background:#7d5a8c"></i>Formation</span><span><i class="sw" style="background:#b3261e"></i>Arrêt maladie</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#a8842f 0 3px,#ead8a6 3px 6px)"></i>En attente</span><span><i class="sw" style="background:#ebe4d4"></i>Jour férié</span><span><i class="sw" style="background:var(--panel)"></i>Week-end</span><span>Demi-case : demi-journée</span><span style="color:var(--ko);font-weight:600">Chiffre rouge : moins de la moitié de l\'équipe présente</span></div></div>'}
 after.planning=()=>{const s=$("pt");if(s)s.onchange=e=>{pteam=e.target.value;render()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(b){pmo=+b.dataset.pm===0?0:pmo+ +b.dataset.pm;render()}});
 
@@ -985,29 +1035,77 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-gsite]");i
 
 /* ---------- administratrice ---------- */
 /* contrôles de cohérence : calculés sur les données réelles de la base */
-function checks(){const L=[],add=(id,l,why,rows)=>L.push({id,l,why,rows});const act=st.reqs.filter(r=>!r.masked&&(r.statut==="Validée"||r.statut==="En attente"));
-  const ov=[];const byE={};act.forEach(r=>(byE[r.emp]=byE[r.emp]||[]).push(r));for(const e in byE){const a=byE[e].sort((x,y)=>x.debut<y.debut?-1:1);for(let i=1;i<a.length;i++)if(a[i].debut<=a[i-1].fin)ov.push({p:e,t:perTxt(a[i-1])+" et "+perTxt(a[i])})}
+/* centre de contrôle RH : 14 contrôles en 5 catégories, chaque anomalie avec sa clé (historique), sa personne et sa demande */
+const CCAT=[["gta","Temps et absences (GTA)",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+ ["adm","Administration RH",'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+ ["rem","Rémunération",'<path d="M17 6.5a7 7 0 1 0 0 11"/><path d="M4 10h9M4 14h9"/>'],
+ ["hab","Habilitations et visites",'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],
+ ["acc","Droits et délégations",'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>']];
+const CKM={chev:["gta","crit","Annuler l'une des deux demandes ou en corriger les dates."],neg:["gta","crit","Vérifier les absences validées de la personne et régulariser le solde, ou refuser une demande en attente."],
+ rtt:["gta","verif","Refuser les demandes en attente au-delà du droit, ou corriger le droit annuel dans le paramétrage."],elig:["gta","verif","Vérifier le poste ou la catégorie de la personne, puis annuler la demande si elle n'y a pas droit."],
+ nb:["gta","verif","Le calendrier ou le paramétrage a changé depuis la saisie : vérifier le paramétrage, puis faire ressaisir la demande."],old:["gta","verif","Relancer le manager, ou faire valider par son délégataire."],
+ hsc:["gta","crit","Contingent annuel dépassé : informer le CSE et vérifier la contrepartie obligatoire en repos."],hscad:["gta","verif","Requalifier ces heures : un cadre au forfait jours ne déclare pas d'heures supplémentaires."],
+ mgr:["adm","verif","Rattacher la personne à un manager existant depuis son dossier."],age:["adm","verif","Vérifier les dates de naissance et d'entrée dans le dossier."],
+ smic:["rem","crit","Régulariser la rémunération avant la prochaine paie."],exp:["hab","crit","Planifier le renouvellement et suspendre l'affectation au poste concerné en attendant."],
+ dec:["acc","crit","Faire confirmer la décision par le manager, ou créer la délégation manquante."],del:["acc","verif","Révoquer l'une des délégations qui se chevauchent."]};
+const SEV={crit:["Critique","crit"],verif:["À vérifier","verif"],ok:["Conforme","ok"]};
+function checks(){const L=[],add=(id,l,why,rows)=>{const m=CKM[id];L.push({id,l,why,rows,cat:m[0],fix:m[2],sev:rows.length?m[1]:"ok"})};const act=st.reqs.filter(r=>!r.masked&&(r.statut==="Validée"||r.statut==="En attente"));
+  const ov=[];const byE={};act.forEach(r=>(byE[r.emp]=byE[r.emp]||[]).push(r));for(const e in byE){const a=byE[e].sort((x,y)=>x.debut<y.debut?-1:1);for(let i=1;i<a.length;i++)if(a[i].debut<=a[i-1].fin)ov.push({p:e,t:perTxt(a[i-1])+" et "+perTxt(a[i]),rq:a[i].id,k:"chev|"+a[i-1].id+"-"+a[i].id})}
   add("chev","Absences qui se chevauchent","Deux demandes actives d'une même personne couvrent un même jour.",ov);
-  add("neg","Soldes de congés payés négatifs","Le solde disponible est passé sous zéro.",P.filter(p=>p.cp!==undefined&&bal(p.id).dispo<0).map(p=>({p:p.id,t:num(bal(p.id).dispo)+" j disponibles"})));
-  add("rtt","RTT ou enfant malade au-delà du droit","Jours pris ou demandés supérieurs au droit annuel.",P.filter(p=>p.csp).flatMap(p=>["RTT","EM"].map(t=>{const b=balT(p.id,t);return b&&b.dispo<0?{p:p.id,t:TYPES[t].l+" : "+num(b.used+b.wait)+" j pour "+num(b.right)+" j de droit"}:null}).filter(Boolean)));
-  add("elig","Absences d'un type non autorisé","Télétravail pour un poste sur site, RTT pour une catégorie qui n'y a pas droit.",act.filter(r=>(r.type==="TT"||r.type==="RTT")&&byId[r.emp].csp&&!eligible(byId[r.emp],r.type)).map(r=>({p:r.emp,t:perTxt(r)})));
-  add("nb","Décompte de jours différent du calcul","Le nombre de jours enregistré ne correspond plus au calendrier et aux paramètres actuels.",act.filter(r=>r.type!=="MAL"&&countDays(r.debut,r.fin,r.pm,r.am).n!==r.nb).map(r=>({p:r.emp,t:perTxt(r)+" · recalcul : "+num(countDays(r.debut,r.fin,r.pm,r.am).n)+" j"})));
-  add("dec","Décisions prises par quelqu'un qui n'est ni le manager ni un délégataire","",st.reqs.filter(r=>!r.masked&&(r.statut==="Validée"||r.statut==="Refusée")&&r.type!=="MAL"&&r.par&&r.par!==byId[r.emp].manager&&!st.dels.some(d=>d.from===byId[r.emp].manager&&d.to===r.par)).map(r=>({p:r.emp,t:perTxt(r)+" · décidé par "+(byId[r.par]?full(byId[r.par]):r.par)})));
-  add("old","Demandes en attente depuis plus de 5 jours","",st.reqs.filter(r=>!r.masked&&r.statut==="En attente"&&daysSince(r.cree)>5).map(r=>({p:r.emp,t:perTxt(r)+" · en attente depuis "+daysSince(r.cree)+" j"})));
-  add("hsc","Heures sup. au-delà du contingent annuel","",P.filter(p=>p.csp&&hsEligible(p)&&hsCount(p.id).tot>cfg().hsCont).map(p=>({p:p.id,t:num(hsCount(p.id).tot,1)+" h pour "+cfg().hsCont+" h"})));
-  add("hscad","Heures sup. déclarées par un cadre","Les cadres au forfait jours ne déclarent pas d'heures supplémentaires.",st.hs.filter(x=>byId[x.emp]&&byId[x.emp].csp==="Cadre").map(x=>({p:x.emp,t:hsTxt(x)})));
-  add("mgr","Rattachement hiérarchique","Salarié sans manager (hors direction générale) ou manager inconnu.",P.filter(p=>p.manager?!byId[p.manager]:P.filter(q=>!q.manager).length>1).map(p=>({p:p.id,t:"manager : "+(p.manager||"aucun")})));
-  add("smic","Salaire sous le SMIC annuel","Comparé au SMIC brut annuel 2026 à temps plein (environ 21 600 €), proratisé pour les temps partiels.",P.filter(p=>p.salaire!==undefined&&p.salaire<21600*(p.temps&&p.temps!=="Temps plein"?(parseInt(p.temps)||80)/100:1)).map(p=>({p:p.id,t:num(p.salaire,0)+" € · "+(p.temps||"")})));
-  add("age","Âge ou date d'entrée improbable","Moins de 16 ans à l'entrée, ou date d'entrée dans le futur.",P.filter(p=>p.naissance&&p.entree&&(p.entree>today||age(p.naissance)-(D(today).getFullYear()-D(p.entree).getFullYear())<16)).map(p=>({p:p.id,t:"né"+(p.sexe==="F"?"e":"")+" le "+fd(p.naissance)+", entré"+(p.sexe==="F"?"e":"")+" le "+fd(p.entree)})));
-  add("exp","Habilitations et visites expirées","Documents à échéance dépassée : le salarié ne devrait plus occuper le poste concerné sans renouvellement.",P.filter(p=>p.entree).flatMap(p=>genDocs(p).filter(d=>d.exp&&d.exp<today).map(d=>({p:p.id,t:d.t+" · expiré le "+fd(d.exp)}))));
-  add("del","Délégations incohérentes","Délégations qui se chevauchent pour un même manager.",st.dels.filter((d,i)=>!d.rev&&st.dels.some((e,j)=>j!==i&&!e.rev&&e.from===d.from&&e.debut<=d.fin&&e.fin>=d.debut)).map(d=>({p:d.from,t:"du "+fd(d.debut)+" au "+fd(d.fin)+" vers "+(byId[d.to]?full(byId[d.to]):d.to)})));
+  add("neg","Soldes de congés payés négatifs","Le solde disponible est passé sous zéro.",P.filter(p=>p.cp!==undefined&&bal(p.id).dispo<0).map(p=>({p:p.id,t:num(bal(p.id).dispo)+" j disponibles",k:"neg|"+p.id})));
+  add("rtt","RTT ou enfant malade au-delà du droit","Jours pris ou demandés supérieurs au droit annuel.",P.filter(p=>p.csp).flatMap(p=>["RTT","EM"].map(t=>{const b=balT(p.id,t);return b&&b.dispo<0?{p:p.id,t:TYPES[t].l+" : "+num(b.used+b.wait)+" j pour "+num(b.right)+" j de droit",k:"rtt|"+p.id+"|"+t}:null}).filter(Boolean)));
+  add("elig","Absences d'un type non autorisé","Télétravail pour un poste sur site, RTT pour une catégorie qui n'y a pas droit.",act.filter(r=>(r.type==="TT"||r.type==="RTT")&&byId[r.emp].csp&&!eligible(byId[r.emp],r.type)).map(r=>({p:r.emp,t:perTxt(r),rq:r.id,k:"elig|"+r.id})));
+  add("nb","Décompte de jours différent du calcul","Le nombre de jours enregistré ne correspond plus au calendrier et aux paramètres actuels.",act.filter(r=>r.type!=="MAL"&&countDays(r.debut,r.fin,r.pm,r.am).n!==r.nb).map(r=>({p:r.emp,t:perTxt(r)+" · recalcul : "+num(countDays(r.debut,r.fin,r.pm,r.am).n)+" j",rq:r.id,k:"nb|"+r.id})));
+  add("dec","Décisions prises par quelqu'un qui n'est ni le manager ni un délégataire","La personne qui a validé ou refusé la demande n'en avait pas le droit à cette date.",st.reqs.filter(r=>!r.masked&&(r.statut==="Validée"||r.statut==="Refusée")&&r.type!=="MAL"&&r.par&&r.par!==byId[r.emp].manager&&!st.dels.some(d=>d.from===byId[r.emp].manager&&d.to===r.par)).map(r=>({p:r.emp,t:perTxt(r)+" · décidé par "+(byId[r.par]?full(byId[r.par]):r.par),rq:r.id,k:"dec|"+r.id})));
+  add("old","Demandes en attente depuis plus de 5 jours","Le manager n'a pas encore répondu : la personne attend une décision.",st.reqs.filter(r=>!r.masked&&r.statut==="En attente"&&daysSince(r.cree)>5).map(r=>({p:r.emp,t:perTxt(r)+" · en attente depuis "+daysSince(r.cree)+" j",rq:r.id,k:"old|"+r.id})));
+  add("hsc","Heures sup. au-delà du contingent annuel","Le total d'heures supplémentaires de l'année dépasse le contingent fixé au paramétrage.",P.filter(p=>p.csp&&hsEligible(p)&&hsCount(p.id).tot>cfg().hsCont).map(p=>({p:p.id,t:num(hsCount(p.id).tot,1)+" h pour "+cfg().hsCont+" h",k:"hsc|"+p.id})));
+  add("hscad","Heures sup. déclarées par un cadre","Les cadres au forfait jours ne déclarent pas d'heures supplémentaires.",st.hs.filter(x=>byId[x.emp]&&byId[x.emp].csp==="Cadre").map(x=>({p:x.emp,t:hsTxt(x),k:"hscad|"+x.id})));
+  add("mgr","Rattachement hiérarchique","Salarié sans manager (hors direction générale) ou manager inconnu.",P.filter(p=>p.manager?!byId[p.manager]:P.filter(q=>!q.manager).length>1).map(p=>({p:p.id,t:"manager : "+(p.manager||"aucun"),k:"mgr|"+p.id})));
+  add("smic","Salaire sous le SMIC annuel","Comparé au SMIC brut annuel 2026 à temps plein (environ 21 600 €), proratisé pour les temps partiels.",P.filter(p=>p.salaire!==undefined&&p.salaire<21600*(p.temps&&p.temps!=="Temps plein"?(parseInt(p.temps)||80)/100:1)).map(p=>({p:p.id,t:num(p.salaire,0)+" € · "+(p.temps||""),k:"smic|"+p.id})));
+  add("age","Âge ou date d'entrée improbable","Moins de 16 ans à l'entrée, ou date d'entrée dans le futur.",P.filter(p=>p.naissance&&p.entree&&(p.entree>today||age(p.naissance)-(D(today).getFullYear()-D(p.entree).getFullYear())<16)).map(p=>({p:p.id,t:"né"+(p.sexe==="F"?"e":"")+" le "+fd(p.naissance)+", entré"+(p.sexe==="F"?"e":"")+" le "+fd(p.entree),k:"age|"+p.id})));
+  add("exp","Habilitations et visites expirées","Documents à échéance dépassée : le salarié ne devrait plus occuper le poste concerné sans renouvellement.",P.filter(p=>p.entree).flatMap(p=>genDocs(p).filter(d=>d.exp&&d.exp<today).map(d=>({p:p.id,t:d.t+" · expiré le "+fd(d.exp),k:"exp|"+p.id+"|"+d.t}))));
+  add("del","Délégations incohérentes","Délégations qui se chevauchent pour un même manager.",st.dels.filter((d,i)=>!d.rev&&st.dels.some((e,j)=>j!==i&&!e.rev&&e.from===d.from&&e.debut<=d.fin&&e.fin>=d.debut)).map(d=>({p:d.from,t:"du "+fd(d.debut)+" au "+fd(d.fin)+" vers "+(byId[d.to]?full(byId[d.to]):d.to),k:"del|"+d.id})));
   return L}
-let cko="";
-function controles(){const ck=checks();
-  return'<div class="head"><div><h1>Contrôles de cohérence</h1><p class="sub">Recalculés à chaque ouverture, sur les données réelles de la base. Cliquez sur un contrôle pour voir le détail.</p></div></div>'+
-  ck.map(c=>'<div class="card" style="margin-bottom:12px"><button class="lk" data-cko="'+c.id+'" style="display:flex;width:100%;justify-content:space-between;color:var(--ink)"><span>'+esc(c.l)+'</span><span class="bd '+(c.rows.length?"ref":"val")+'">'+(c.rows.length?c.rows.length+" à vérifier":"Aucune")+"</span></button>"+
-   (cko===c.id?(c.why?'<p class="note">'+esc(c.why)+"</p>":"")+(c.rows.length?'<div class="scroll"><table><tbody>'+c.rows.slice(0,100).map(r=>"<tr><td>"+(byId[r.p]?lk(byId[r.p]):esc(r.p))+"</td><td>"+esc(r.t)+"</td></tr>").join("")+"</tbody></table></div>"+(c.rows.length>100?'<p class="note">et '+(c.rows.length-100)+" autres.</p>":""):'<p class="empty">Rien à signaler.</p>'):"")+"</div>").join("")}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-cko]");if(b){cko=cko===b.dataset.cko?"":b.dataset.cko;render()}});
+let cko="",ckOpen=new Set(),ccf="todo",ccCat=null,ccHist=false,ckSent="",hlReq=null;
+const ccSince=k=>{const v=st.ctrl&&st.ctrl.open&&st.ctrl.open[k];return v?String(v).slice(0,10):""};
+const sevB=s=>'<span class="sv '+SEV[s][1]+'">'+SEV[s][0]+"</span>";
+function ccRow(c,r,wide){const p=byId[r.p],since=ccSince(r.k);
+  return'<li class="ccr"><div class="who2">'+(p?'<b>'+esc(full(p))+'</b><span>'+esc(p.poste||"")+(p.site?" · "+esc(p.site):"")+"</span>":"<b>"+esc(r.p)+"</b>")+'</div><div class="what">'+(wide?'<span class="ckl">'+esc(c.l)+"</span>":"")+esc(r.t)+(since?'<span class="since">Détectée le '+esc(fd(since))+"</span>":"")+'</div><div class="ccact">'+
+   (r.rq?'<button class="cca pri" data-goreq="'+r.rq+'">Voir la demande</button>':"")+(p?'<button class="cca" data-pid="'+p.id+'">Ouvrir le dossier</button>':"")+"</div></li>"}
+function controles(){const ck=checks(),all=ck.flatMap(c=>c.rows.map(r=>({c,r}))),crit=ck.filter(c=>c.sev==="crit"),verif=ck.filter(c=>c.sev==="verif"),ok=ck.filter(c=>c.sev==="ok");
+  const nCrit=crit.reduce((a,c)=>a+c.rows.length,0),nVer=verif.reduce((a,c)=>a+c.rows.length,0),res=st.ctrl?st.ctrl.resolved:null;
+  if(ccCat===null){ccCat=new Set(CCAT.filter(([id])=>ck.some(c=>c.cat===id&&c.sev!=="ok")).map(x=>x[0]))}
+  const vis=c=>ccf==="all"||(ccf==="crit"&&c.sev==="crit")||(ccf==="todo"&&c.sev!=="ok")||(ccf==="ok"&&c.sev==="ok");
+  const tile=(f,cls,lab,n,sub)=>'<button class="cct '+cls+'" data-ccf="'+f+'" aria-pressed="'+(ccf===f)+'"><span class="l">'+lab+'</span><b>'+n+'</b><span class="s">'+sub+"</span></button>";
+  const prio=all.filter(x=>x.c.sev==="crit").sort((x,y)=>(ccSince(x.r.k)||"9")<(ccSince(y.r.k)||"9")?-1:1);
+  let h='<div class="head"><div><h1>Centre de contrôle RH</h1><p class="sub">'+ck.length+" contrôles recalculés sur les données réelles à chaque ouverture · dernière analyse à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</p></div><button id="ckrun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>Relancer l\'analyse</button></div>'+
+   '<div class="ccsum" role="group" aria-label="Synthèse">'+tile("crit","crit","Critiques",nCrit,nCrit?"anomalie"+(nCrit>1?"s":"")+" · "+crit.length+" contrôle"+(crit.length>1?"s":""):"aucune anomalie")+
+   tile("todo","verif","À vérifier",nVer,nVer?"anomalie"+(nVer>1?"s":"")+" · "+verif.length+" contrôle"+(verif.length>1?"s":""):"aucune anomalie")+
+   tile("ok","ok","Conformes",ok.length,"contrôle"+(ok.length>1?"s":"")+" sur "+ck.length)+
+   '<button class="cct hist" id="cchist" aria-expanded="'+ccHist+'" aria-controls="cchistp"><span class="l">Résolues</span><b>'+(res?res.length:"…")+'</b><span class="s">sur les 30 derniers jours</span></button></div>';
+  h+='<section class="card ccprio"><h2>À traiter en priorité</h2>'+(prio.length?'<p class="sub">Anomalies critiques, des plus anciennes aux plus récentes. Chaque ligne mène au dossier ou à la demande à corriger.</p><ul class="ccl">'+prio.slice(0,6).map(x=>ccRow(x.c,x.r,true)).join("")+"</ul>"+(prio.length>6?'<p class="note">et '+(prio.length-6)+' autres dans les catégories ci-dessous.</p>':""):'<p class="empty ok">Aucune anomalie critique : rien n\'exige une intervention immédiate.</p>')+"</section>";
+  h+='<div class="ccbar"><div class="chips" role="group" aria-label="Filtrer les contrôles">'+[["all","Tous",ck.length],["crit","Critiques",crit.length],["todo","À traiter",crit.length+verif.length],["ok","Conformes",ok.length]].map(([f,l,n])=>'<button class="chip" data-ccf="'+f+'" aria-pressed="'+(ccf===f)+'">'+l+' <span class="cn">'+n+"</span></button>").join("")+
+   '</div><button class="lk" id="ccall">'+(ccCat.size===CCAT.length?"Tout replier":"Tout développer")+"</button></div>";
+  if(ccf==="todo"&&ok.length)h+='<p class="note cchide">'+ok.length+" contrôle"+(ok.length>1?"s":"")+' conforme'+(ok.length>1?"s":"")+' masqué'+(ok.length>1?"s":"")+'. <button class="lk" data-ccf="all">Afficher la vue complète</button></p>';
+  const cats=CCAT.filter(([id])=>ck.some(c=>c.cat===id&&vis(c)));
+  h+=cats.length?cats.map(([id,name,ic])=>{const cs=ck.filter(c=>c.cat===id),v=cs.filter(vis),open=ccCat.has(id),nc=cs.filter(c=>c.sev==="crit").reduce((a,c)=>a+c.rows.length,0),nv=cs.filter(c=>c.sev==="verif").reduce((a,c)=>a+c.rows.length,0),no=cs.filter(c=>c.sev==="ok").length;
+   return'<section class="card cccat'+(nc?" hascrit":"")+'"><h2><button class="cch" data-cccat="'+id+'" aria-expanded="'+open+'" aria-controls="cc-'+id+'"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg></span><span class="cn2">'+name+'<small>'+cs.length+" contrôle"+(cs.length>1?"s":"")+'</small></span><span class="cbs">'+(nc?'<span class="sv crit">'+nc+" critique"+(nc>1?"s":"")+"</span>":"")+(nv?'<span class="sv verif">'+nv+" à vérifier</span>":"")+(!nc&&!nv?'<span class="sv ok">Conforme</span>':no?'<span class="sv ok">'+no+" conforme"+(no>1?"s":"")+"</span>":"")+'</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>'+
+    '<div id="cc-'+id+'"'+(open?"":" hidden")+'><ul class="ccks">'+v.map(c=>{const o=ckOpen.has(c.id);return'<li class="cck '+c.sev+'"><button class="ckh" data-cko="'+c.id+'" aria-expanded="'+o+'"><span class="d" aria-hidden="true"></span><span class="t">'+esc(c.l)+'</span>'+sevB(c.sev)+'<span class="nb2">'+(c.rows.length?c.rows.length+" anomalie"+(c.rows.length>1?"s":""):"Aucune anomalie")+'</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+     (o?'<div class="ckd"><dl><div><dt>Ce qui est contrôlé</dt><dd>'+esc(c.why||c.l)+'</dd></div>'+(c.rows.length?'<div><dt>Comment corriger</dt><dd>'+esc(c.fix)+"</dd></div>":"")+"</dl>"+(c.rows.length?'<ul class="ccl">'+c.rows.slice(0,100).map(r=>ccRow(c,r,false)).join("")+"</ul>"+(c.rows.length>100?'<p class="note">et '+(c.rows.length-100)+" autres.</p>":""):'<p class="empty ok">Rien à signaler.</p>')+"</div>":"")+"</li>"}).join("")+"</ul></div></section>"}).join(""):'<p class="empty card">Aucun contrôle pour ce filtre.</p>';
+  const lab=Object.fromEntries(ck.map(c=>[c.id,c.l]));
+  h+='<section class="card cchistp" id="cchistp"'+(ccHist?"":" hidden")+'><h2>Historique des anomalies résolues</h2><p class="sub">Une anomalie est résolue quand elle disparaît d\'une analyse. 30 derniers jours, les plus récentes en premier.</p>'+
+   (!res?'<p class="empty">Chargement…</p>':res.length?'<div class="scroll"><table><thead><tr><th>Résolue le</th><th>Contrôle</th><th>Collaborateur</th><th>Détail</th><th>Ouverte</th></tr></thead><tbody>'+res.map(x=>{const p=byId[x.emp],d=Math.max(0,Math.round((new Date(x.resolved_at)-new Date(x.first_seen))/864e5));return"<tr><td>"+esc(fd(String(x.resolved_at).slice(0,10)))+"</td><td>"+sevB(x.sev)+" "+esc(lab[x.chk]||x.chk)+"</td><td>"+(p?lk(p):esc(x.emp||"—"))+"</td><td>"+esc(x.label)+"</td><td>"+(d?d+" j":"moins d'un jour")+"</td></tr>"}).join("")+"</tbody></table></div>":'<p class="empty">Aucune anomalie résolue sur les 30 derniers jours.</p>')+"</section>";
+  return h}
+after.controles=()=>{if(!isAdmin())return;const cur=checks().flatMap(c=>c.rows.map(r=>({k:r.k,chk:c.id,cat:c.cat,sev:c.sev,emp:r.p,label:r.t}))),js=JSON.stringify(cur);if(js===ckSent)return;ckSent=js;
+  db.rpc("ctrl_sync",{cur}).then(({data,error})=>{if(error){fail(error);return}st.ctrl=data;if(route()==="controles")render()})};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-cko],[data-ccf],[data-cccat],#ccall,#cchist,#ckrun,[data-goreq]");if(!t)return;const d=t.dataset;
+  if(d.cko){ckOpen.has(d.cko)?ckOpen.delete(d.cko):ckOpen.add(d.cko);cko=d.cko;render();const n=document.querySelector('[data-cko="'+d.cko+'"]');if(n)n.focus();return}
+  if(d.ccf){ccf=d.ccf;render();return}
+  if(d.cccat){ccCat.has(d.cccat)?ccCat.delete(d.cccat):ccCat.add(d.cccat);render();const n=document.querySelector('[data-cccat="'+d.cccat+'"]');if(n)n.focus();return}
+  if(t.id==="ccall"){ccCat=ccCat.size===CCAT.length?new Set():new Set(CCAT.map(x=>x[0]));render();return}
+  if(t.id==="cchist"){ccHist=!ccHist;render();if(ccHist){const p=$("cchistp");if(p)p.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}return}
+  if(t.id==="ckrun"){ckSent="";st.ctrl=null;render();toast("Analyse relancée : "+checks().length+" contrôles recalculés.");return}
+  if(d.goreq){hlReq=+d.goreq;fs="";location.hash="demandes"}});
 
 /* recettes */
 const RC=window.RECETTES||[];let rsel=RC[0]?RC[0].id:"",rf="";
