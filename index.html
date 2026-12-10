@@ -43,28 +43,54 @@ input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line
 textarea{min-height:72px;resize:vertical}
 label{font-weight:600;font-size:14px;display:grid;gap:4px}
 [hidden]{display:none!important}
-/* header */
-header{background:var(--brand);color:var(--brand-ink);padding:12px max(3vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.logo{display:flex;gap:10px;align-items:center;font-family:var(--f-title);font-weight:800;font-size:18px;margin-right:auto;text-decoration:none;color:inherit}
-.logo svg{width:30px;height:30px;flex:none}
-.roles{display:flex;background:#ffffff1f;border-radius:10px;padding:3px;gap:2px}
-.roles button{border:0;background:none;color:var(--brand-ink);min-height:40px;padding:6px 14px;border-radius:8px;font-weight:600}
-.roles button[aria-pressed=true]{background:var(--signal);color:var(--signal-ink)}
-.who{font-size:13.5px;line-height:1.3;display:flex;gap:10px;align-items:center}
-.who b{display:block;font-size:14px}
-.who .av{width:36px;height:36px;background:#ffffff26;color:var(--brand-ink);font-size:13px}
-header .reset{background:none;border-color:#ffffff40;color:var(--brand-ink);min-height:36px;font-size:13px;padding:4px 12px;font-weight:500}
+/* barre du haut (blanche, collante) */
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(2.4vw,16px);display:flex;gap:12px 20px;align-items:center}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--soft);margin-right:auto;white-space:nowrap;overflow:hidden}
+.crumb b{color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.crumb svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.mlogo{display:none}
+.who{font-size:13px;line-height:1.25;display:flex;gap:10px;align-items:center;color:var(--ink)}
+.who b{display:block;font-size:13.5px}
+.who span:last-child{color:var(--soft)}
+.who .av{width:34px;height:34px;font-size:12.5px}
+.hb{display:flex;gap:8px;align-items:center}
+header .reset{background:var(--bg);border:1px solid var(--line);color:var(--ink);min-height:36px;font-size:13px;padding:4px 12px;font-weight:600;border-radius:8px;display:inline-flex;align-items:center;gap:6px}
+header .reset:hover{border-color:var(--brand);color:var(--link)}
+header .reset svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* barre latérale : rail d'icônes + panneaux flottants */
+.rail{position:fixed;inset:0 auto 0 0;width:72px;z-index:40;background:var(--brand);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:18px}
+.rail .logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;text-decoration:none}
+.rail .logo svg{width:38px;height:38px}
+.rail .logo:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+#nav{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}
+.mod{position:relative;width:100%;display:flex;justify-content:center}
+.mi{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;color:#ffffffc4;text-decoration:none;transition:background .15s,color .15s}
+.mi svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mod:hover .mi,.mod.open .mi,.mi:focus-visible{background:#ffffff1f;color:#fff}
+.mi:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.mod.on .mi{background:#ffffff2e;color:#fff}
+.mod.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--signal)}
+.mi .dot{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--signal);color:var(--signal-ink);font:700 11px/18px var(--f-text);text-align:center;box-shadow:0 0 0 2px var(--brand)}
+.fly{position:absolute;left:100%;top:-8px;padding-left:10px;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s;pointer-events:none}
+.fly .pan{width:256px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -12px #14182b40,0 2px 6px #14182b14;padding:10px}
+.fly .t{display:grid;gap:1px;padding:6px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.fly .t b{font-family:var(--f-title);font-size:15px;font-weight:800;color:var(--ink)}
+.fly .t span{font-size:12.5px;color:var(--soft)}
+.fly a{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:40px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:500}
+.fly a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.fly a:hover,.fly a:focus-visible{background:var(--panel);outline:none}
+.fly a[aria-current=page]{background:color-mix(in srgb,var(--brand) 10%,var(--bg));color:var(--link);font-weight:700}
+.fly a[aria-current=page] svg{opacity:1}
+.fly a .cnt{margin-left:auto}
+.fly.solo .pan{width:auto;padding:8px 14px;white-space:nowrap}.fly.solo .t{border:0;margin:0;padding:0}
+.mod.open .fly{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .16s ease,visibility 0s}
+/* délai de fermeture visible : le panneau s'estompe avant de disparaître */
+.mod.open.closing .fly{opacity:.45;transform:translateX(-3px);transition:opacity .32s linear,transform .32s linear}
+.sheetbg{display:none}
+#appw{padding-left:72px}
 .demo{background:var(--panel);border-bottom:1px solid var(--line);padding:6px max(3vw,16px);font-size:13px;color:var(--soft)}
 /* layout */
-.app{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1400px;margin:0 auto}
-nav{padding:16px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-height:calc(100vh - 110px);background:#fbfcfe}
-nav .grp{font-size:12.5px;font-weight:700;color:var(--soft);padding:14px 12px 4px}
-nav .grp:first-child{padding-top:2px}
-nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;min-height:40px}
-nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
-nav a .cnt{margin-left:auto}
-nav a:hover{background:var(--panel)}
-nav a[aria-current=page]{background:color-mix(in srgb,var(--brand) 12%,var(--bg));color:var(--link);font-weight:700}
+.app{max-width:1400px;margin:0 auto}
 .cnt{background:var(--signal);color:var(--signal-ink);border-radius:999px;padding:0 8px;font-size:13px;font-weight:700}
 main{padding:clamp(20px,3vw,36px) max(3vw,16px) 48px}
 .foot{grid-column:1/-1;border-top:1px solid var(--line);padding:16px max(3vw,16px);font-size:13px;color:var(--soft)}
@@ -259,8 +285,9 @@ header .hb{display:flex;gap:8px;align-items:center}
 .doc .tx span{font-size:12.5px;color:var(--soft)}
 .doc .go{flex:none;font-size:13px;font-weight:700;color:var(--link);display:flex;align-items:center;gap:4px}
 .doc .go svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.gs{position:relative;margin:0 0 8px}
-.gs input{width:100%;min-height:38px;font-size:13.5px;padding:6px 10px}
+.gs{position:relative;width:min(380px,34vw)}
+.gs input{width:100%;min-height:38px;font-size:13.5px;padding:6px 10px 6px 34px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6478' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 10px 50%/16px;border-color:transparent}
+.gs input:focus{background-color:var(--bg);border-color:var(--brand)}
 .gsr{position:absolute;left:0;right:0;top:42px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #14182b26;z-index:20;padding:4px;max-height:360px;overflow:auto}
 .gsr a,.gsr button{display:flex;width:100%;gap:8px;align-items:center;padding:8px 10px;min-height:38px;border:0;border-radius:6px;background:none;text-align:left;font:inherit;color:var(--ink);text-decoration:none;font-weight:500}
 .gsr a:hover,.gsr button:hover,.gsr .on{background:var(--panel)}
@@ -269,11 +296,29 @@ header .hb{display:flex;gap:8px;align-items:center}
 .qa button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 a.who{color:inherit;text-decoration:none;border-radius:8px;padding:2px 6px}
 a.who:hover{background:#ffffff1a}
-@media(max-width:900px){.gs{display:none}}
+@media(max-width:1100px){.who span:last-child{display:none}}
 @media(max-width:1100px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}nav a{flex:none}nav .grp{display:none}.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}
+  /* mobile : barre d'onglets en bas, sous-rubriques dans un panneau qui remonte */
+  #appw{padding-left:0;padding-bottom:76px}
+  .rail{inset:auto 0 0 0;width:auto;height:68px;flex-direction:row;padding:0 6px calc(env(safe-area-inset-bottom)) 6px;gap:0;box-shadow:0 -4px 16px #14182b1f}
+  .rail .logo{display:none}
+  #nav{flex-direction:row;justify-content:space-around;gap:0;height:100%}
+  .mod{position:static;flex:1;height:100%;align-items:center}
+  .mod.on::before{left:22%;right:22%;top:0;bottom:auto;width:auto;height:4px;border-radius:0 0 4px 4px}
+  .mi{width:52px;height:48px}
+  .fly{position:fixed;left:8px;right:8px;top:auto;bottom:76px;padding:0;transform:translateY(10px)}
+  .fly .pan,.fly.solo .pan{width:auto;border-radius:16px;padding:12px}
+  .fly a{min-height:48px}
+  .mod.open .fly{transform:none}
+  .sheetbg{display:block;position:fixed;inset:0 0 68px 0;background:#14182b40;z-index:35;opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s linear .16s}
+  .sheetbg.on{opacity:1;visibility:visible;transition:opacity .16s}
+  .mlogo{display:grid;flex:none}.mlogo svg{width:30px;height:30px}
+  .gs{width:auto;flex:1}.who span:last-child{display:none}.crumb{display:none}
+  header .reset .tx{display:none}}
 @media(max-width:600px){.g3,.two,.tools,.fld{grid-template-columns:minmax(0,1fr)}.fld .ck{grid-column:1}.roles{width:100%}.roles button{flex:1;padding:6px 8px}.br,.pay .r{grid-template-columns:7.5em minmax(0,1fr) 3.8em}.dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin-bottom:6px}.pyr{grid-template-columns:minmax(0,1fr) 6.5em minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){main>section{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+@media(prefers-reduced-motion:reduce){.fly,.mod.open .fly,.mod.open.closing .fly{transition:none;transform:none}}
 </style>
 </head>
 <body>
@@ -293,18 +338,22 @@ a.who:hover{background:#ffffff1a}
   </form></div>
 </div>
 <div id="appw" hidden>
+<aside class="rail">
+  <a class="logo" href="#accueil" aria-label="Silvarô SIRH, accueil" title="Silvarô SIRH"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd84a"/><path d="M23.6 12.2c-.9-2-2.9-3.2-5.8-3.2-3.6 0-5.9 1.8-5.9 4.5 0 2.4 1.6 3.6 5 4.3l1.6.3c1.9.4 2.6.9 2.6 1.8 0 1.1-1.1 1.8-3 1.8-2.1 0-3.4-.8-3.9-2.3l-3.3 1.2c.9 2.7 3.6 4.4 7.2 4.4 3.9 0 6.4-1.9 6.4-4.8 0-2.5-1.6-3.7-5.2-4.4l-1.6-.3c-1.7-.3-2.4-.8-2.4-1.7 0-1 1-1.6 2.6-1.6 1.7 0 2.8.7 3.3 1.9z" fill="#1f3a93"/></svg></a>
+  <nav id="nav" aria-label="Menu principal"></nav>
+</aside>
+<div class="sheetbg" id="sheetbg"></div>
 <header>
-  <a class="logo" href="#accueil" aria-label="Silvarô SIRH, accueil">
-    <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd84a"/><path d="M23.6 12.2c-.9-2-2.9-3.2-5.8-3.2-3.6 0-5.9 1.8-5.9 4.5 0 2.4 1.6 3.6 5 4.3l1.6.3c1.9.4 2.6.9 2.6 1.8 0 1.1-1.1 1.8-3 1.8-2.1 0-3.4-.8-3.9-2.3l-3.3 1.2c.9 2.7 3.6 4.4 7.2 4.4 3.9 0 6.4-1.9 6.4-4.8 0-2.5-1.6-3.7-5.2-4.4l-1.6-.3c-1.7-.3-2.4-.8-2.4-1.7 0-1 1-1.6 2.6-1.6 1.7 0 2.8.7 3.3 1.9z" fill="#1f3a93"/></svg>
-    Silvarô SIRH
-  </a>
+  <a class="mlogo" href="#accueil" aria-label="Silvarô SIRH, accueil"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffd84a"/><path d="M23.6 12.2c-.9-2-2.9-3.2-5.8-3.2-3.6 0-5.9 1.8-5.9 4.5 0 2.4 1.6 3.6 5 4.3l1.6.3c1.9.4 2.6.9 2.6 1.8 0 1.1-1.1 1.8-3 1.8-2.1 0-3.4-.8-3.9-2.3l-3.3 1.2c.9 2.7 3.6 4.4 7.2 4.4 3.9 0 6.4-1.9 6.4-4.8 0-2.5-1.6-3.7-5.2-4.4l-1.6-.3c-1.7-.3-2.4-.8-2.4-1.7 0-1 1-1.6 2.6-1.6 1.7 0 2.8.7 3.3 1.9z" fill="#1f3a93"/></svg></a>
+  <div class="crumb" id="crumb"></div>
+  <div class="gs"><input id="gs" type="search" placeholder="Rechercher une personne, une page…  ( / )" autocomplete="off" aria-label="Rechercher une personne ou une page"><div class="gsr" id="gsr" hidden></div></div>
+  <div class="hb"><button class="reset" id="reset" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="tx">Réinitialiser la démo</span></button>
   <a class="who" id="who" href="#profil" title="Mon profil"></a>
-  <div class="hb"><button class="reset" id="reset" hidden>Réinitialiser la démo</button><button class="reset" id="logout">Se déconnecter</button></div>
+  <button class="reset" id="logout" aria-label="Se déconnecter" title="Se déconnecter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="tx">Se déconnecter</span></button></div>
 </header>
 <div class="vas" id="vas" hidden></div>
 <div class="demo">Démo avec des données fictives (entreprise Silvarô). Les données de démonstration sont remises à zéro chaque nuit.</div>
 <div class="app">
-  <nav id="nav" aria-label="Menu principal"></nav>
   <main id="main"><p>Chargement…</p></main>
   <div class="foot">Silvarô SIRH · démo conçue et recettée par Noémie Victor · données entièrement fictives</div>
 </div>
@@ -434,14 +483,40 @@ const ICON={'accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'pr
 const okRole=r=>{const p=me(),ps=pseudo(p);if(!r)return true;if(r==="self")return!ps;if(r==="hs")return!ps&&hsEligible(p);if(r==="manager")return!ps&&isMgr();
   if(r==="mr")return isMgr()||isRH()||isDir();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
 const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&okRole(x[2])};
+const MODS=[["accueil","Accueil","Votre tableau de bord",["accueil"],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],
+ ["moi","Mon espace","Profil, absences, heures",["profil","conges","heures"],'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
+ ["temps","Temps et équipe","Planning, GTA, équipe",["gta","planning","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
+ ["rh","Administration RH","Suivi, pilotage, règles",["demandes","pilotage","parametrage","docs","journal"],'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],
+ ["projet","Projet","Qualité et recette",["controles","recettes"],'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>']];
+const modOf=v=>MODS.find(m=>m[3].includes(v));
+let openMod="",flyT=0,flyMute="";
+const fine=()=>matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(max-width:900px)").matches;
+function flyOpen(id){clearTimeout(flyT);openMod=id;document.querySelectorAll("#nav .mod").forEach(m=>{const on=m.dataset.mod===id;m.classList.toggle("open",on);m.classList.remove("closing");const a=m.querySelector(".mi[aria-haspopup]");if(a)a.setAttribute("aria-expanded",on)});
+  const sb=$("sheetbg");if(sb)sb.classList.toggle("on",!!id&&!fine()&&!!document.querySelector("#nav .mod.open .fly:not(.solo)"));
+  const f=id&&document.querySelector('#nav .mod[data-mod="'+id+'"] .fly');if(f&&fine()){f.style.top="-8px";const r=f.getBoundingClientRect(),over=r.bottom-innerHeight+12;if(over>0)f.style.top=(-8-over)+"px"}}
+function flyClose(now){clearTimeout(flyT);const m=openMod&&document.querySelector('#nav .mod[data-mod="'+openMod+'"]');if(!m||now){flyOpen("");return}
+  m.classList.add("closing");flyT=setTimeout(()=>flyOpen(""),340)}
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||!fine())return;const m=e.target.closest&&e.target.closest("#nav .mod");if(!m||flyMute===m.dataset.mod)return;if(openMod!==m.dataset.mod||m.classList.contains("closing"))flyOpen(m.dataset.mod)});
+document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse"||!fine())return;const m=e.target.closest&&e.target.closest("#nav .mod");if(!m)return;if(e.relatedTarget&&m.contains(e.relatedTarget))return;if(flyMute===m.dataset.mod)flyMute="";if(openMod===m.dataset.mod)flyClose()});
+document.addEventListener("click",e=>{const mi=e.target.closest("#nav .mi"),sub=e.target.closest("#nav .fly a");
+  if(sub){flyMute=openMod;flyClose(true);return}
+  if(mi){const m=mi.closest(".mod");if(!fine()&&mi.hasAttribute("aria-haspopup")){e.preventDefault();openMod===m.dataset.mod?flyClose(true):flyOpen(m.dataset.mod);return}flyMute=m.dataset.mod;flyClose(true);return}
+  if(openMod&&!e.target.closest("#nav"))flyClose(true)});
+document.addEventListener("focusin",e=>{const m=e.target.closest&&e.target.closest("#nav .mod");if(m&&fine()&&e.target.matches(":focus-visible")){if(flyMute!==m.dataset.mod)flyOpen(m.dataset.mod)}else if(!m){if(e.target!==document.body)flyMute="";if(openMod&&fine())flyClose(true)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openMod){const a=document.querySelector('#nav .mod[data-mod="'+openMod+'"] .mi');flyMute=openMod;flyClose(true);if(a)a.focus();return}
+  const m=e.target.closest&&e.target.closest("#nav .mod");if(!m||!["ArrowDown","ArrowUp"].includes(e.key))return;const items=[...m.querySelectorAll(".mi,.fly a")],i=items.indexOf(e.target);if(i<0)return;e.preventDefault();
+  if(openMod!==m.dataset.mod)flyOpen(m.dataset.mod);items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus()});
 function route(){const h=location.hash.slice(1);return allowed(h)?h:"accueil"}
 function render(){
   const p=me(),v=route();
   $("reset").hidden=!isAdmin();const va=$("vas");va.hidden=!viewAs;if(viewAs)va.innerHTML="<span>Vous voyez le SIRH en tant que <b>"+esc(full(me()))+"</b> ("+esc(me().poste)+"). Les actions sont tracées à votre nom.</span><button data-viewas=\"\">Revenir à mon compte</button>";
   $("who").innerHTML='<span class="av">'+esc(ini(p))+"</span><span><b>"+esc(full(p))+"</b>"+esc(p.poste)+" · "+esc(p.site)+"</span>";
   const nv=toValidate().length,nh=hsToValidate().length,pend=isRH()?st.reqs.filter(r=>r.statut==="En attente").length:0,nd=isRH()?st.dreqs.filter(x=>x.statut==="En attente").length:0;let g="";
-  $("nav").innerHTML='<div class="gs"><input id="gs" type="search" placeholder="Rechercher  ( / )" autocomplete="off" aria-label="Rechercher une personne ou une page"><div class="gsr" id="gsr" hidden></div></div>'+VIEWS.filter(w=>okRole(w[2])).map(([k,l,,grp])=>{const h=grp!==g?'<div class="grp">'+grp+"</div>":"";g=grp;const n=k==="conges"?nv:k==="heures"?nh:k==="demandes"?pend:k==="docs"?nd:0;
-    return h+'<a href="#'+k+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+l+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join("");
+  const cnt=k=>k==="conges"?nv:k==="heures"?nh:k==="demandes"?pend:k==="docs"?nd:0,lab=k=>VIEWS.find(w=>w[0]===k)[1],cur=modOf(v);
+  $("crumb").innerHTML=cur[0]==="accueil"?"<b>Accueil</b>":esc(cur[1])+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><b>'+esc(lab(v))+"</b>";
+  $("nav").innerHTML=MODS.map(([id,name,desc,views,ic])=>{const vs=views.filter(allowed);if(!vs.length)return"";const tot=vs.reduce((a,k)=>a+cnt(k),0),solo=id==="accueil";
+    return'<div class="mod'+(cur[0]===id?" on":"")+(openMod===id?" open":"")+'" data-mod="'+id+'"><a class="mi" href="#'+(vs.includes(v)?v:vs[0])+'" data-l="'+esc(name)+'" aria-label="'+esc(name)+(tot?" ("+tot+" à traiter)":"")+'"'+(solo?"":' aria-haspopup="true" aria-expanded="'+(openMod===id)+'" aria-controls="fly-'+id+'"')+(cur[0]===id?' aria-current="true"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+"</svg>"+(tot?'<span class="dot" aria-hidden="true">'+(tot>99?"99+":tot)+"</span>":"")+"</a>"+
+      '<div class="fly'+(solo?" solo":"")+'" id="fly-'+id+'"><div class="pan"><div class="t"><b>'+esc(name)+"</b>"+(solo?"":"<span>"+esc(desc)+"</span>")+"</div>"+(solo?"":vs.map(k=>{const n=cnt(k);return'<a href="#'+k+'" data-l="'+esc(lab(k))+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+esc(lab(k))+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join(""))+"</div></div></div>"}).join("");
   $("main").innerHTML="<section>"+({accueil,profil,conges,heures,gta,planning,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
   after[v]&&after[v]();
 }
@@ -978,7 +1053,7 @@ document.addEventListener("click",e=>{if($("gsr")&&!e.target.closest(".gs")){$("
 
 /* ---------- divers ---------- */
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
-$("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Réinitialiser la démo";sbc.schema("sirh").rpc("reset_from_seed").then(({error})=>{if(error)return toast("Réinitialisation refusée : "+error.message);log("Démo réinitialisée","","Données de démonstration rechargées");toast("Démo réinitialisée.");location.hash="accueil";reload()})}else{b.dataset.c=1;b.textContent="Confirmer la réinitialisation";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent="Réinitialiser la démo"}},4000)}};
+$("reset").onclick=()=>{const b=$("reset"),bt=b.querySelector(".tx");if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo";sbc.schema("sirh").rpc("reset_from_seed").then(({error})=>{if(error)return toast("Réinitialisation refusée : "+error.message);log("Démo réinitialisée","","Données de démonstration rechargées");toast("Démo réinitialisée.");location.hash="accueil";reload()})}else{b.dataset.c=1;bt.textContent="Confirmer la réinitialisation";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo"}},4000)}};
 $("logout").onclick=async()=>{await Promise.race([log("Déconnexion",U.emp,""),new Promise(r=>setTimeout(r,1500))]);await sbc.auth.signOut();U=null;viewAs="";location.hash="";showLogin()};
 window.addEventListener("hashchange",()=>{if(!U||!ready)return;if($("dlg").open)$("dlg").close();render();window.scrollTo(0,0)});
 
@@ -998,7 +1073,7 @@ async function doLogin(email,pw){const er=$("lerr"),lk=lockState(),now=Date.now(
     er.textContent=srvLock?error.message:n>=5?"Trop de tentatives. Réessayez dans 60 secondes.":"Adresse e-mail ou mot de passe incorrect."+(n>=3?" Encore "+(5-n)+" essai"+(5-n>1?"s":"")+" avant un blocage d'une minute.":"");$("lp").value="";$("lp").focus();return}
   localStorage.removeItem(LOCK);await start(data.session,true)}
 let ready=false;
-async function start(session,fresh){ready=false;$("nav").innerHTML="";const u=session.user,am=u.app_metadata||{};U={emp:am.emp,roles:am.roles||["salarie"],meta:u.user_metadata||{},email:u.email};
+async function start(session,fresh){$("gs").placeholder=fine()?"Rechercher une personne, une page…  ( / )":"Rechercher…";ready=false;$("nav").innerHTML="";const u=session.user,am=u.app_metadata||{};U={emp:am.emp,roles:am.roles||["salarie"],meta:u.user_metadata||{},email:u.email};
   if(!U.emp){await sbc.auth.signOut();$("lerr").textContent="Ce compte n'est rattaché à aucun salarié.";return}
   $("login").hidden=true;$("appw").hidden=false;$("main").innerHTML="<p>Chargement des données…</p>";
   await loadAll();DEPTS=[...new Set(P.map(p=>p.dept))].sort();SITES=[...new Set(P.map(p=>p.site))].sort();
