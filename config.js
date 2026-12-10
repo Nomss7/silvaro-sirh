@@ -1,0 +1,2 @@
+/* Connexion au serveur Silvarô SIRH. La clé ci-dessous est la clé publique (anon) : elle est faite pour être dans le navigateur, les droits sont appliqués par la base. */
+window.SILVARO={url:"https://api-sirh.noemie-victor.fr",anon:"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5Njg4ODgyMCwiZXhwIjo0OTUyNTYyNDIwLCJyb2xlIjoiYW5vbiJ9.4Eaz2jXTvKkKxJq4R9oaQ02cyZ4egXAJ6wizRtoGL1I",demoPassword:"Silvaro-Demo-2026",personas:{salarie:"S0172",manager:"S0575",rh:"S0406",direction:"S0445"}};
