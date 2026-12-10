@@ -141,4 +141,51 @@ def build(P, today=None):
             if x["statut"] != "En attente": L.append({"ts": f"{x['cree']}T19:{10 + x['id'] % 40}", "actor": x["par"], "act": "Heures sup. validées", "target": x["emp"], "detail": hs_txt(x)})
     for d in dels: L.append({"ts": d["cree"] + "T08:45", "actor": d["from_emp"], "act": "Délégation créée", "target": d["to_emp"], "detail": "Validations déléguées du " + fd(d["debut"]) + " au " + fd(d["fin"])})
     L.sort(key=lambda x: x["ts"])
-    return {"date": today, "absences": rs, "heures_sup": hs, "delegations": dels, "doc_requests": dreqs, "audit_log": L}
+    habs, ents = build_habs(P, today, caces_yes={sa, team[0]}, caces_no={t2}, sst_yes={sa, t2})
+    return {"date": today, "absences": rs, "heures_sup": hs, "delegations": dels, "doc_requests": dreqs, "audit_log": L, "habilitations": habs, "entretiens": ents}
+
+
+# ---------- habilitations, visites médicales et entretiens professionnels ----------
+VALID = {"caces": 5, "elec": 3, "sst": 2, "vm": 5}
+LABEL = {"caces": "CACES R489 catégorie 3", "elec": "Habilitation électrique B0-H0V", "sst": "Sauveteur secouriste du travail (SST)", "vm": "Visite médicale : attestation de suivi"}
+def add_y(s, n):
+    d = D(s)
+    try: return S(d.replace(year=d.year + n))
+    except ValueError: return S(d.replace(year=d.year + n, day=28))
+def build_habs(P, today, caces_yes=(), caces_no=(), sst_yes=()):
+    """Habilitations à jour (une ligne par titre en cours) et historique des entretiens professionnels, déterministes par matricule."""
+    import zlib
+    habs, ents = [], []; hid, eid = [1], [1]
+    def hh(p, salt=""): return zlib.crc32((p["id"] + salt).encode())
+    def hab(p, kind, off):
+        ent = p.get("entree") or add_y(today, -3); exp = add_d(today, off); ob = max(ent, add_y(exp, -VALID[kind]))
+        if ob >= exp or ob > today: ob = min(ent, today); exp = max(exp, add_d(ob, 30))
+        if D(exp) > D(add_y(ob, VALID[kind])): exp = add_y(ob, VALID[kind])
+        habs.append({"id": hid[0], "emp": p["id"], "kind": kind, "label": LABEL[kind], "obtenu": ob, "expire": exp, "planned": None, "par": "", "cree": ob}); hid[0] += 1
+    sal = PERSONAS["salarie"]
+    for p in P:
+        if not p.get("entree") or p["entree"] > today: continue
+        h = hh(p); poste = p.get("poste") or ""; ouvrier = p.get("csp") != "Cadre"
+        hab(p, "vm", (h * 7) % 1800 - 30)
+        if p["dept"] == "Logistique" and ouvrier and p["id"] not in caces_no and (p["id"] in caces_yes or poste == "Cariste" or h % 2 == 0):
+            hab(p, "caces", 45 if p["id"] == sal else h % 1100 - 60)
+        if p["dept"] == "Production" and ouvrier and h % 5 != 0:
+            hab(p, "elec", hh(p, "e") % 1000 - 40)
+        if p["id"] in sst_yes or h % 7 == 2:
+            hab(p, "sst", (h * 3) % 700 + 20)
+        # entretien professionnel tous les 2 ans depuis l'entrée, bilan récapitulatif tous les 6 ans
+        k = 1; mine = []
+        while add_y(p["entree"], 2 * k) <= today:
+            due = add_y(p["entree"], 2 * k); last = add_y(p["entree"], 2 * (k + 1)) > today
+            if not (last and hh(p, "ep") % 20 == 1):
+                dd = add_d(due, -(hh(p, str(k)) % 40))
+                mine.append(("EP", dd))
+                if (2 * k) % 6 == 0 and not (last and hh(p, "bi") % 15 == 4): mine.append(("BILAN", dd))
+            k += 1
+        for kind in ("EP", "BILAN"):   # on ne garde que le dernier de chaque sorte : il suffit pour calculer l'échéance suivante
+            dd = max((d for kd, d in mine if kd == kind), default=None)
+            if dd: ents.append({"id": eid[0], "emp": p["id"], "kind": kind, "date": dd, "planned": None, "par": "", "cree": dd}); eid[0] += 1
+        nxt = add_y(p["entree"], 2 * k)
+        if D(nxt) <= D(today) + dt.timedelta(75) and hh(p, "pl") % 3 == 0:
+            ents.append({"id": eid[0], "emp": p["id"], "kind": "EP", "date": None, "planned": add_wd(add_d(nxt, -8), 1) if add_d(nxt, -7) > today else add_wd(today, 8), "par": "", "cree": today}); eid[0] += 1
+    return habs, ents

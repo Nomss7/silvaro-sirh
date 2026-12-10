@@ -9,7 +9,7 @@ create or replace function sirh.stamp() returns text language sql stable as $$ s
 create or replace function sirh.seeding() returns boolean language sql stable as $$
   select coalesce(current_setting('sirh.seeding', true), '') = 'on' or coalesce(auth.jwt()->>'role','') = 'service_role' $$;
 create or replace function sirh.def_cfg() returns jsonb language sql immutable as $$ select
-  '{"rate":2.08,"start":5,"half":true,"notice":0,"maxReq":20,"advance":0,"pentecote":false,"rttCadre":10,"rttAM":6,"ttMax":2,"em":3,"hsCont":220,"riskSolde":10,"covCaces":1,"covElec":1,"covSst":1}'::jsonb $$;
+  '{"rate":2.08,"start":5,"half":true,"notice":0,"maxReq":20,"advance":0,"pentecote":false,"rttCadre":10,"rttAM":6,"ttMax":2,"em":3,"hsCont":220,"riskSolde":10,"covCaces":2,"covElec":1,"covSst":1}'::jsonb $$;
 create or replace function sirh.cfg() returns jsonb language sql stable security definer set search_path = sirh as $$
   select sirh.def_cfg() || coalesce((select v from settings where k = 'cfg'), '{}'::jsonb) $$;
 -- libellés des règles (dans l'ordre de l'écran Paramétrage) et bornes
@@ -273,10 +273,10 @@ revoke insert, update on sirh.audit_log from authenticated;
 create or replace function sirh.log_event(act text, target text default '', detail text default '') returns void language plpgsql security definer set search_path = sirh as $$
 begin
   if sirh.me() = '' then raise exception 'Connexion requise.'; end if;
-  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que') then raise exception 'Événement non autorisé.'; end if;
+  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que','Validation malgré une sous-couverture') then raise exception 'Événement non autorisé.'; end if;
   if coalesce(target,'') <> '' and not exists(select 1 from employees where id = target) then raise exception 'Salarié inconnu.'; end if;
   if act = 'Vue en tant que' and not sirh.has_role('admin') then raise exception 'Événement non autorisé.'; end if;
-  if act in ('Consultation de fiche','Document téléchargé') and not sirh.can_see(target) then raise exception 'Hors de votre périmètre.'; end if;
+  if act in ('Consultation de fiche','Document téléchargé','Validation malgré une sous-couverture') and not sirh.can_see(target) then raise exception 'Hors de votre périmètre.'; end if;
   if (select count(*) from audit_log where actor = sirh.me() and ts >= to_char(now() at time zone 'Europe/Paris' - interval '1 minute','YYYY-MM-DD"T"HH24:MI')) > 60
     then raise exception 'Trop d''événements.'; end if;
   perform sirh.audit(act, target, left(coalesce(detail,''), 200));
@@ -286,6 +286,11 @@ grant execute on function sirh.log_event(text,text,text) to authenticated;
 drop function if exists sirh.log_failed_login(text);
 
 -- la remise à zéro ne déclenche ni contrôles ni journal
+-- habilitations, visites médicales et entretiens professionnels (section 8 pour les règles ; tables créées ici car reset_from_seed les utilise)
+create table if not exists sirh.habilitations(id bigserial primary key, emp text not null references sirh.employees(id), kind text not null check (kind in ('caces','elec','sst','vm')),
+  label text not null, obtenu date not null, expire date not null, planned date, par text default '', cree date not null default sirh.today(), check (expire > obtenu));
+create table if not exists sirh.entretiens(id bigserial primary key, emp text not null references sirh.employees(id), kind text not null check (kind in ('EP','BILAN')),
+  date date, planned date, par text default '', cree date not null default sirh.today(), check (date is not null or planned is not null));
 create or replace function sirh.reset_from_seed() returns text language plpgsql security definer set search_path = sirh as $$
 declare s jsonb;
 begin
@@ -297,6 +302,11 @@ begin
   delete from sirh_auth.attempts where true;
   delete from prefs where true;
   delete from ctrl_anom where true;
+  delete from habilitations where true; delete from entretiens where true;
+  insert into habilitations select * from jsonb_populate_recordset(null::habilitations, coalesce(s->'habilitations','[]'));
+  insert into entretiens select * from jsonb_populate_recordset(null::entretiens, coalesce(s->'entretiens','[]'));
+  perform setval(pg_get_serial_sequence('sirh.habilitations','id'), greatest(1,(select coalesce(max(id),0) from habilitations)));
+  perform setval(pg_get_serial_sequence('sirh.entretiens','id'), greatest(1,(select coalesce(max(id),0) from entretiens)));
   insert into absences select * from jsonb_populate_recordset(null::absences, s->'absences');
   insert into heures_sup select * from jsonb_populate_recordset(null::heures_sup, s->'heures_sup');
   insert into delegations select * from jsonb_populate_recordset(null::delegations, s->'delegations');
@@ -419,3 +429,57 @@ begin
 end $$;
 revoke all on function sirh.ctrl_sync(jsonb) from public, anon;
 grant execute on function sirh.ctrl_sync(jsonb) to authenticated;
+
+-- ---------- 8. habilitations, visites et entretiens : lecture selon le périmètre, écriture RH / administratrice ----------
+alter table sirh.habilitations enable row level security; alter table sirh.entretiens enable row level security;
+drop policy if exists hab_read on sirh.habilitations; drop policy if exists hab_write on sirh.habilitations;
+drop policy if exists ent_read on sirh.entretiens; drop policy if exists ent_write on sirh.entretiens;
+-- le manager voit les habilitations de son équipe, pas les visites médicales (santé)
+create policy hab_read on sirh.habilitations for select to authenticated using (sirh.is_staff() or emp = sirh.me() or (kind <> 'vm' and sirh.can_see(emp)));
+create policy hab_write on sirh.habilitations for all to authenticated using (sirh.is_staff() and sirh.view_as() is null) with check (sirh.is_staff() and sirh.view_as() is null);
+create policy ent_read on sirh.entretiens for select to authenticated using (sirh.can_see(emp));
+create policy ent_write on sirh.entretiens for all to authenticated using (sirh.is_staff() and sirh.view_as() is null) with check (sirh.is_staff() and sirh.view_as() is null);
+grant select, insert, update on sirh.habilitations, sirh.entretiens to authenticated;
+grant usage on sequence sirh.habilitations_id_seq, sirh.entretiens_id_seq to authenticated;
+grant select on sirh.habilitations, sirh.entretiens to service_role;
+create or replace function sirh.check_hab() returns trigger language plpgsql as $$
+begin
+  if sirh.seeding() then return new; end if;
+  if tg_op = 'UPDATE' and (new.emp, new.kind, new.label, new.obtenu, new.expire) is distinct from (old.emp, old.kind, old.label, old.obtenu, old.expire)
+    then raise exception 'Une habilitation enregistrée ne se modifie pas : enregistrez un renouvellement.'; end if;
+  if new.obtenu > sirh.today() then raise exception 'La date d''obtention ne peut pas être dans le futur.'; end if;
+  if new.planned is not null and new.planned < sirh.today() and (tg_op = 'INSERT' or new.planned is distinct from old.planned)
+    then raise exception 'La date planifiée ne peut pas être dans le passé.'; end if;
+  if new.expire > new.obtenu + interval '6 years' then raise exception 'Durée de validité trop longue.'; end if;
+  new.par := sirh.me(); return new;
+end $$;
+drop trigger if exists hab_check on sirh.habilitations;
+create trigger hab_check before insert or update on sirh.habilitations for each row execute function sirh.check_hab();
+create or replace function sirh.check_ent() returns trigger language plpgsql as $$
+begin
+  if sirh.seeding() then return new; end if;
+  if new.date is not null and new.date > sirh.today() then raise exception 'Un entretien réalisé ne peut pas être daté dans le futur.'; end if;
+  if new.planned is not null and new.planned < sirh.today() and (tg_op = 'INSERT' or new.planned is distinct from old.planned)
+    then raise exception 'La date planifiée ne peut pas être dans le passé.'; end if;
+  if tg_op = 'UPDATE' and old.date is not null and new.date is distinct from old.date then raise exception 'Un entretien réalisé ne se modifie pas.'; end if;
+  new.par := sirh.me(); return new;
+end $$;
+drop trigger if exists ent_check on sirh.entretiens;
+create trigger ent_check before insert or update on sirh.entretiens for each row execute function sirh.check_ent();
+create or replace function sirh.log_hab() returns trigger language plpgsql security definer set search_path = sirh as $$
+begin
+  if sirh.seeding() then return null; end if;
+  if tg_table_name = 'habilitations' then
+    if tg_op = 'INSERT' then perform sirh.audit('Habilitation renouvelée', new.emp, new.label || ' · valable jusqu''au ' || sirh.fd(new.expire));
+    elsif new.planned is distinct from old.planned then perform sirh.audit('Renouvellement planifié', new.emp, new.label || coalesce(' · le ' || sirh.fd(new.planned), ' · planification retirée')); end if;
+  else
+    if new.date is not null and (tg_op = 'INSERT' or old.date is null) then
+      perform sirh.audit('Entretien enregistré', new.emp, case new.kind when 'EP' then 'Entretien professionnel' else 'Bilan à 6 ans' end || ' du ' || sirh.fd(new.date));
+    elsif new.planned is not null then
+      perform sirh.audit('Entretien planifié', new.emp, case new.kind when 'EP' then 'Entretien professionnel' else 'Bilan à 6 ans' end || ' le ' || sirh.fd(new.planned)); end if;
+  end if;
+  return null;
+end $$;
+drop trigger if exists hab_log on sirh.habilitations; drop trigger if exists ent_log on sirh.entretiens;
+create trigger hab_log after insert or update on sirh.habilitations for each row execute function sirh.log_hab();
+create trigger ent_log after insert or update on sirh.entretiens for each row execute function sirh.log_hab();

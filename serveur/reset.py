@@ -13,7 +13,7 @@ def call(method, path, body=None, prof=True):
     r = urllib.request.Request(URL + path, method=method, headers=h, data=None if body is None else json.dumps(body).encode())
     with urllib.request.urlopen(r, timeout=120, context=CTX) as f: t = f.read().decode(); return json.loads(t) if t else None
 def main():
-    P = call("GET", "/rest/v1/employees?select=id,prenom,nom,dept,site,csp,manager&order=id")
+    P = call("GET", "/rest/v1/employees?select=id,prenom,nom,dept,site,csp,manager,poste,entree&order=id")
     seed = demo.build(P)
     print("jeu du", seed["date"], {k: len(v) for k, v in seed.items() if isinstance(v, list)})
     print(call("POST", "/rest/v1/rpc/store_seed", {"payload": seed}))
