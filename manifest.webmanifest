@@ -1,0 +1,15 @@
+{
+  "name": "Silvarô SIRH",
+  "short_name": "Silvarô",
+  "description": "Le portail RH de Silvarô",
+  "lang": "fr",
+  "start_url": "./#accueil",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ea",
+  "theme_color": "#1e3d2a",
+  "icons": [
+    {"src": "assets/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "assets/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

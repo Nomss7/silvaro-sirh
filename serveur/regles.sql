@@ -115,7 +115,7 @@ create trigger abs_check before insert on sirh.absences for each row execute fun
 -- garde-fou des modifications : seul le statut change (la colonne « past » est figée aussi)
 create or replace function sirh.guard_abs() returns trigger language plpgsql as $$
 begin
-  if sirh.seeding() or sirh.has_role('admin') then return new; end if;
+  if sirh.seeding() or sirh.admin_free() then return new; end if;
   if (new.emp, new.type, new.debut, new.fin, new.pm, new.am, new.nb, new.cree, new.comment, new.past) is distinct from
      (old.emp, old.type, old.debut, old.fin, old.pm, old.am, old.nb, old.cree, old.comment, old.past)
     then raise exception 'Seul le statut d''une demande peut être modifié.'; end if;
@@ -142,7 +142,7 @@ drop trigger if exists hs_check on sirh.heures_sup;
 create trigger hs_check before insert on sirh.heures_sup for each row execute function sirh.check_hs();
 create or replace function sirh.guard_hs() returns trigger language plpgsql as $$
 begin
-  if sirh.seeding() or sirh.has_role('admin') then return new; end if;
+  if sirh.seeding() or sirh.admin_free() then return new; end if;
   if (new.emp, new.date, new.h, new.motif, new.cree) is distinct from (old.emp, old.date, old.h, old.motif, old.cree)
     then raise exception 'Seul le statut d''une déclaration peut être modifié.'; end if;
   new.par := sirh.me();
@@ -352,7 +352,7 @@ create table if not exists sirh.prefs(emp text primary key, v jsonb not null, up
 alter table sirh.prefs enable row level security;
 drop policy if exists prefs_own on sirh.prefs;
 create policy prefs_own on sirh.prefs for all to authenticated using (emp = sirh.me()) with check (emp = sirh.me());
-grant select, insert, update on sirh.prefs to authenticated;
+grant select, insert, update, delete on sirh.prefs to authenticated;
 grant all on sirh.prefs to service_role;
 -- forme attendue : {"w":[{"id":"cp","s":"S"},…], "sc":["conges",…]} ; seuls des identifiants, jamais de données
 create or replace function sirh.check_prefs() returns trigger language plpgsql as $$
@@ -360,13 +360,27 @@ begin
   if octet_length(new.v::text) > 4000 or jsonb_typeof(new.v) <> 'object'
      or exists(select 1 from jsonb_object_keys(new.v) k where k not in ('w','sc'))
      or jsonb_typeof(coalesce(new.v->'w','[]')) <> 'array' or jsonb_typeof(coalesce(new.v->'sc','[]')) <> 'array'
-     or jsonb_array_length(coalesce(new.v->'w','[]')) > 30 or jsonb_array_length(coalesce(new.v->'sc','[]')) > 12
+     or jsonb_array_length(coalesce(new.v->'w','[]')) > 30 or jsonb_array_length(coalesce(new.v->'sc','[]')) > 20
      or exists(select 1 from jsonb_array_elements(coalesce(new.v->'w','[]')) x
-               where jsonb_typeof(x) <> 'object' or coalesce(x->>'id','') !~ '^[a-z][a-z-]{0,19}$' or coalesce(x->>'s','') not in ('S','M','L'))
-     or exists(select 1 from jsonb_array_elements(coalesce(new.v->'sc','[]')) x where jsonb_typeof(x) <> 'string' or (x#>>'{}') !~ '^[a-z][a-z-]{0,19}$')
+               where jsonb_typeof(x) <> 'object' or coalesce(x->>'s','') not in ('S','M','L')
+                  or coalesce(x->>'id','') not in ('cp','rtt','em','hs','next','todo','mates','teamabs','manager','mydemandes','mydocs','alertes','rhpend','effectif','adm-kpi','adm-viewas','adm-checks'))
+     or exists(select 1 from jsonb_array_elements(coalesce(new.v->'sc','[]')) x where jsonb_typeof(x) <> 'string'
+                  or (x#>>'{}') not in ('conges','heures','bulletin','mesdocs','planning','annuaire','equipe','gta','demandes','pilotage','parametrage','docs','journal','controles','recettes'))
+     or (select count(*) <> count(distinct x->>'id') from jsonb_array_elements(coalesce(new.v->'w','[]')) x)
+     or (select count(*) <> count(distinct x) from jsonb_array_elements(coalesce(new.v->'sc','[]')) x)
   then raise exception 'Préférences de tableau de bord invalides.'; end if;
   new.updated := now();
   return new;
 end $$;
 drop trigger if exists prefs_check on sirh.prefs;
 create trigger prefs_check before insert or update on sirh.prefs for each row execute function sirh.check_prefs();
+
+-- ---------- 6. réserves des lots précédents ----------
+-- paramétrage : jamais en « voir en tant que »
+drop policy if exists set_write on sirh.settings;
+create policy set_write on sirh.settings for all to authenticated using (sirh.is_staff() and sirh.view_as() is null) with check (sirh.is_staff() and sirh.view_as() is null);
+-- dates de création à l'heure de Paris
+alter table sirh.absences alter column cree set default sirh.today();
+alter table sirh.heures_sup alter column cree set default sirh.today();
+alter table sirh.delegations alter column cree set default sirh.today();
+alter table sirh.doc_requests alter column cree set default sirh.today();
