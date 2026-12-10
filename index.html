@@ -419,6 +419,11 @@ header{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .ckd dt{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin-bottom:2px}.ckd dd{margin:0;font-size:14px}
 .empty.ok{color:var(--ok)}
 #ckrun{display:inline-flex;align-items:center;gap:8px;flex:none}
+.cov{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:8px 0 4px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ko) 30%,var(--bg));background:color-mix(in srgb,var(--ko) 6%,var(--bg));font-size:14px}
+.cov>svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ko);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.cov b{display:block;color:var(--ko)}.cov p{margin:4px 0 0}
+.cov .sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.cov .sug span{padding:2px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:13px}
+tr.covr td.nm{font-size:13px}tr.covr td.c{font-size:12.5px;color:var(--soft)}tr.covr td.c.low{color:var(--ko);font-weight:800}
 .back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;font-weight:600;font-size:14px;color:var(--link);text-decoration:none}.back:hover{text-decoration:underline}
 .back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ccu{align-self:center;font-size:12.5px;color:var(--soft);margin-left:4px}
@@ -516,7 +521,7 @@ function monday(s){const d=D(s),w=(d.getDay()+6)%7;return S(addD(d,-w))}
 
 /* ---------- état de la démo ---------- */
 let st;
-const DEF={rate:2.08,start:5,half:true,notice:0,maxReq:20,advance:0,pentecote:false,rttCadre:10,rttAM:6,ttMax:2,em:3,hsCont:220,riskSolde:10};
+const DEF={rate:2.08,start:5,half:true,notice:0,maxReq:20,advance:0,pentecote:false,rttCadre:10,rttAM:6,ttMax:2,em:3,hsCont:220,riskSolde:10,covCaces:1,covElec:1,covSst:1};
 const cfg=()=>Object.assign({},DEF,(st&&st.cfg)||{});
 const perTxt=r=>TYPES[typ(r)].l+" "+(r.debut===r.fin?"le "+fd(r.debut):"du "+fd(r.debut)+" au "+fd(r.fin))+" · "+num(r.nb)+" j";
 const hsTxt=x=>num(x.h)+" h le "+fd(x.date)+" · "+x.motif;
@@ -639,6 +644,29 @@ const after={};
 /* ---------- vues ---------- */
 const QI={doc:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',fold:'<path d="M3 6h7l2 2h9v11H3z"/>',abs:'<path d="M12 5v14M5 12h14"/>',hs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/>'};
 const qa=(h,l,i,pri)=>'<a href="#'+h+'"'+(pri?' class="pri"':"")+'><svg viewBox="0 0 24 24">'+QI[i]+"</svg>"+l+"</a>";
+/* couverture des postes critiques : titulaires d'une habilitation valide présents dans l'équipe, jour ouvré par jour ouvré */
+const SKILLS=[["caces","CACES R489","cariste habilité","caristes habilités","covCaces",d=>d.k==="hab"&&d.t.startsWith("CACES")],
+ ["elec","Habilitation électrique","habilité électrique","habilités électriques","covElec",d=>d.k==="hab"&&d.t.startsWith("Habilitation")],
+ ["sst","SST","sauveteur secouriste","sauveteurs secouristes","covSst",d=>d.k==="sst"]];
+let SKC={},SKCday="";
+function skillsOf(p){if(SKCday!==today){SKC={};SKCday=today}if(SKC[p.id])return SKC[p.id];const o={};if(p&&p.entree)genDocs(p).forEach(d=>SKILLS.forEach(([k,,,,,f])=>{if(d.exp&&f(d))o[k]=d.exp}));return SKC[p.id]=o}
+const crewOf=id=>{const m=byId[id]&&byId[id].manager;return m?P.filter(q=>q.manager===m&&q.entree):[]};
+const offOn=(id,day,ex)=>st.reqs.some(x=>x.emp===id&&x.statut==="Validée"&&x.id!==ex&&!x.masked&&x.debut<=day&&x.fin>=day);
+const wdays=(a,b)=>{const L=[];for(let d=D(a);S(d)<=b;d=addD(d,1))if(isWD(S(d)))L.push(S(d));return L};
+/* une demande (ou des dates candidates) prive-t-elle l'équipe du minimum requis ? */
+function covGaps(emp,a,b,exReq){const me_=byId[emp];if(!me_||!me_.entree)return[];const mine=skillsOf(me_),crew=crewOf(emp),out=[];
+  for(const[k,l,s1,sN,key]of SKILLS){const min=cfg()[key]||0;if(!min||!mine[k])continue;const days=[];let pend=new Set();
+    for(const d of wdays(a,b)){if(mine[k]<d)continue;const hold=crew.filter(q=>q.id!==emp&&(skillsOf(q)[k]||"")>=d),pr=hold.filter(q=>!offOn(q.id,d,exReq));
+      if(pr.length<min){days.push({d,n:pr.length,h:hold.length});hold.forEach(q=>{if(st.reqs.some(x=>x.emp===q.id&&x.statut==="En attente"&&x.id!==exReq&&x.debut<=d&&x.fin>=d))pend.add(q.id)})}}
+    if(days.length)out.push({k,l,s1,sN,min,days,pend:[...pend],struct:days.every(x=>x.h<min)})}return out}
+const dRange=L=>{const g=[];L.forEach(x=>{const last=g[g.length-1];if(last&&addWD(last[1],1)===x)last[1]=x;else g.push([x,x])});return g.map(([a,b])=>a===b?"le "+fds(a):"du "+fds(a)+" au "+fds(b)).join(", ")};
+function covSuggest(r){const n=Math.max(1,wdays(r.debut,r.fin).length),own=st.reqs.filter(x=>x.emp===r.emp&&x.id!==r.id&&(x.statut==="Validée"||x.statut==="En attente")),c=cfg();
+  let first=today;for(let i=0;i<Math.max(1,c.notice);i++)first=addWD(first,1);const out=[];
+  for(let k=0;k<=40&&out.length<3;k++)for(const sg of k?[1,-1]:[1]){const st0=S(addD(D(r.debut),sg*k));if(st0<first||!isWD(st0))continue;
+    const[a,b]=spanWD(st0,n);if(a===r.debut)continue;if(own.some(x=>x.debut<=b&&x.fin>=a))continue;if(covGaps(r.emp,a,b,r.id).length)continue;
+    if(!out.some(o=>o[0]<=b&&o[1]>=a))out.push([a,b]);if(out.length>=3)break}
+  return out.sort((x,y)=>x[0]<y[0]?-1:1)}
+const covTxt=g=>g.days.length+" jour"+(g.days.length>1?"s":"")+" sans le minimum de "+g.min+" "+(g.min>1?g.sN:g.s1)+" ("+g.l+") : "+dRange(g.days.map(x=>x.d))+"";
 function absentsOn(day,ids){return st.reqs.filter(r=>r.statut==="Validée"&&r.debut<=day&&r.fin>=day&&(!ids||ids.includes(r.emp)))}
 /* ---------- tableau de bord personnalisable ---------- */
 /* Chaque widget n'est proposé que si le rôle de la personne l'autorise (ok) ; les données restent filtrées par la base. */
@@ -764,7 +792,11 @@ function reqLine(r,opts={}){
   if(opts.cancel&&r.statut==="En attente")acts='<div class="acts"><button class="ghost dng" data-cancel="'+r.id+'">Annuler la demande</button></div>';
   if(opts.decide){const ov=P.filter(q=>q.manager===p.manager&&q.id!==p.id).filter(q=>reqsOf(q.id).some(x=>(x.statut==="Validée"||x.statut==="En attente")&&x.debut<=r.fin&&x.fin>=r.debut));
     if(ov.length)acts+='<div class="warn">Sur cette période, '+ov.length+' autre'+(ov.length>1?"s":"")+' membre'+(ov.length>1?"s":"")+' de l\'équipe '+(ov.length>1?"sont absents":"est absent")+' ou en attente : '+ov.map(q=>esc(full(q))).join(", ")+'. <a href="#planning">Voir le planning</a></div>'}
-  if(opts.decide)acts+='<div class="acts" id="act'+r.id+'"><button class="pri" data-ok="'+r.id+'">Valider</button><button data-ko="'+r.id+'">Refuser</button></div><div class="acts" id="ref'+r.id+'" hidden><label style="flex:1 1 100%">Motif du refus (obligatoire)<textarea id="mot'+r.id+'"></textarea></label><button class="pri" data-koc="'+r.id+'">Confirmer le refus</button><button class="ghost" data-kox="'+r.id+'">Retour</button></div>';
+  const cg=opts.decide&&r.statut==="En attente"?covGaps(r.emp,r.debut,r.fin,r.id):[];let sug=[];
+  if(cg.length){sug=covSuggest(r);acts+='<div class="cov" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg><div><b>Couverture insuffisante si vous validez</b>'+
+    cg.map(g=>"<p>"+esc(covTxt(g))+(g.pend.length?" · demande en attente aussi : "+g.pend.map(i=>esc(full(byId[i]))).join(", "):"")+"</p>").join("")+
+    (sug.length?'<p class="sug">Dates possibles pour '+esc(p.prenom)+" : "+sug.map(([a,b])=>"<span>"+esc(a===b?fds(a):fds(a)+" → "+fds(b))+"</span>").join("")+"</p>":cg.some(g=>g.struct)?'<p class="sug">'+esc(p.prenom)+" est seul"+(p.sexe==="F"?"e":"")+" titulaire de cette habilitation dans l'équipe : aucune date ne règle le problème. Piste : habiliter une autre personne ou prévoir un renfort.</p>":'<p class="sug">Aucune autre date sans sous-couverture dans les six semaines.</p>')+"</div></div>"}
+  if(opts.decide)acts+='<div class="acts" id="act'+r.id+'">'+(cg.length?'<button class="pri" data-okw="'+r.id+'">Valider quand même</button><button data-kos="'+r.id+'">Refuser en proposant d\'autres dates</button>':'<button class="pri" data-ok="'+r.id+'">Valider</button>')+'<button data-ko="'+r.id+'">Refuser</button></div>'+(cg.length?'<div class="acts" id="okw'+r.id+'" hidden><p class="note" style="flex:1 1 100%;margin:0">L\'équipe passera sous le minimum requis. Confirmez-vous la validation ?</p><button class="pri" data-ok="'+r.id+'">Confirmer la validation</button><button class="ghost" data-okx="'+r.id+'">Retour</button></div>':"")+'<div class="acts" id="ref'+r.id+'" hidden><label style="flex:1 1 100%">Motif du refus (obligatoire)<textarea id="mot'+r.id+'"></textarea></label><button class="pri" data-koc="'+r.id+'">Confirmer le refus</button><button class="ghost" data-kox="'+r.id+'">Retour</button></div>';
   const dl=opts.who&&isMgr()&&viaDel(r.emp)?'<span class="dele">par délégation de '+esc(full(viaDel(r.emp)))+"</span>":"";
   return '<div class="rq"><div>'+(opts.who?'<div class="d">'+esc(full(p))+' <span class="lbl">· '+esc(p.poste)+"</span>"+dl+"</div>":"")+'<div class="ty" style="--tc:'+TYPES[typ(r)].c+'">'+TYPES[typ(r)].l+'</div><div class="'+(opts.who?"m":"d")+'">'+(r.debut===r.fin?"Le "+esc(fd(r.debut)):"Du "+esc(fd(r.debut))+" au "+esc(fd(r.fin)))+esc(half)+" · <b>"+num(r.nb)+" j</b></div>"+
   (r.comment?'<div class="m">« '+esc(r.comment)+" »</div>":"")+(r.statut==="Refusée"&&r.motif?'<div class="m">Motif du refus : '+esc(r.motif)+"</div>":"")+(r.par&&(r.statut==="Validée"||r.statut==="Refusée")&&byId[r.par]?'<div class="m">Décision de '+esc(full(byId[r.par]))+"</div>":"")+
@@ -818,6 +850,11 @@ function decide(id,ok,motif){const r=st.reqs.find(x=>x.id===id),vd=viaDel(r.emp)
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.cancel){const r=st.reqs.find(x=>x.id==d.cancel);r.statut="Annulée";dbSet("absences",r,["statut"]);log("Demande annulée",r.emp,perTxt(r));toast("Demande annulée.");render()}
   if(d.ok)decide(+d.ok,true);
+  if(d.okw){$("act"+d.okw).hidden=true;$("okw"+d.okw).hidden=false;$("okw"+d.okw).querySelector("[data-ok]").focus()}
+  if(d.okx){$("act"+d.okx).hidden=false;$("okw"+d.okx).hidden=true;$("act"+d.okx).querySelector("[data-okw]").focus()}
+  if(d.kos){const r=st.reqs.find(x=>x.id==d.kos),cg=covGaps(r.emp,r.debut,r.fin,r.id),sg=covSuggest(r);
+    $("act"+d.kos).hidden=true;$("ref"+d.kos).hidden=false;const m=$("mot"+d.kos);
+    m.value="Sur ces dates, l'équipe n'aurait plus le minimum requis ("+cg.map(g=>g.min+" "+(g.min>1?g.sN:g.s1)+" présent"+(g.min>1?"s":"")).join(", ")+")."+(sg.length?" Dates possibles : "+sg.map(([a,b])=>a===b?"le "+fds(a):"du "+fds(a)+" au "+fds(b)).join(" ; ")+" ; à confirmer ensemble.":" Parlons-en pour trouver une solution.");m.focus()}
   if(d.ko){$("act"+d.ko).hidden=true;$("ref"+d.ko).hidden=false;$("mot"+d.ko).focus()}
   if(d.kox){$("act"+d.kox).hidden=false;$("ref"+d.kox).hidden=true}
   if(d.koc){const m=$("mot"+d.koc).value.trim();if(!m){$("mot"+d.koc).setAttribute("aria-invalid","true");$("mot"+d.koc).placeholder="Le motif est obligatoire pour refuser.";$("mot"+d.koc).focus();return}decide(+d.koc,false,m)}
@@ -932,10 +969,14 @@ function planning(){
     let k=w%6===0?"we":h?"fe":"";let tt=h?h:"",sty="";if(c&&!k){k=c.k+c.h;tt=TYPES[c.ty].l+(c.t==="Validée"?"":" (en attente)")+(c.h?" (demi-journée)":"");if(c.k==="v")sty=' style="--tc:'+TYPES[c.ty].c+'"'}
     return'<td class="c '+k+'"'+sty+(tt?' title="'+esc(tt)+'"':"")+"></td>"}).join("")+"</tr>").join("");
   const foot="<tr><td class=\"nm\">Présents</td>"+days.map(s=>{if(!isWD(s))return'<td class="c"></td>';const a=rows.filter(p=>{const c=cellOf(p.id,s);return c&&!c.h}).length,pr=rows.length-a;return'<td class="c'+(pr<rows.length/2?" low":"")+'">'+pr+"</td>"}).join("")+"</tr>";
+  const crew=(isMgr()||isRH()||isAdmin())?rows.filter(q=>q.entree&&q.manager&&rows[0]&&q.manager===rows[0].id):[],cov=SKILLS.filter(([k,,,,key])=>cfg()[key]&&crew.some(q=>skillsOf(q)[k])).map(([k,l,s1,sN,key])=>{const min=cfg()[key];
+    return'<tr class="covr"><td class="nm">'+esc(sN.charAt(0).toUpperCase()+sN.slice(1))+"<small>"+esc(l)+" · minimum "+min+"</small></td>"+days.map(s=>{if(!isWD(s))return'<td class="c"></td>';
+      const n=crew.filter(q=>(skillsOf(q)[k]||"")>=s&&!offOn(q.id,s)).length;
+      return'<td class="c'+(n<min?" low":"")+'"'+(n<min?' title="Sous le minimum de '+min+'"':"")+">"+n+"</td>"}).join("")+"</tr>"}).join("");
   return'<div class="head"><div><h1>Planning des absences</h1><p class="sub">'+(!isRH()&&!R.has("manager")?"Les congés de votre équipe, pour vous organiser entre collègues.":st.role==="manager"?"Votre équipe, avant de valider une demande.":"Choisissez une équipe pour voir ses absences.")+"</p></div>"+sel+"</div>"+
   '<div class="card"><div class="ph"><button data-pm="-1" aria-label="Mois précédent">‹</button><span class="mo">'+esc(m0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'</span><button data-pm="1" aria-label="Mois suivant">›</button>'+(pmo?'<button class="ghost" data-pm="0">Aujourd\'hui</button>':"")+"</div>"+
-  '<div class="scroll plan"><table><thead>'+head+"</thead><tbody>"+body+"</tbody><tfoot>"+foot+"</tfoot></table></div>"+
-  '<div class="leg" style="margin:14px 0 0"><span><i class="sw" style="background:var(--brand)"></i>Congés payés</span><span><i class="sw" style="background:#6f9468"></i>RTT</span><span><i class="sw" style="background:#3f7480"></i>Télétravail</span><span><i class="sw" style="background:#b5652f"></i>Enfant malade</span><span><i class="sw" style="background:#7d5a8c"></i>Formation</span><span><i class="sw" style="background:#b3261e"></i>Arrêt maladie</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#a8842f 0 3px,#ead8a6 3px 6px)"></i>En attente</span><span><i class="sw" style="background:repeating-linear-gradient(-45deg,#e4dccb 0 2px,#f3ede1 2px 5px)"></i>Jour férié</span><span><i class="sw" style="background:var(--panel)"></i>Week-end</span><span>Demi-case : demi-journée</span><span style="color:var(--ko);font-weight:600">Chiffre rouge : moins de la moitié de l\'équipe présente</span></div></div>'}
+  '<div class="scroll plan"><table><thead>'+head+"</thead><tbody>"+body+"</tbody><tfoot>"+foot+cov+"</tfoot></table></div>"+(cov?'<p class="note" style="margin:10px 0 0">Les dernières lignes comptent les titulaires d\'une habilitation valide présents dans l\'équipe (absences validées déduites). En rouge : sous le minimum fixé au paramétrage.</p>':"")+
+  '<div class="leg" style="margin:14px 0 0"><span><i class="sw" style="background:var(--brand)"></i>Congés payés</span><span><i class="sw" style="background:#6f9468"></i>RTT</span><span><i class="sw" style="background:#3f7480"></i>Télétravail</span><span><i class="sw" style="background:#b5652f"></i>Enfant malade</span><span><i class="sw" style="background:#7d5a8c"></i>Formation</span><span><i class="sw" style="background:#a4372a"></i>Arrêt maladie</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#a8842f 0 3px,#ead8a6 3px 6px)"></i>En attente</span><span><i class="sw" style="background:repeating-linear-gradient(-45deg,#e4dccb 0 2px,#f3ede1 2px 5px)"></i>Jour férié</span><span><i class="sw" style="background:var(--panel)"></i>Week-end</span><span>Demi-case : demi-journée</span><span style="color:var(--ko);font-weight:600">Chiffre rouge : moins de la moitié de l\'équipe présente</span></div></div>'}
 after.planning=()=>{const s=$("pt");if(s)s.onchange=e=>{pteam=e.target.value;render()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(b){pmo=+b.dataset.pm===0?0:pmo+ +b.dataset.pm;render()}});
 
@@ -950,7 +991,10 @@ const FIELDS=[["rate","Acquisition mensuelle","Jours ouvrés acquis par mois tra
   ["rttCadre","RTT des cadres","Jours de RTT par année civile.","n",0,25,1],["rttAM","RTT des agents de maîtrise","Jours de RTT par année civile. Employés et ouvriers : pas de RTT.","n",0,25,1],
   ["ttMax","Télétravail par semaine","Nombre de jours maximum. Postes sur site (Production, Logistique) non éligibles.","n",0,5,1],
   ["em","Enfant malade","Jours par an et par salarié.","n",0,10,1],["hsCont","Contingent d'heures supplémentaires","Heures par an et par salarié. Alerte à 80 %.","n",0,450,10],
-  ["riskSolde","Seuil de solde à risque","Jours de congés payés restants à moins de 6 mois de la fin de période.","n",0,30,1]];
+  ["riskSolde","Seuil de solde à risque","Jours de congés payés restants à moins de 6 mois de la fin de période.","n",0,30,1],
+  ["covCaces","Caristes habilités présents","Minimum de titulaires d'un CACES R489 valide présents chaque jour ouvré dans une équipe qui en compte. 0 : pas de contrôle.","n",0,10,1],
+  ["covElec","Habilités électriques présents","Minimum de titulaires d'une habilitation électrique valide présents chaque jour ouvré dans une équipe de production. 0 : pas de contrôle.","n",0,10,1],
+  ["covSst","Sauveteurs secouristes présents","Minimum de sauveteurs secouristes du travail (SST) présents chaque jour ouvré dans une équipe qui en compte. 0 : pas de contrôle.","n",0,5,1]];
 const fv=(k,v)=>k==="start"?MOIS[v]:typeof v==="boolean"?(v?"oui":"non"):num(v);
 function parametrage(){const c=cfg(),y=D(today).getFullYear();
   const hl=[y,y+1].map(yy=>'<div class="card tint"><h3 style="margin-bottom:8px">Jours fériés '+yy+'</h3><div class="hl">'+Object.entries(holidays(yy)).sort().map(([d,n])=>"<div><span>"+esc(n)+"</span><span>"+esc(fds(d))+"</span></div>").join("")+(c.pentecote?"<div><s>Lundi de Pentecôte</s><span>travaillé</span></div>":"")+"</div></div>").join("");
@@ -1052,6 +1096,7 @@ const CKM={chev:["gta","crit","Annuler l'une des deux demandes ou en corriger le
  hsc:["gta","crit","Contingent annuel dépassé : informer le CSE et vérifier la contrepartie obligatoire en repos."],hscad:["gta","verif","Requalifier ces heures : un cadre au forfait jours ne déclare pas d'heures supplémentaires."],
  mgr:["adm","verif","Rattacher la personne à un manager existant depuis son dossier."],age:["adm","verif","Vérifier les dates de naissance et d'entrée dans le dossier."],
  smic:["rem","crit","Régulariser la rémunération avant la prochaine paie."],exp:["hab","crit","Planifier le renouvellement et suspendre l'affectation au poste concerné en attendant."],
+ cov:["hab","crit","Revoir avec le manager les absences validées sur ces dates, ou prévoir un renfort habilité (autre équipe, intérim)."],
  dec:["acc","crit","Faire confirmer la décision par le manager, ou créer la délégation manquante."],del:["acc","verif","Révoquer l'une des délégations qui se chevauchent."]};
 const SEV={crit:["Critique","crit"],verif:["À vérifier","verif"],ok:["Conforme","ok"]};
 function checks(){const L=[],add=(id,l,why,rows)=>{const m=CKM[id];L.push({id,l,why,rows,cat:m[0],fix:m[2],sev:rows.length?m[1]:"ok"})};const act=st.reqs.filter(r=>!r.masked&&(r.statut==="Validée"||r.statut==="En attente"));
@@ -1069,6 +1114,11 @@ function checks(){const L=[],add=(id,l,why,rows)=>{const m=CKM[id];L.push({id,l,
   add("smic","Salaire sous le SMIC annuel","Comparé au SMIC brut annuel 2026 à temps plein (environ 21 600 €), proratisé pour les temps partiels.",P.filter(p=>p.salaire!==undefined&&p.salaire<21600*(p.temps&&p.temps!=="Temps plein"?(parseInt(p.temps)||80)/100:1)).map(p=>({p:p.id,t:num(p.salaire,0)+" € · "+(p.temps||""),k:"smic|"+p.id})));
   add("age","Âge ou date d'entrée improbable","Moins de 16 ans à l'entrée, ou date d'entrée dans le futur.",P.filter(p=>p.naissance&&p.entree&&(p.entree>today||age(p.naissance)-(D(today).getFullYear()-D(p.entree).getFullYear())<16)).map(p=>({p:p.id,t:"né"+(p.sexe==="F"?"e":"")+" le "+fd(p.naissance)+", entré"+(p.sexe==="F"?"e":"")+" le "+fd(p.entree),k:"age|"+p.id})));
   add("exp","Habilitations et visites expirées","Documents à échéance dépassée : le salarié ne devrait plus occuper le poste concerné sans renouvellement.",P.filter(p=>p.entree).flatMap(p=>genDocs(p).filter(d=>d.exp&&d.exp<today).map(d=>({p:p.id,t:d.t+" · expiré le "+fd(d.exp),o:d.exp,k:"exp|"+p.id+"|"+d.t}))));
+  {const rows=[],end=S(addD(D(today),60)),teams=[...new Set(P.filter(p=>p.manager&&p.entree).map(p=>p.manager))];
+   for(const m of teams){const crew=P.filter(q=>q.manager===m&&q.entree);for(const[k,l,s1,sN,key]of SKILLS){const min=cfg()[key]||0;if(!min)continue;const hold=crew.filter(q=>skillsOf(q)[k]);if(!hold.length)continue;
+     const bad=wdays(today,end).filter(d=>{const v=hold.filter(q=>skillsOf(q)[k]>=d);if(v.length<min)return false;return v.filter(q=>!offOn(q.id,d)).length<min});
+     if(bad.length){rows.push({p:m,t:l+" : moins de "+min+" "+(min>1?sN:s1)+" présent"+(min>1?"s":"")+" dans l'équipe "+dRange(bad),k:"cov|"+m+"|"+k+"|"+bad[0],o:null})}}}
+   add("cov","Équipes sous le minimum d'habilités","Sur les 60 prochains jours, des absences validées laissent une équipe avec moins de titulaires d'une habilitation valide que le minimum fixé au paramétrage.",rows)}
   add("del","Délégations incohérentes","Délégations qui se chevauchent pour un même manager.",st.dels.filter((d,i)=>!d.rev&&st.dels.some((e,j)=>j!==i&&!e.rev&&e.from===d.from&&e.debut<=d.fin&&e.fin>=d.debut)).map(d=>({p:d.from,t:"du "+fd(d.debut)+" au "+fd(d.fin)+" vers "+(byId[d.to]?full(byId[d.to]):d.to),o:d.debut,k:"del|"+d.id})));
   return L}
 let ckFresh=false,ccBack=false,cko="",ckOpen=new Set(),ccf="todo",ccCat=null,ccHist=false,ckSent="",hlReq=null;

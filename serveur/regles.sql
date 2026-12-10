@@ -9,7 +9,7 @@ create or replace function sirh.stamp() returns text language sql stable as $$ s
 create or replace function sirh.seeding() returns boolean language sql stable as $$
   select coalesce(current_setting('sirh.seeding', true), '') = 'on' or coalesce(auth.jwt()->>'role','') = 'service_role' $$;
 create or replace function sirh.def_cfg() returns jsonb language sql immutable as $$ select
-  '{"rate":2.08,"start":5,"half":true,"notice":0,"maxReq":20,"advance":0,"pentecote":false,"rttCadre":10,"rttAM":6,"ttMax":2,"em":3,"hsCont":220,"riskSolde":10}'::jsonb $$;
+  '{"rate":2.08,"start":5,"half":true,"notice":0,"maxReq":20,"advance":0,"pentecote":false,"rttCadre":10,"rttAM":6,"ttMax":2,"em":3,"hsCont":220,"riskSolde":10,"covCaces":1,"covElec":1,"covSst":1}'::jsonb $$;
 create or replace function sirh.cfg() returns jsonb language sql stable security definer set search_path = sirh as $$
   select sirh.def_cfg() || coalesce((select v from settings where k = 'cfg'), '{}'::jsonb) $$;
 -- libellés des règles (dans l'ordre de l'écran Paramétrage) et bornes
@@ -19,7 +19,8 @@ create or replace function sirh.cfg_fields() returns table(k text, l text, mi nu
   ('notice','Délai de prévenance minimum',0,90,4,1),('maxReq','Maximum par demande',0,60,5,1),('advance','Avance sur solde autorisée',0,10,6,0.5),
   ('pentecote','Lundi de Pentecôte travaillé',null,null,7,null),('rttCadre','RTT des cadres',0,25,8,1),('rttAM','RTT des agents de maîtrise',0,25,9,1),
   ('ttMax','Télétravail par semaine',0,5,10,1),('em','Enfant malade',0,10,11,1),('hsCont','Contingent d''heures supplémentaires',0,450,12,1),
-  ('riskSolde','Seuil de solde à risque',0,30,13,1) $$;
+  ('riskSolde','Seuil de solde à risque',0,30,13,1),('covCaces','Caristes habilités présents',0,10,14,1),('covElec','Habilités électriques présents',0,10,15,1),
+  ('covSst','Sauveteurs secouristes présents',0,5,16,1) $$;
 
 -- mise en forme identique à l'écran : « 10 déc. 2026 », « 2,5 »
 create or replace function sirh.fd(d date) returns text language sql immutable as $$
