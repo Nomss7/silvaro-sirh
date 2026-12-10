@@ -21,7 +21,9 @@ Démo d'un SIRH pour une entreprise fictive : Silvarô, fabricant de mobilier d'
 - **Site** : HTML, CSS et JavaScript, sans framework. Il est servi par nginx dans un conteneur déployé avec Coolify sur un VPS.
 - **Serveur** : Supabase auto-hébergé sur le même VPS. Il fournit l'authentification et la base PostgreSQL.
 - **Droits d'accès** (qui voit quoi, qui peut valider quoi) : appliqués par la base elle-même, avec des règles RLS (row-level security) et des déclencheurs, décrits dans `serveur/schema.sql`.
-- **Règles de calcul** (soldes, décompte des jours, plafonds) : contrôlées dans le navigateur. Leur passage côté serveur est la prochaine étape.
+- **Règles de gestion** (dates, décompte des jours ouvrés et fériés, soldes, plafonds, télétravail, délégations, paramétrage) : vérifiées une seconde fois par la base, dans `serveur/regles.sql`. Une demande incohérente envoyée directement au serveur est refusée.
+- **Journal d'audit** : rempli par la base elle-même, à chaque écriture. Personne ne peut y ajouter de ligne.
+- **Connexion** : un compte est bloqué 60 secondes après 5 échecs, par un crochet du serveur d'authentification. Vider le navigateur ne lève pas ce blocage.
 - **Données de démonstration** : recalculées chaque nuit à partir de la date du jour par `serveur/reset.py`.
 
 ## Équipe

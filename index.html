@@ -318,7 +318,8 @@ a.who:hover{background:#ffffff1a}
 {
 const CONF=window.SILVARO,N={personas:CONF.personas,stats:null};let P=[],byId={},U=null,viewAs="",R=new Set();
 const store={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>(localStorage.getItem("silvaro-remember")==="0"?sessionStorage:localStorage).setItem(k,v),removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
-const sbc=window.supabase.createClient(CONF.url,CONF.anon,{auth:{storage:store,persistSession:true,autoRefreshToken:true}}),db=sbc.schema("sirh");
+const sbc=window.supabase.createClient(CONF.url,CONF.anon,{auth:{storage:store,persistSession:true,autoRefreshToken:true},
+  global:{fetch:(u,o)=>{let va="";try{va=viewAs}catch(e){}if(va){o=Object.assign({},o);const h=new Headers(o.headers||{});h.set("x-view-as",va);o.headers=h}return fetch(u,o)}}}),db=sbc.schema("sirh");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=(n,d=2)=>Number(n).toLocaleString("fr-FR",{maximumFractionDigits:d});
@@ -369,10 +370,16 @@ const DBCOLS={absences:["type","emp","debut","fin","pm","am","nb","comment","sta
   delegations:["from","to","debut","fin","cree","rev"],documents:["emp","cat","t","d","exp","by","rib","file","gen"],doc_requests:["emp","t","cree","statut"],audit_log:["ts","actor","act","target","detail"]};
 const toDb=(t,o,keys)=>{const m=MAP[t]||{},r={};(keys||DBCOLS[t]).forEach(k=>{if(o[k]!==undefined)r[m[k]||k]=o[k]===undefined?null:o[k]});return r};
 const fromDb=(t,o)=>{const m=MAP[t]||{},r=Object.assign({},o);for(const k in m){r[k]=o[m[k]];delete r[m[k]]}return r};
-function fail(e){console.warn(e);toast("Action refusée par le serveur. Les données ont été rechargées.");reload()}
-function dbAdd(t,o){return db.from(t).insert(toDb(t,o)).select("id").single().then(({data,error})=>{if(error)return fail(error);o.id=data.id;render()})}
-function dbSet(t,o,keys){return db.from(t).update(toDb(t,o,keys)).eq("id",o.id).select("id").then(({data,error})=>{if(error||!data.length)fail(error||"0 ligne")})}
-function log(act,target,detail){const e={ts:stamp(),actor:viewAs?U.emp:me().id,act,target:target||"",detail:(detail||"")+(viewAs?" · en tant que "+full(me()):"")};st.log.push(e);db.from("audit_log").insert(e).then(({error})=>{if(error)console.warn(error)})}
+/* le serveur contrôle chaque écriture : en cas de refus, on affiche sa raison et on recharge */
+function fail(e){console.warn(e);const m=e&&e.code==="P0001"&&e.message;toast(m?"Refusé par le serveur : "+m:"Action refusée par le serveur. Les données ont été rechargées.");reload()}
+const isStaffU=()=>U&&(U.roles.includes("rh")||U.roles.includes("admin"));
+function syncLog(){if(!isStaffU())return;db.from("audit_log").select("*").order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000).then(({data})=>{if(!data||!st)return;st.log=data.slice().reverse();if(location.hash==="#journal")render()})}
+function dbAdd(t,o){return db.from(t).insert(toDb(t,o)).select("id").single().then(({data,error})=>{if(error)return fail(error);o.id=data.id;syncLog();render()})}
+function dbSet(t,o,keys){return db.from(t).update(toDb(t,o,keys)).eq("id",o.id).select("id").then(({data,error})=>{if(error||!data.length)return fail(error||"0 ligne");syncLog()})}
+/* journal : les actions sur les données sont tracées par la base elle-même ; l'écran n'envoie que les consultations */
+const CLIENT_ACTS=["Déconnexion","Consultation de fiche","Document téléchargé","Vue en tant que"];
+function log(act,target,detail){const e={ts:stamp(),actor:viewAs?U.emp:me().id,act,target:target||"",detail:(detail||"")+(viewAs?" · en tant que "+full(me()):"")};if(st)st.log.push(e);
+  if(CLIENT_ACTS.includes(act))return db.rpc("log_event",{act,target:target||"",detail:detail||""}).then(({error})=>{if(error)console.warn(error)})}
 const roleSet=p=>{const r=new Set(["salarie"]);if(P.some(q=>q.manager===p.id))r.add("manager");if(p.dept==="RH")r.add("rh");const dg=P.find(q=>!q.manager);if(dg&&(p.id===dg.id||(p.manager===dg.id&&/^Direct/.test(p.poste))))r.add("direction");return r};
 function setRoles(){R=viewAs?roleSet(byId[viewAs]):new Set(U.roles);st.role=R.has("rh")?"rh":R.has("manager")?"manager":"salarie"}
 const isAdmin=()=>!viewAs&&U&&U.roles.includes("admin"),isRH=()=>R.has("rh"),isDir=()=>R.has("direction");
@@ -381,7 +388,7 @@ async function loadAll(){
   const q=(t,sel="*",f)=>{let x=db.from(t).select(sel);if(f)x=f(x);return x.then(({data,error})=>{if(error){console.warn(t,error);return[]}return data})};
   const staff=U.roles.includes("rh")||U.roles.includes("admin"),dir=staff||U.roles.includes("direction");
   const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
-    staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([])]);
+    staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([])]);
   const full_=Object.fromEntries(em.map(e=>[e.id,e])),priv=Object.fromEntries(pr.map(e=>[e.id,e]));
   P=an.map(a=>Object.assign({},a,full_[a.id]||{},priv[a.id]||{},{cp:full_[a.id]?Number(full_[a.id].cp):undefined,salaire:priv[a.id]?Number(priv[a.id].salaire):undefined})).sort((a,b)=>a.id<b.id?-1:1);
   byId=Object.fromEntries(P.map(p=>[p.id,p]));
@@ -692,9 +699,9 @@ after.parametrage=()=>{
       if(t==="n"&&(el.value===""||isNaN(v)||v<mi||v>ma)){er.textContent=l+" : saisissez une valeur entre "+num(mi)+" et "+num(ma)+".";el.focus();return}
       nw[k]=v}
     const ch=FIELDS.filter(([k])=>nw[k]!==c[k]);if(!ch.length){er.textContent="Aucune modification à enregistrer.";return}
-    st.cfg=nw;db.from("settings").upsert({k:"cfg",v:nw}).then(({error})=>{if(error)fail(error)});ch.forEach(([k,l])=>log("Paramétrage modifié","",l+" : "+fv(k,c[k])+" → "+fv(k,nw[k])));toast(ch.length+" règle"+(ch.length>1?"s":"")+" mise"+(ch.length>1?"s":"")+" à jour.");render()};
+    st.cfg=nw;db.from("settings").upsert({k:"cfg",v:nw}).then(({error})=>{if(error)return fail(error);syncLog()});ch.forEach(([k,l])=>log("Paramétrage modifié","",l+" : "+fv(k,c[k])+" → "+fv(k,nw[k])));toast(ch.length+" règle"+(ch.length>1?"s":"")+" mise"+(ch.length>1?"s":"")+" à jour.");render()};
   $("pdef").onclick=()=>{const c=cfg(),ch=FIELDS.filter(([k])=>DEF[k]!==c[k]);if(!ch.length){toast("Les valeurs par défaut sont déjà appliquées.");return}
-    st.cfg={};db.from("settings").upsert({k:"cfg",v:{}}).then(({error})=>{if(error)fail(error)});ch.forEach(([k,l])=>log("Paramétrage modifié","",l+" : "+fv(k,c[k])+" → "+fv(k,DEF[k])));toast("Valeurs par défaut rétablies.");render()};
+    st.cfg={};db.from("settings").upsert({k:"cfg",v:{}}).then(({error})=>{if(error)return fail(error);syncLog()});ch.forEach(([k,l])=>log("Paramétrage modifié","",l+" : "+fv(k,c[k])+" → "+fv(k,DEF[k])));toast("Valeurs par défaut rétablies.");render()};
   document.querySelectorAll("#pf input[type=checkbox]").forEach(x=>x.addEventListener("change",()=>{x.parentNode.lastChild.textContent=x.checked?"Oui":"Non"}));
 };
 
@@ -972,7 +979,7 @@ document.addEventListener("click",e=>{if($("gsr")&&!e.target.closest(".gs")){$("
 /* ---------- divers ---------- */
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Réinitialiser la démo";sbc.schema("sirh").rpc("reset_from_seed").then(({error})=>{if(error)return toast("Réinitialisation refusée : "+error.message);log("Démo réinitialisée","","Données de démonstration rechargées");toast("Démo réinitialisée.");location.hash="accueil";reload()})}else{b.dataset.c=1;b.textContent="Confirmer la réinitialisation";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent="Réinitialiser la démo"}},4000)}};
-$("logout").onclick=async()=>{log("Déconnexion",U.emp,"");await new Promise(r=>setTimeout(r,250));await sbc.auth.signOut();U=null;viewAs="";location.hash="";showLogin()};
+$("logout").onclick=async()=>{await Promise.race([log("Déconnexion",U.emp,""),new Promise(r=>setTimeout(r,1500))]);await sbc.auth.signOut();U=null;viewAs="";location.hash="";showLogin()};
 window.addEventListener("hashchange",()=>{if(!U||!ready)return;if($("dlg").open)$("dlg").close();render();window.scrollTo(0,0)});
 
 /* ---------- connexion ---------- */
@@ -987,15 +994,15 @@ async function doLogin(email,pw){const er=$("lerr"),lk=lockState(),now=Date.now(
   if(!email||!pw){er.textContent="Saisissez votre adresse e-mail et votre mot de passe.";return}
   localStorage.setItem("silvaro-remember",$("lr").checked?"1":"0");$("lgo").disabled=true;$("lgo").textContent="Connexion…";
   const{data,error}=await sbc.auth.signInWithPassword({email:email.trim().toLowerCase(),password:pw});$("lgo").disabled=false;$("lgo").textContent="Se connecter";
-  if(error){const n=lk.n+1;localStorage.setItem(LOCK,JSON.stringify(n>=5?{n:0,until:now+60000}:{n,until:0}));sbc.schema("sirh").rpc("log_failed_login",{mail:email.trim().slice(0,80)}).then(()=>{},()=>{});
-    er.textContent=n>=5?"Trop de tentatives. Réessayez dans 60 secondes.":"Adresse e-mail ou mot de passe incorrect."+(n>=3?" Encore "+(5-n)+" essai"+(5-n>1?"s":"")+" avant un blocage d'une minute.":"");$("lp").value="";$("lp").focus();return}
+  if(error){const n=lk.n+1;localStorage.setItem(LOCK,JSON.stringify(n>=5?{n:0,until:now+60000}:{n,until:0}));const srvLock=/^Trop de tentatives/.test(error.message||"");if(srvLock)localStorage.setItem(LOCK,JSON.stringify({n:0,until:now+60000}));
+    er.textContent=srvLock?error.message:n>=5?"Trop de tentatives. Réessayez dans 60 secondes.":"Adresse e-mail ou mot de passe incorrect."+(n>=3?" Encore "+(5-n)+" essai"+(5-n>1?"s":"")+" avant un blocage d'une minute.":"");$("lp").value="";$("lp").focus();return}
   localStorage.removeItem(LOCK);await start(data.session,true)}
 let ready=false;
 async function start(session,fresh){ready=false;$("nav").innerHTML="";const u=session.user,am=u.app_metadata||{};U={emp:am.emp,roles:am.roles||["salarie"],meta:u.user_metadata||{},email:u.email};
   if(!U.emp){await sbc.auth.signOut();$("lerr").textContent="Ce compte n'est rattaché à aucun salarié.";return}
   $("login").hidden=true;$("appw").hidden=false;$("main").innerHTML="<p>Chargement des données…</p>";
   await loadAll();DEPTS=[...new Set(P.map(p=>p.dept))].sort();SITES=[...new Set(P.map(p=>p.site))].sort();
-  ready=true;if(fresh){log("Connexion",U.emp,"");if(!location.hash)location.hash="accueil"}
+  ready=true;if(fresh){st.log.push({ts:stamp(),actor:U.emp,act:"Connexion",target:U.emp,detail:""});if(!location.hash)location.hash="accueil"}
   render()}
 $("lf").onsubmit=e=>{e.preventDefault();doLogin($("le").value,$("lp").value)};
 $("lshow").onclick=()=>{const i=$("lp"),v=i.type==="password";i.type=v?"text":"password";$("lshow").textContent=v?"Masquer":"Afficher"};

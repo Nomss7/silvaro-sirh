@@ -1,0 +1,347 @@
+-- Silvarô SIRH : règles de gestion appliquées par la base (à jouer après schema.sql ; rejouable)
+-- 1. contrôles des demandes (absences, heures sup., délégations, paramétrage)
+-- 2. journal d'audit rempli par la base elle-même
+-- 3. blocage de connexion après 5 échecs (crochet du serveur d'authentification)
+
+-- ---------- outils ----------
+create or replace function sirh.today() returns date language sql stable as $$ select (now() at time zone 'Europe/Paris')::date $$;
+create or replace function sirh.stamp() returns text language sql stable as $$ select to_char(now() at time zone 'Europe/Paris','YYYY-MM-DD"T"HH24:MI') $$;
+create or replace function sirh.seeding() returns boolean language sql stable as $$
+  select coalesce(current_setting('sirh.seeding', true), '') = 'on' or coalesce(auth.jwt()->>'role','') = 'service_role' $$;
+create or replace function sirh.def_cfg() returns jsonb language sql immutable as $$ select
+  '{"rate":2.08,"start":5,"half":true,"notice":0,"maxReq":20,"advance":0,"pentecote":false,"rttCadre":10,"rttAM":6,"ttMax":2,"em":3,"hsCont":220,"riskSolde":10}'::jsonb $$;
+create or replace function sirh.cfg() returns jsonb language sql stable security definer set search_path = sirh as $$
+  select sirh.def_cfg() || coalesce((select v from settings where k = 'cfg'), '{}'::jsonb) $$;
+-- libellés des règles (dans l'ordre de l'écran Paramétrage) et bornes
+drop function if exists sirh.cfg_fields();
+create or replace function sirh.cfg_fields() returns table(k text, l text, mi numeric, ma numeric, pos int, stp numeric) language sql immutable as $$ values
+  ('rate','Acquisition mensuelle',0.5,3,1,0.01),('start','Début de la période de référence',0,11,2,1),('half','Demi-journées autorisées',null,null,3,null),
+  ('notice','Délai de prévenance minimum',0,90,4,1),('maxReq','Maximum par demande',0,60,5,1),('advance','Avance sur solde autorisée',0,10,6,0.5),
+  ('pentecote','Lundi de Pentecôte travaillé',null,null,7,null),('rttCadre','RTT des cadres',0,25,8,1),('rttAM','RTT des agents de maîtrise',0,25,9,1),
+  ('ttMax','Télétravail par semaine',0,5,10,1),('em','Enfant malade',0,10,11,1),('hsCont','Contingent d''heures supplémentaires',0,450,12,1),
+  ('riskSolde','Seuil de solde à risque',0,30,13,1) $$;
+
+-- mise en forme identique à l'écran : « 10 déc. 2026 », « 2,5 »
+create or replace function sirh.fd(d date) returns text language sql immutable as $$
+  select extract(day from d)::int || ' ' || (array['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'])[extract(month from d)::int] || ' ' || extract(year from d)::int $$;
+create or replace function sirh.num(n numeric) returns text language sql immutable as $$
+  select replace(case when round(n,2) = trunc(n) then trunc(n)::text else rtrim(round(n,2)::text,'0') end, '.', ',') $$;
+create or replace function sirh.tlabel(t text) returns text language sql immutable as $$
+  select case t when 'CP' then 'Congés payés' when 'RTT' then 'RTT' when 'TT' then 'Télétravail' when 'EM' then 'Enfant malade' when 'FOR' then 'Formation' when 'MAL' then 'Arrêt maladie' else t end $$;
+create or replace function sirh.per_txt(t text, a date, b date, nb numeric) returns text language sql immutable as $$
+  select sirh.tlabel(t) || ' ' || case when a = b then 'le ' || sirh.fd(a) else 'du ' || sirh.fd(a) || ' au ' || sirh.fd(b) end || ' · ' || sirh.num(nb) || ' j' $$;
+create or replace function sirh.full_name(e text) returns text language sql stable security definer set search_path = sirh as $$
+  select prenom || ' ' || nom from employees where id = e $$;
+
+-- jours fériés et jours ouvrés (mêmes règles que l'écran)
+create or replace function sirh.easter(y int) returns date language plpgsql immutable as $$
+declare a int := y % 19; b int := y / 100; c int := y % 100; d int := b / 4; e int := b % 4; f int := (b + 8) / 25; g int := (b - f + 1) / 3;
+  h int := (19*a + b - d - g + 15) % 30; i int := c / 4; k int := c % 4; l int := (32 + 2*e + 2*i - h - k) % 7; m int := (a + 11*h + 22*l) / 451;
+begin return make_date(y, (h + l - 7*m + 114) / 31, (h + l - 7*m + 114) % 31 + 1); end $$;
+create or replace function sirh.is_holiday(d date, pent boolean) returns boolean language sql immutable as $$
+  select to_char(d,'MM-DD') in ('01-01','05-01','05-08','07-14','08-15','11-01','11-11','12-25')
+      or d = sirh.easter(extract(year from d)::int) + 1 or d = sirh.easter(extract(year from d)::int) + 39
+      or (not pent and d = sirh.easter(extract(year from d)::int) + 50) $$;
+create or replace function sirh.is_wd(d date, pent boolean) returns boolean language sql immutable as $$
+  select extract(isodow from d) < 6 and not sirh.is_holiday(d, pent) $$;
+create or replace function sirh.count_days(a date, b date, pm boolean, am boolean, pent boolean) returns numeric language sql immutable as $$
+  select (select count(*) from generate_series(a, b, interval '1 day') g where sirh.is_wd(g::date, pent))::numeric
+       - case when coalesce(pm,false) and sirh.is_wd(a, pent) then 0.5 else 0 end - case when coalesce(am,false) and sirh.is_wd(b, pent) then 0.5 else 0 end $$;
+
+-- « voir en tant que » : l'écran de l'administratrice précise qui elle incarne (simple information pour le journal)
+create or replace function sirh.view_as() returns text language sql stable security definer set search_path = sirh as $$
+  select case when sirh.has_role('admin') then (select id from employees where id = nullif(current_setting('request.headers', true)::json->>'x-view-as', '')) end $$;
+-- l'administratrice n'est dispensée des contrôles que lorsqu'elle agit en son nom propre
+create or replace function sirh.admin_free() returns boolean language sql stable as $$ select sirh.has_role('admin') and sirh.view_as() is null $$;
+create or replace function sirh.audit(act text, target text, detail text) returns void language sql security definer set search_path = sirh as $$
+  insert into audit_log(ts, actor, act, target, detail)
+  values (sirh.stamp(), sirh.me(), act, coalesce(target,''), coalesce(detail,'') || coalesce(' · en tant que ' || sirh.full_name(sirh.view_as()), '')) $$;
+-- mention « par délégation de … » quand la décision ne vient pas du manager direct
+create or replace function sirh.deleg_txt(e text) returns text language sql stable security definer set search_path = sirh as $$
+  select case when m is not null and m <> who and exists(select 1 from delegations where from_emp = m and to_emp = who and not rev and debut <= sirh.today() and fin >= sirh.today())
+    then ' · par délégation de ' || sirh.full_name(m) else '' end
+  from (select sirh.mgr_of(e) m, coalesce(sirh.view_as(), sirh.me()) who) x $$;
+
+-- ---------- 1. contrôles des demandes d'absence ----------
+create or replace function sirh.check_abs() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare c jsonb := sirh.cfg(); pent boolean; t date := sirh.today(); n numeric; p employees; ov absences; dispo numeric; r numeric; wk record;
+begin
+  if sirh.seeding() or sirh.admin_free() then return new; end if;
+  pent := (c->>'pentecote')::boolean;
+  if new.fin < new.debut then raise exception 'La date de fin doit être après la date de début.'; end if;
+  if new.type = 'MAL' then  -- saisi par les RH (règle d'accès) : décompte recalculé
+    new.nb := sirh.count_days(new.debut, new.fin, false, false, pent); new.pm := false; new.am := false;
+    new.past := new.debut < t; new.par := sirh.me(); new.cree := t; return new;
+  end if;
+  select * into p from employees where id = new.emp;
+  new.par := ''; new.motif := ''; new.past := false; new.cree := t; new.comment := left(coalesce(new.comment,''), 500);
+  if (new.pm or new.am) and not (c->>'half')::boolean then raise exception 'Les demi-journées ne sont pas autorisées (règle de l''entreprise).'; end if;
+  if (new.pm or new.am) and new.type not in ('CP','RTT') then raise exception 'Les demi-journées ne concernent que les congés payés et les RTT.'; end if;
+  if new.debut < t then raise exception 'Impossible de poser un congé sur une date passée.'; end if;
+  if new.type <> 'EM' and (c->>'notice')::int > 0 and new.debut < t + (c->>'notice')::int then
+    raise exception 'Les congés doivent être posés au moins % jours à l''avance (règle de l''entreprise).', c->>'notice'; end if;
+  n := sirh.count_days(new.debut, new.fin, new.pm, new.am, pent);
+  if n <= 0 then raise exception 'Cette période ne contient aucun jour ouvré à décompter.'; end if;
+  if new.nb is distinct from n then raise exception 'Le nombre de jours demandé (%) ne correspond pas aux dates : % jours ouvrés.', sirh.num(new.nb), sirh.num(n); end if;
+  if new.type = 'CP' and (c->>'maxReq')::numeric > 0 and n > (c->>'maxReq')::numeric then
+    raise exception 'Une demande ne peut pas dépasser % jours ouvrés.', c->>'maxReq'; end if;
+  select * into ov from absences where emp = new.emp and statut in ('En attente','Validée') and debut <= new.fin and fin >= new.debut limit 1;
+  if found then raise exception 'Vous avez déjà une demande sur cette période (du % au %).', sirh.fd(ov.debut), sirh.fd(ov.fin); end if;
+  if new.type = 'TT' and p.dept in ('Production','Logistique') then raise exception 'Télétravail non autorisé : poste sur site (%).', p.dept; end if;
+  r := case when new.type = 'RTT' then case p.csp when 'Cadre' then (c->>'rttCadre')::numeric when 'Agent de maîtrise' then (c->>'rttAM')::numeric else 0 end
+            when new.type = 'EM' then (c->>'em')::numeric end;
+  if new.type = 'RTT' and r = 0 then raise exception 'Pas de RTT pour la catégorie %.', lower(p.csp); end if;
+  if new.type = 'CP' then
+    dispo := p.cp - coalesce((select sum(nb) from absences where emp = new.emp and type = 'CP' and ((statut = 'Validée' and not past) or statut = 'En attente')), 0);
+    if n > dispo + (c->>'advance')::numeric then raise exception 'Solde insuffisant : % j demandés pour % j disponibles.', sirh.num(n), sirh.num(dispo); end if;
+  elsif r is not null then
+    dispo := r - coalesce((select sum(nb) from absences where emp = new.emp and type = new.type and statut in ('Validée','En attente')
+                                                             and extract(year from debut) = extract(year from new.debut)), 0);
+    if n > dispo then raise exception 'Solde insuffisant : % j demandés pour % j disponibles.', sirh.num(n), sirh.num(dispo); end if;
+  end if;
+  if new.type = 'TT' then
+    for wk in select date_trunc('week', g)::date m, count(*) k from generate_series(new.debut, new.fin, interval '1 day') g where sirh.is_wd(g::date, pent) group by 1 loop
+      if wk.k + (select count(*) from absences a, generate_series(a.debut, a.fin, interval '1 day') g
+                 where a.emp = new.emp and a.type = 'TT' and a.statut in ('Validée','En attente') and date_trunc('week', g)::date = wk.m and sirh.is_wd(g::date, pent))
+         > (c->>'ttMax')::int then
+        raise exception 'Télétravail limité à % jour(s) par semaine (semaine du %).', c->>'ttMax', sirh.fd(wk.m); end if;
+    end loop;
+  end if;
+  return new;
+end $$;
+drop trigger if exists abs_check on sirh.absences;
+create trigger abs_check before insert on sirh.absences for each row execute function sirh.check_abs();
+
+-- garde-fou des modifications : seul le statut change (la colonne « past » est figée aussi)
+create or replace function sirh.guard_abs() returns trigger language plpgsql as $$
+begin
+  if sirh.seeding() or sirh.has_role('admin') then return new; end if;
+  if (new.emp, new.type, new.debut, new.fin, new.pm, new.am, new.nb, new.cree, new.comment, new.past) is distinct from
+     (old.emp, old.type, old.debut, old.fin, old.pm, old.am, old.nb, old.cree, old.comment, old.past)
+    then raise exception 'Seul le statut d''une demande peut être modifié.'; end if;
+  if new.statut in ('Validée','Refusée') then new.par := sirh.me(); end if;
+  if new.statut = 'Refusée' and coalesce(trim(new.motif),'') = '' then raise exception 'Le motif du refus est obligatoire.'; end if;
+  if new.statut = 'Annulée' then new.par := old.par; new.motif := old.motif; end if;
+  return new;
+end $$;
+
+-- heures supplémentaires
+create or replace function sirh.check_hs() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare t date := sirh.today();
+begin
+  if sirh.seeding() or sirh.admin_free() then return new; end if;
+  if (select csp from employees where id = new.emp) = 'Cadre' then raise exception 'Les cadres ne déclarent pas d''heures supplémentaires.'; end if;
+  if new.date > t then raise exception 'Impossible de déclarer des heures pour une date future.'; end if;
+  if new.date < t - 30 then raise exception 'Les heures se déclarent dans les 30 jours. Au-delà, contactez les RH.'; end if;
+  if new.h < 0.5 or new.h > 8 or new.h * 2 <> round(new.h * 2) then raise exception 'Indiquez un nombre d''heures entre 0,5 et 8, par demi-heure.'; end if;
+  if coalesce(trim(new.motif),'') = '' then raise exception 'Le motif est obligatoire.'; end if;
+  new.motif := left(trim(new.motif), 120); new.par := ''; new.mot := ''; new.cree := t;
+  return new;
+end $$;
+drop trigger if exists hs_check on sirh.heures_sup;
+create trigger hs_check before insert on sirh.heures_sup for each row execute function sirh.check_hs();
+create or replace function sirh.guard_hs() returns trigger language plpgsql as $$
+begin
+  if sirh.seeding() or sirh.has_role('admin') then return new; end if;
+  if (new.emp, new.date, new.h, new.motif, new.cree) is distinct from (old.emp, old.date, old.h, old.motif, old.cree)
+    then raise exception 'Seul le statut d''une déclaration peut être modifié.'; end if;
+  new.par := sirh.me();
+  if new.statut = 'Refusée' and coalesce(trim(new.mot),'') = '' then raise exception 'Le motif du refus est obligatoire.'; end if;
+  return new;
+end $$;
+
+-- délégations : un manager délègue à son propre manager ou à un manager de même niveau, sans chevauchement
+create or replace function sirh.check_del() returns trigger language plpgsql security definer set search_path = sirh as $$
+begin
+  if sirh.seeding() or sirh.admin_free() then return new; end if;
+  if tg_op = 'UPDATE' then
+    if (new.from_emp, new.to_emp, new.debut, new.fin, new.cree) is distinct from (old.from_emp, old.to_emp, old.debut, old.fin, old.cree) or (old.rev and not new.rev)
+      then raise exception 'Une délégation ne peut qu''être révoquée.'; end if;
+    return new;
+  end if;
+  if not exists(select 1 from employees where manager = new.from_emp) then raise exception 'Seul un manager peut déléguer ses validations.'; end if;
+  if not (new.to_emp = sirh.mgr_of(new.from_emp)
+          or (sirh.mgr_of(new.to_emp) = sirh.mgr_of(new.from_emp) and exists(select 1 from employees where manager = new.to_emp)))
+    then raise exception 'La délégation se fait à votre manager ou à un manager de même niveau.'; end if;
+  if new.debut < sirh.today() then raise exception 'Une délégation ne peut pas commencer dans le passé.'; end if;
+  if exists(select 1 from delegations where from_emp = new.from_emp and not rev and debut <= new.fin and fin >= new.debut)
+    then raise exception 'Une délégation existe déjà sur cette période.'; end if;
+  new.rev := false; new.cree := sirh.today();
+  return new;
+end $$;
+drop trigger if exists del_check on sirh.delegations;
+create trigger del_check before insert or update on sirh.delegations for each row execute function sirh.check_del();
+
+-- paramétrage : valeurs bornées comme à l'écran, chaque changement tracé
+create or replace function sirh.check_settings() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare f record; o jsonb; nw jsonb; fmt text; ov text; nv text;
+begin
+  if sirh.seeding() then return new; end if;
+  if new.k <> 'cfg' then raise exception 'Paramètre inconnu.'; end if;
+  if jsonb_typeof(new.v) <> 'object' or exists(select 1 from jsonb_object_keys(new.v) j where j not in (select k from sirh.cfg_fields()))
+    then raise exception 'Règle de paramétrage inconnue.'; end if;
+  for f in select * from sirh.cfg_fields() loop
+    if new.v ? f.k then
+      if f.mi is null then
+        if jsonb_typeof(new.v->f.k) <> 'boolean' then raise exception '% : valeur oui / non attendue.', f.l; end if;
+      elsif jsonb_typeof(new.v->f.k) <> 'number' or (new.v->>f.k)::numeric < f.mi or (new.v->>f.k)::numeric > f.ma then
+        raise exception '% : saisissez une valeur entre % et %.', f.l, sirh.num(f.mi), sirh.num(f.ma);
+      elsif mod((new.v->>f.k)::numeric, f.stp) <> 0 then
+        raise exception '% : la valeur doit être un multiple de %.', f.l, sirh.num(f.stp);
+      end if;
+    end if;
+  end loop;
+  if tg_op = 'INSERT' and exists(select 1 from settings where k = new.k) then return new; end if;  -- upsert : tracé par la mise à jour
+  o := sirh.def_cfg() || case when tg_op = 'UPDATE' then old.v else '{}'::jsonb end; nw := sirh.def_cfg() || new.v;
+  for f in select * from sirh.cfg_fields() order by pos loop
+    if o->f.k is distinct from nw->f.k then
+      ov := case when f.k = 'start' then (array['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'])[(o->>f.k)::int + 1]
+                 when f.mi is null then case when (o->>f.k)::boolean then 'oui' else 'non' end else sirh.num((o->>f.k)::numeric) end;
+      nv := case when f.k = 'start' then (array['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'])[(nw->>f.k)::int + 1]
+                 when f.mi is null then case when (nw->>f.k)::boolean then 'oui' else 'non' end else sirh.num((nw->>f.k)::numeric) end;
+      perform sirh.audit('Paramétrage modifié', '', f.l || ' : ' || ov || ' → ' || nv);
+    end if;
+  end loop;
+  return new;
+end $$;
+drop trigger if exists set_check on sirh.settings;
+create trigger set_check before insert or update on sirh.settings for each row execute function sirh.check_settings();
+
+-- ---------- 2. journal d'audit rempli par la base ----------
+create or replace function sirh.log_abs() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare txt text := sirh.per_txt(new.type, new.debut, new.fin, new.nb);
+begin
+  if sirh.seeding() then return null; end if;
+  if tg_op = 'INSERT' then
+    perform sirh.audit(case when new.type = 'MAL' then 'Arrêt maladie saisi' else 'Demande créée' end, new.emp, txt);
+  elsif new.statut is distinct from old.statut then
+    perform sirh.audit(case new.statut when 'Validée' then 'Demande validée' when 'Refusée' then 'Demande refusée' when 'Annulée' then 'Demande annulée' else 'Demande modifiée' end,
+      new.emp, txt || case when new.statut = 'Refusée' and coalesce(new.motif,'') <> '' then ' · motif : ' || new.motif else '' end
+                   || case when new.statut in ('Validée','Refusée') then sirh.deleg_txt(new.emp) else '' end);
+  end if;
+  return null;
+end $$;
+drop trigger if exists abs_log on sirh.absences;
+create trigger abs_log after insert or update on sirh.absences for each row execute function sirh.log_abs();
+
+create or replace function sirh.log_hs() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare txt text := sirh.num(new.h) || ' h le ' || sirh.fd(new.date) || ' · ' || new.motif;
+begin
+  if sirh.seeding() then return null; end if;
+  if tg_op = 'INSERT' then perform sirh.audit('Heures sup. déclarées', new.emp, txt);
+  elsif new.statut is distinct from old.statut then
+    perform sirh.audit(case when new.statut = 'Validée' then 'Heures sup. validées' else 'Heures sup. refusées' end, new.emp,
+      txt || case when coalesce(new.mot,'') <> '' then ' · motif : ' || new.mot else '' end || sirh.deleg_txt(new.emp));
+  end if;
+  return null;
+end $$;
+drop trigger if exists hs_log on sirh.heures_sup;
+create trigger hs_log after insert or update on sirh.heures_sup for each row execute function sirh.log_hs();
+
+create or replace function sirh.log_del() returns trigger language plpgsql security definer set search_path = sirh as $$
+begin
+  if sirh.seeding() then return null; end if;
+  if tg_op = 'INSERT' then perform sirh.audit('Délégation créée', new.to_emp, 'Validations déléguées du ' || sirh.fd(new.debut) || ' au ' || sirh.fd(new.fin));
+  elsif new.rev and not old.rev then perform sirh.audit('Délégation révoquée', new.to_emp, 'Délégation du ' || sirh.fd(new.debut) || ' au ' || sirh.fd(new.fin));
+  end if;
+  return null;
+end $$;
+drop trigger if exists del_log on sirh.delegations;
+create trigger del_log after insert or update on sirh.delegations for each row execute function sirh.log_del();
+
+create or replace function sirh.log_doc() returns trigger language plpgsql security definer set search_path = sirh as $$
+begin
+  if sirh.seeding() then return null; end if;
+  if tg_table_name = 'doc_requests' then
+    if tg_op = 'INSERT' then perform sirh.audit('Document demandé', new.emp, new.t); end if;
+  elsif new.rib then perform sirh.audit('Document déposé', new.emp, 'RIB (fichier ' || coalesce(new.file,'') || ')');
+  elsif new.gen = 'att' then perform sirh.audit('Document ajouté', new.emp, new.t || ' (demande traitée)');
+  else perform sirh.audit('Document ajouté', new.emp, case new.cat when 'contrat' then 'Contrat' when 'paie' then 'Paie' when 'carriere' then 'Carrière'
+      when 'formation' then 'Formation' when 'sante' then 'Santé' when 'admin' then 'Administratif' else new.cat end || ' · ' || new.t);
+  end if;
+  return null;
+end $$;
+drop trigger if exists doc_log on sirh.documents;
+create trigger doc_log after insert on sirh.documents for each row execute function sirh.log_doc();
+drop trigger if exists dreq_log on sirh.doc_requests;
+create trigger dreq_log after insert on sirh.doc_requests for each row execute function sirh.log_doc();
+
+-- plus d'écriture directe dans le journal : seulement des événements de consultation, au nom de la personne connectée
+drop policy if exists log_ins on sirh.audit_log;
+revoke insert, update on sirh.audit_log from authenticated;
+create or replace function sirh.log_event(act text, target text default '', detail text default '') returns void language plpgsql security definer set search_path = sirh as $$
+begin
+  if sirh.me() = '' then raise exception 'Connexion requise.'; end if;
+  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que') then raise exception 'Événement non autorisé.'; end if;
+  if coalesce(target,'') <> '' and not exists(select 1 from employees where id = target) then raise exception 'Salarié inconnu.'; end if;
+  if act = 'Vue en tant que' and not sirh.has_role('admin') then raise exception 'Événement non autorisé.'; end if;
+  if act in ('Consultation de fiche','Document téléchargé') and not sirh.can_see(target) then raise exception 'Hors de votre périmètre.'; end if;
+  if (select count(*) from audit_log where actor = sirh.me() and ts >= to_char(now() at time zone 'Europe/Paris' - interval '1 minute','YYYY-MM-DD"T"HH24:MI')) > 60
+    then raise exception 'Trop d''événements.'; end if;
+  perform sirh.audit(act, target, left(coalesce(detail,''), 200));
+end $$;
+revoke all on function sirh.log_event(text,text,text) from public, anon;
+grant execute on function sirh.log_event(text,text,text) to authenticated;
+drop function if exists sirh.log_failed_login(text);
+
+-- la remise à zéro ne déclenche ni contrôles ni journal
+create or replace function sirh.reset_from_seed() returns text language plpgsql security definer set search_path = sirh as $$
+declare s jsonb;
+begin
+  if not (sirh.has_role('admin') or coalesce(auth.jwt()->>'role','') = 'service_role') then raise exception 'Réservé à l''administratrice'; end if;
+  select v into s from seed where k = 'demo'; if s is null then raise exception 'Aucun jeu de démo'; end if;
+  perform set_config('sirh.seeding', 'on', true);
+  truncate absences, heures_sup, delegations, documents, doc_requests, audit_log restart identity;
+  delete from settings where true;
+  delete from sirh_auth.attempts where true;
+  insert into absences select * from jsonb_populate_recordset(null::absences, s->'absences');
+  insert into heures_sup select * from jsonb_populate_recordset(null::heures_sup, s->'heures_sup');
+  insert into delegations select * from jsonb_populate_recordset(null::delegations, s->'delegations');
+  insert into doc_requests select * from jsonb_populate_recordset(null::doc_requests, s->'doc_requests');
+  insert into audit_log(ts, actor, act, target, detail) select ts, actor, act, target, detail from jsonb_populate_recordset(null::audit_log, s->'audit_log');
+  perform setval(pg_get_serial_sequence('sirh.absences','id'), greatest(1,(select coalesce(max(id),0) from absences)));
+  perform setval(pg_get_serial_sequence('sirh.heures_sup','id'), greatest(1,(select coalesce(max(id),0) from heures_sup)));
+  perform setval(pg_get_serial_sequence('sirh.delegations','id'), greatest(1,(select coalesce(max(id),0) from delegations)));
+  perform setval(pg_get_serial_sequence('sirh.doc_requests','id'), greatest(1,(select coalesce(max(id),0) from doc_requests)));
+  perform set_config('sirh.seeding', '', true);
+  return 'ok ' || (select ts from seed where k = 'demo');
+end $$;
+
+-- ---------- 3. blocage de connexion (crochet « password verification attempt » du serveur d'authentification) ----------
+create schema if not exists sirh_auth;  -- non exposé par l'API
+create table if not exists sirh_auth.attempts(user_id uuid primary key, fails int not null default 0, last_fail timestamptz, locked_until timestamptz);
+create or replace function sirh_auth.password_attempt(event jsonb) returns jsonb language plpgsql security definer set search_path = sirh, sirh_auth as $$
+declare uid uuid := (event->>'user_id')::uuid; ok boolean := (event->>'valid')::boolean; a sirh_auth.attempts; mail text; emp text; wait int;
+begin
+  select email, raw_app_meta_data->>'emp' into mail, emp from auth.users where id = uid;
+  select * into a from sirh_auth.attempts where user_id = uid;
+  if a.locked_until > now() then
+    wait := ceil(extract(epoch from a.locked_until - now()));
+    return jsonb_build_object('decision','reject','message','Trop de tentatives. Réessayez dans ' || wait || ' secondes.','should_logout_user',false);
+  end if;
+  if ok then
+    delete from sirh_auth.attempts where user_id = uid;
+    insert into sirh.audit_log(ts, actor, act, target, detail) values (sirh.stamp(), coalesce(emp,''), 'Connexion', coalesce(emp,''), '');
+    return jsonb_build_object('decision','continue');
+  end if;
+  insert into sirh_auth.attempts(user_id, fails, last_fail) values (uid, 1, now())
+    on conflict (user_id) do update set fails = case when sirh_auth.attempts.last_fail < now() - interval '15 minutes' then 1 else sirh_auth.attempts.fails + 1 end, last_fail = now()
+    returning * into a;
+  insert into sirh.audit_log(ts, actor, act, target, detail) values (sirh.stamp(), '', 'Échec de connexion', coalesce(emp,''), left(coalesce(mail,''), 80));
+  if a.fails >= 5 then
+    update sirh_auth.attempts set fails = 0, locked_until = now() + interval '60 seconds' where user_id = uid;
+    insert into sirh.audit_log(ts, actor, act, target, detail) values (sirh.stamp(), '', 'Compte bloqué', coalesce(emp,''), left(coalesce(mail,''), 80) || ' · 5 échecs, blocage de 60 secondes');
+    return jsonb_build_object('decision','reject','message','Trop de tentatives. Réessayez dans 60 secondes.','should_logout_user',false);
+  end if;
+  return jsonb_build_object('decision','continue');
+end $$;
+grant usage on schema sirh_auth to supabase_auth_admin;
+grant execute on function sirh_auth.password_attempt(jsonb) to supabase_auth_admin;
+revoke all on function sirh_auth.password_attempt(jsonb) from public, anon, authenticated;
+revoke all on sirh_auth.attempts from public, anon, authenticated;
+
+-- ---------- 4. « aujourd'hui » à l'heure de Paris partout, y compris dans les règles d'accès ----------
+create or replace function sirh.delegators() returns setof text language sql stable security definer set search_path = sirh as $$
+  select from_emp from delegations where to_emp = sirh.me() and not rev and debut <= sirh.today() and fin >= sirh.today() $$;
+drop policy if exists hs_ins on sirh.heures_sup;
+create policy hs_ins on sirh.heures_sup for insert to authenticated with check ((emp = sirh.me() and statut = 'En attente' and date <= sirh.today()) or sirh.has_role('admin'));
