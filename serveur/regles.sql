@@ -273,7 +273,7 @@ revoke insert, update on sirh.audit_log from authenticated;
 create or replace function sirh.log_event(act text, target text default '', detail text default '') returns void language plpgsql security definer set search_path = sirh as $$
 begin
   if sirh.me() = '' then raise exception 'Connexion requise.'; end if;
-  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que','Validation malgré une sous-couverture') then raise exception 'Événement non autorisé.'; end if;
+  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que','Validation malgré une sous-couverture','Question à l''assistant RH') then raise exception 'Événement non autorisé.'; end if;
   if coalesce(target,'') <> '' and not exists(select 1 from employees where id = target) then raise exception 'Salarié inconnu.'; end if;
   if act = 'Vue en tant que' and not sirh.has_role('admin') then raise exception 'Événement non autorisé.'; end if;
   if act in ('Consultation de fiche','Document téléchargé','Validation malgré une sous-couverture') and not sirh.can_see(target) then raise exception 'Hors de votre périmètre.'; end if;
@@ -375,7 +375,7 @@ begin
      or jsonb_array_length(coalesce(new.v->'w','[]')) > 30 or jsonb_array_length(coalesce(new.v->'sc','[]')) > 20
      or exists(select 1 from jsonb_array_elements(coalesce(new.v->'w','[]')) x
                where jsonb_typeof(x) <> 'object' or coalesce(x->>'s','') not in ('S','M','L')
-                  or coalesce(x->>'id','') not in ('cp','rtt','em','hs','next','todo','mates','teamabs','manager','mydemandes','mydocs','alertes','rhpend','effectif','adm-kpi','adm-viewas','adm-checks'))
+                  or coalesce(x->>'id','') not in ('cp','rtt','em','hs','next','todo','mates','teamabs','manager','mydemandes','mydocs','alertes','rhpend','effectif','adm-kpi','adm-viewas','adm-checks','since','teamcov','myexp'))
      or exists(select 1 from jsonb_array_elements(coalesce(new.v->'sc','[]')) x where jsonb_typeof(x) <> 'string'
                   or (x#>>'{}') not in ('conges','heures','bulletin','mesdocs','planning','annuaire','equipe','gta','demandes','pilotage','parametrage','docs','journal','controles','recettes'))
      or (select count(*) <> count(distinct x->>'id') from jsonb_array_elements(coalesce(new.v->'w','[]')) x)
@@ -444,6 +444,7 @@ grant usage on sequence sirh.habilitations_id_seq, sirh.entretiens_id_seq to aut
 grant select on sirh.habilitations, sirh.entretiens to service_role;
 create or replace function sirh.check_hab() returns trigger language plpgsql as $$
 begin
+  if new.planned is not null and extract(isodow from new.planned) > 5 and (tg_op = 'INSERT' or new.planned is distinct from old.planned) then raise exception 'Choisissez un jour ouvré pour la date prévue.'; end if;
   if sirh.seeding() then return new; end if;
   if tg_op = 'UPDATE' and (new.emp, new.kind, new.label, new.obtenu, new.expire) is distinct from (old.emp, old.kind, old.label, old.obtenu, old.expire)
     then raise exception 'Une habilitation enregistrée ne se modifie pas : enregistrez un renouvellement.'; end if;
@@ -458,6 +459,7 @@ drop trigger if exists hab_check on sirh.habilitations;
 create trigger hab_check before insert or update on sirh.habilitations for each row execute function sirh.check_hab();
 create or replace function sirh.check_ent() returns trigger language plpgsql as $$
 begin
+  if new.planned is not null and extract(isodow from new.planned) > 5 and (tg_op = 'INSERT' or new.planned is distinct from old.planned) then raise exception 'Choisissez un jour ouvré pour la date prévue.'; end if;
   if sirh.seeding() then return new; end if;
   if new.date is not null and new.date > sirh.today() then raise exception 'Un entretien réalisé ne peut pas être daté dans le futur.'; end if;
   if new.planned is not null and new.planned < sirh.today() and (tg_op = 'INSERT' or new.planned is distinct from old.planned)
