@@ -497,6 +497,14 @@ label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{
 .anote{margin:0;padding:0 14px 10px;font-size:11.5px;color:var(--soft)}
 @media (max-width:600px){#asstb .t{display:none}#asstb{right:16px;bottom:16px;padding:12px}#asstp{right:8px;bottom:8px;height:calc(100vh - 80px)}}
 @media (prefers-reduced-motion:reduce){.am.wait span{animation:none}}
+/* veille RH */
+.vlist{display:grid;gap:10px}
+.valrt{border:1px solid var(--line);border-left:4px solid var(--soft);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.valrt.p1{border-left-color:var(--ko)}.valrt.p2{border-left-color:var(--signal)}
+.valrt .vh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.valrt h3{margin:0 0 6px;font-size:16px;line-height:1.35}
+.valrt p{margin:0 0 6px}.valrt .va{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--panel)}
+.vnote{white-space:pre-line;margin:0}.vnote+.vnote{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -621,15 +629,16 @@ async function loadAll(){
   const q=(t,sel="*",f)=>{let x=db.from(t).select(sel);if(f)x=f(x);return x.then(({data,error})=>{if(error){console.warn(t,error);return[]}return data})};
   const staff=U.roles.includes("rh")||U.roles.includes("admin"),dir=staff||U.roles.includes("direction");
   const qa=async t=>{let all=[];for(let f=0;;f+=1000){const{data,error}=await db.from(t).select("*").order("id").range(f,f+999);if(error){console.warn(t,error);return all}all=all.concat(data);if(data.length<1000)return all}};
-  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa,pf,hb,en]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
-    staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([]),q("prefs"),qa("habilitations"),qa("entretiens")]);
+  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa,pf,hb,en,vr,va,vn]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
+    staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([]),q("prefs"),qa("habilitations"),qa("entretiens"),
+    q("veille_runs","*",x=>x.order("id",{ascending:false}).limit(1)),q("veille","*",x=>x.order("run",{ascending:false}).order("prio").limit(3000)),q("veille_notes","*",x=>x.order("run",{ascending:false}).limit(600))]);
   const full_=Object.fromEntries(em.map(e=>[e.id,e])),priv=Object.fromEntries(pr.map(e=>[e.id,e]));
   P=an.map(a=>Object.assign({},a,full_[a.id]||{},priv[a.id]||{},{cp:full_[a.id]?Number(full_[a.id].cp):undefined,salaire:priv[a.id]?Number(priv[a.id].salaire):undefined})).sort((a,b)=>a.id<b.id?-1:1);
   byId=Object.fromEntries(P.map(p=>[p.id,p]));
   const um=U.meta||{};byId[U.emp]=byId[U.emp]||{id:U.emp,prenom:um.prenom||"Admin",nom:um.nom||"",poste:um.poste||"Administratrice SIRH",dept:"Administration",site:"Lyon",manager:null,csp:"Cadre",email:U.email};
   const num_=o=>{o.nb=Number(o.nb);return o};
   const reqs=ab.map(num_),ids=new Set(reqs.map(r=>r.id));ae.forEach(r=>{if(!ids.has(r.id))reqs.push(Object.assign(num_(r),{comment:"",par:"",motif:"",cree:r.debut,masked:true}))});
-  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse(),prefs:(pf.find(x=>x.emp===U.emp)||{}).v||null,habs:hb,ents:en};
+  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse(),prefs:(pf.find(x=>x.emp===U.emp)||{}).v||null,habs:hb,ents:en,veille:(()=>{const r=vr[0]||null;return{run:r,a:r?va.filter(x=>x.run===r.id):[],n:r?vn.filter(x=>x.run===r.id):[]}})()};
   N.stats=(sa.find(x=>x.k==="main")||{}).v||null;setRoles();lastLoad=Date.now()}
 let lastLoad=0;
 async function reload(){await loadAll();render()}
@@ -663,15 +672,15 @@ function level(viewer,target){if(viewer.id===target.id)return"soi";if(isRH())ret
 
 /* ---------- navigation ---------- */
 const VIEWS=[["accueil","Accueil",0,"Mon espace"],["profil","Mon profil","self","Mon espace"],["conges","Absences","self","Mon espace"],["heures","Heures sup.","hs","Mon espace"],
- ["gta","Tableau de bord GTA","mr","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["simul","Simulateur « et si ? »","mr","Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
+ ["gta","Tableau de bord GTA","mr","Temps et équipe"],["veille","Veille RH","veil","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["simul","Simulateur « et si ? »","mr","Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
  ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Centre de contrôle RH","admin","Projet"],["recettes","Recettes","admin","Projet"]];
-const ICON={'simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
+const ICON={'veille':'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>','simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
 const okRole=r=>{const p=me(),ps=pseudo(p);if(!r)return true;if(r==="self")return!ps;if(r==="hs")return!ps&&hsEligible(p);if(r==="manager")return!ps&&isMgr();
-  if(r==="mr")return isMgr()||isRH()||isDir();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
+  if(r==="mr")return isMgr()||isRH()||isDir();if(r==="veil")return!ps&&(isMgr()||isRH())||isAdmin();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
 const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&okRole(x[2])};
 const MODS=[["accueil","Accueil","Votre tableau de bord",["accueil"],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],
  ["moi","Mon espace","Profil, absences, heures",["profil","conges","heures"],'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
- ["temps","Temps et équipe","Planning, GTA, équipe",["gta","planning","simul","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
+ ["temps","Temps et équipe","Planning, GTA, veille, équipe",["gta","veille","planning","simul","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
  ["rh","Administration RH","Suivi, pilotage, règles",["demandes","pilotage","parametrage","docs","journal"],'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],
  ["projet","Projet","Qualité et recette",["controles","recettes"],'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>']];
 const modOf=v=>MODS.find(m=>m[3].includes(v));
@@ -701,12 +710,12 @@ function render(){
   $("reset").hidden=!isAdmin();const va=$("vas");va.hidden=!viewAs;if(viewAs)va.innerHTML="<span>Vous voyez le SIRH en tant que <b>"+esc(full(me()))+"</b> ("+esc(me().poste)+"). Les actions sont tracées à votre nom.</span><button data-viewas=\"\">Revenir à mon compte</button>";
   $("who").innerHTML='<span class="av">'+esc(ini(p))+"</span><span><b>"+esc(full(p))+"</b>"+esc(p.poste)+" · "+esc(p.site)+"</span>";
   const nv=toValidate().length,nh=hsToValidate().length,pend=isRH()?st.reqs.filter(r=>r.statut==="En attente").length:0,nd=isRH()?st.dreqs.filter(x=>x.statut==="En attente").length:0;let g="";
-  const cnt=k=>k==="conges"?nv:k==="heures"?nh:k==="demandes"?pend:k==="docs"?nd:0,lab=k=>VIEWS.find(w=>w[0]===k)[1],cur=modOf(v);
+  const cnt=k=>k==="veille"?veilleMine().filter(x=>x.prio===1&&(!vStaff()||x.pour==="rh")).length:k==="conges"?nv:k==="heures"?nh:k==="demandes"?pend:k==="docs"?nd:0,lab=k=>VIEWS.find(w=>w[0]===k)[1],cur=modOf(v);
   $("crumb").innerHTML=cur[0]==="accueil"?"<b>Accueil</b>":esc(cur[1])+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><b>'+esc(lab(v))+"</b>";
   $("nav").innerHTML=MODS.map(([id,name,desc,views,ic])=>{const vs=views.filter(allowed);if(!vs.length)return"";const tot=vs.reduce((a,k)=>a+cnt(k),0),solo=id==="accueil";
     return'<div class="mod'+(cur[0]===id?" on":"")+(openMod===id?" open":"")+'" data-mod="'+id+'"><a class="mi" href="#'+(vs.includes(v)?v:vs[0])+'" data-l="'+esc(name)+'" aria-label="'+esc(name)+(tot?" ("+tot+" à traiter)":"")+'"'+(solo?"":' data-sub aria-expanded="'+(openMod===id)+'" aria-controls="fly-'+id+'"')+(cur[0]===id?' aria-current="true"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span class="ml" aria-hidden="true">'+esc(id==="rh"?"RH":id==="temps"?"Équipe":name)+"</span>"+(tot?'<span class="dot" aria-hidden="true">'+(tot>99?"99+":tot)+"</span>":"")+"</a>"+
       '<div class="fly'+(solo?" solo":"")+'" id="fly-'+id+'"><div class="pan"><div class="t"><b>'+esc(name)+"</b>"+(solo?"":"<span>"+esc(desc)+"</span>")+"</div>"+(solo?"":vs.map(k=>{const n=cnt(k);return'<a href="#'+k+'" data-l="'+esc(lab(k))+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+esc(lab(k))+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join(""))+"</div></div></div>"}).join("");
-  $("main").innerHTML="<section>"+({accueil,profil,conges,heures,gta,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
+  $("main").innerHTML="<section>"+({accueil,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
   after[v]&&after[v]();
 }
 const after={};
@@ -897,6 +906,9 @@ const W={};
  ["manager","Mon manager","La personne qui valide vos demandes","S",()=>!pseudo(me())&&!!byId[me().manager],()=>{const m=byId[me().manager];return'<h2>Mon manager</h2><div style="display:flex;gap:12px;align-items:center"><span class="av">'+esc(ini(m))+'</span><div><b>'+esc(full(m))+'</b><div class="lbl">'+esc(m.poste)+'</div></div></div><p class="note">Valide vos absences et vos heures supplémentaires.</p>'}],
  ["mydemandes","Mes dernières demandes","Statut de vos 4 dernières demandes","M",()=>!pseudo(me()),()=>{const L=reqsOf(me().id).filter(r=>!r.masked).sort((a,b)=>(a.cree+a.debut)<(b.cree+b.debut)?1:-1).slice(0,4);return"<h2>Mes dernières demandes</h2>"+(L.length?L.map(r=>reqLine(r)).join(""):'<p class="empty">Aucune demande pour l\'instant.</p>')+'<p class="note"><a href="#conges">Toutes mes absences</a></p>'}],
  ["mydocs","Mes documents récents","Les 4 derniers documents de votre dossier","M",()=>!pseudo(me()),()=>{const p=me(),L=docsOf(p).slice(0,4);return"<h2>Mes documents récents</h2>"+L.map(d=>'<button class="doc" data-dl="'+p.id+"|"+d.k+'"><span class="ic">PDF</span><span class="tx"><b>'+esc(d.t)+"</b><span>"+esc(fd(d.d))+'</span></span><span class="go">Télécharger</span></button>').join("")+'<p class="note"><a href="#profil" data-ftabgo="docs">Tout mon dossier</a></p>'}],
+ ["veille","Veille RH","Les alertes prioritaires de l'agent IA de veille","M",()=>!pseudo(me())&&(isMgr()||isRH()),()=>{const L=veilleMine().slice().sort(vsort),run=st.veille.run;
+   if(!run)return'<h2>Veille RH</h2><p class="empty">La veille n\'a pas encore été lancée.</p>';
+   return'<h2>Veille RH</h2><p class="lbl" style="margin:-4px 0 10px">Analyse du '+esc(fts(vts(run)))+"</p>"+(L.length?'<ul class="wexp">'+L.slice(0,4).map(x=>'<li><span><b>'+esc(x.titre)+'</b>'+(x.echeance?'<span class="lbl">Avant le '+esc(fd(x.echeance))+"</span>":"")+"</span>"+vbadge(x.prio)+"</li>").join("")+"</ul>":'<p class="empty ok">Aucune alerte pour vous aujourd\'hui.</p>')+'<p class="note"><a href="#veille">'+(L.length>4?"Voir les "+L.length+" alertes":"Ouvrir la veille")+"</a></p>"}],
  ["alertes","Alertes GTA","Soldes à risque, contingent, échéances","M",()=>isRH(),()=>{const risk=riskList(P).length,al=P.filter(q=>hsEligible(q)&&hsCount(q.id).pct>=80).length,old=st.reqs.filter(r=>r.statut==="En attente"&&daysSince(r.cree)>5).length;
    return'<h2>Alertes GTA</h2><div class="mini"><div><span>Soldes de congés à risque</span><a href="#gta"><b>'+risk+'</b> salariés</a></div><div><span>Contingent d\'heures sup. à 80 % et plus</span><a href="#gta"><b>'+al+'</b> salariés</a></div><div><span>Demandes en attente depuis plus de 5 jours</span><a href="#demandes"><b>'+old+'</b></a></div><div><span>Habilitations et visites à renouveler (60 j)</span><a href="#docs"><b id="a-exp">'+expiring(P).length+'</b> documents</a></div><div><span>Demandes de documents</span><a href="#docs"><b>'+st.dreqs.filter(x=>x.statut==="En attente").length+"</b> à traiter</a></div></div>"},"key"],
  ["rhpend","Demandes en attente","Toutes les équipes de l'entreprise","S",()=>isRH(),()=>{const n=st.reqs.filter(r=>r.statut==="En attente").length;return tileW("Demandes en attente",n,"",'toutes équipes · <a href="#demandes">Suivi des absences</a>')}],
@@ -914,7 +926,7 @@ const WORDER=Object.keys(W);
 /* raccourcis : actions et pages, filtrés par les droits */
 const SC={conges:["Poser une absence",QI.abs,()=>!pseudo(me()),1],heures:["Déclarer des heures sup.",QI.hs,()=>!pseudo(me())&&hsEligible(me())],
   bulletin:["Dernier bulletin de paie",QI.doc,()=>!pseudo(me())],mesdocs:["Mes documents",QI.fold,()=>!pseudo(me())]};
-["planning","annuaire","equipe","gta","demandes","pilotage","parametrage","docs","journal","controles","recettes"].forEach(k=>SC[k]=[VIEWS.find(w=>w[0]===k)[1],ICON[k],()=>allowed(k)]);
+["veille","planning","annuaire","equipe","gta","demandes","pilotage","parametrage","docs","journal","controles","recettes"].forEach(k=>SC[k]=[VIEWS.find(w=>w[0]===k)[1],ICON[k],()=>allowed(k)]);
 function scHtml(k,edit){const[l,ic,,pri]=SC[k],svg='<svg viewBox="0 0 24 24" aria-hidden="true">'+ic+"</svg>";
   if(edit)return'<span class="sced'+(pri?" pri":"")+'">'+svg+esc(l)+'<button class="scx" data-scdel="'+k+'" aria-label="Retirer le raccourci '+esc(l)+'">×</button></span>';const x="";
   if(k==="bulletin")return'<button data-dl="'+me().id+"|"+lastPay()+'"'+(edit?' class="ed"':"")+">"+svg+esc(l)+x+"</button>";
@@ -938,7 +950,7 @@ function sinceInit(){SINCE=null;if(!U||pseudo(me()))return;let old=null;try{old=
 const sinceNow=()=>SINCE;
 function dashDefault(){const p=me(),ok=id=>W[id].ok();let ids;
   if(pseudo(p))ids=["adm-kpi","adm-viewas","adm-checks"];
-  else{ids=["cp",ok("rtt")?"rtt":"em",isDir()&&!isRH()?"effectif":ok("hs")?"hs":"next"];ids.push("since");if(isMgr())ids.push("todo");ids.push("teamcov");if(isRH())ids.push("alertes");ids.push("mates");ids.push("myexp");if(!isMgr()&&!isRH())ids.push("manager")}
+  else{ids=["cp",ok("rtt")?"rtt":"em",isDir()&&!isRH()?"effectif":ok("hs")?"hs":"next"];ids.push("since");if(isMgr()||isRH())ids.push("veille");if(isMgr())ids.push("todo");ids.push("teamcov");if(isRH())ids.push("alertes");ids.push("mates");ids.push("myexp");if(!isMgr()&&!isRH())ids.push("manager")}
   return{w:ids.filter(ok).map(id=>({id,s:W[id].sz})),sc:pseudo(p)?["controles","recettes","journal"]:["conges","heures","bulletin","mesdocs"]}}
 /* l'administratrice en « voir en tant que » voit la disposition par défaut de la personne, sans la modifier */
 const dashRO=()=>!!viewAs;
@@ -1408,6 +1420,34 @@ const RB={"OK":"val","KO":"ref","Bloqué":"ann"},RR={"GO":"val","GO avec réserv
 const csvq=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
 function rcsv(c,kind){if(kind==="ano")return["ID;Cas lié;Description;Étapes pour reproduire;Gravité;Statut;Responsable"].concat(c.liste_anomalies.map(a=>[a.id,a.cas,a.description,a.reproduire,a.gravite,a.statut,a.responsable].map(csvq).join(";"))).join("\n");
   return["Campagne;ID;Fonctionnalité;Profil;Prérequis;Étapes;Données de test;Résultat attendu;Résultat obtenu;Statut;Priorité;Commentaire"].concat(c.cas.map(x=>[c.id,x.id,x.fonctionnalite,x.profil,x.prerequis,x.etapes,x.donnees,x.attendu,x.obtenu,x.statut,x.priorite,x.commentaire].map(csvq).join(";"))).join("\n")}
+/* ---------- veille RH : alertes rédigées par l'agent IA de veille (lecture seule ; la base filtre selon les droits) ---------- */
+const VCAT={conformite:"Conformité",securite:"Sécurité",sante:"Santé au travail",absences:"Absences",temps:"Temps de travail",soldes:"Congés"};
+const VPRIO={1:["Urgent","ref"],2:["À planifier","att"],3:["À surveiller","ann"]};
+const vbadge=p=>'<span class="bd '+VPRIO[p][1]+'">'+VPRIO[p][0]+"</span>";
+const vsort=(a,b)=>{if(a.prio!==b.prio)return a.prio-b.prio;const x=a.echeance||"9999",y=b.echeance||"9999";return x<y?-1:x>y?1:a.id-b.id};
+const vts=r=>{const d=new Date(r.ts);return S(d)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const vStaff=()=>isRH()||isAdmin();
+const vIds=()=>[me().id].concat(delegFrom());
+/* en « voir en tant que », l'administratrice voit exactement ce que verrait la personne */
+function veilleMine(){const V=st&&st.veille;if(!V)return[];if(vStaff())return V.a;const ids=vIds();return V.a.filter(x=>x.pour==="manager"&&ids.includes(x.mgr))}
+function veilleNotes(){const V=st.veille;if(vStaff())return V.n.filter(x=>!x.mgr);const ids=vIds();return V.n.filter(x=>x.mgr&&ids.includes(x.mgr))}
+let vf={p:0,d:""};
+function veille(){const run=st.veille.run,staff=vStaff();
+  const head='<div class="head"><div><h1>Veille RH</h1><p class="sub">'+(run?"Analyse du "+esc(fts(vts(run)))+" par l'agent IA de veille":"Alertes prioritaires rédigées par l'agent IA de veille")+"</p></div></div>";
+  if(!run)return head+'<div class="card"><p class="empty">La veille n\'a pas encore été lancée. L\'agent IA de veille analyse les données du SIRH et publie ici les alertes de la semaine.</p></div>';
+  const all=veilleMine(),notes=veilleNotes(),old=Math.round((D(today)-D(run.jour))/864e5);
+  const L=all.filter(x=>(!vf.p||x.prio===vf.p)&&(!vf.d||x.pour===vf.d)).sort(vsort),n=k=>all.filter(x=>x.prio===k).length;
+  const who=x=>x.pour==="rh"?"Service RH":(staff||x.mgr!==me().id)&&byId[x.mgr]?"Équipe de "+full(byId[x.mgr]):"";
+  const card=x=>{const e=x.emp&&byId[x.emp],w=who(x);return'<article class="valrt p'+x.prio+'"><div class="vh">'+vbadge(x.prio)+'<span class="lbl">'+esc(VCAT[x.cat]||x.cat)+(w?" · "+esc(w):"")+(x.echeance?" · avant le "+esc(fd(x.echeance)):"")+"</span></div>"+
+    "<h3>"+esc(x.titre)+"</h3><p>"+esc(x.pourquoi)+'</p><p class="va"><b>À faire :</b> '+esc(x.action)+"</p>"+(e?'<p style="margin:8px 0 0"><button class="lk" data-pid="'+esc(e.id)+'">Voir la fiche de '+esc(full(e))+"</button></p>":"")+"</article>"};
+  return head+(old>1?'<p class="note" role="status" style="margin:0 0 16px"><span class="bd att">Analyse du '+esc(fd(run.jour))+"</span> Les données ont pu changer depuis : la prochaine veille mettra les alertes à jour.</p>":"")+
+  (notes.length?'<div class="card" style="margin-bottom:20px"><h2>'+(staff?"Synthèse de la semaine":"Pour vous cette semaine")+"</h2>"+notes.map(x=>'<p class="vnote">'+(!staff&&x.mgr!==me().id&&byId[x.mgr]?"<b>Équipe de "+esc(full(byId[x.mgr]))+" (délégation)</b>\n":"")+esc(x.texte)+"</p>").join("")+"</div>":"")+
+  '<div class="kpis">'+[1,2,3].map(k=>'<div class="kpi'+(k===1&&n(1)?" key":"")+'"><span class="lbl">'+VPRIO[k][0]+'</span><div class="v">'+n(k)+'</div><span class="c">'+["","dans les 14 jours","dans le mois","à anticiper"][k]+"</span></div>").join("")+"</div>"+
+  '<div class="card"><div class="chips" style="margin-bottom:14px" role="group" aria-label="Filtrer les alertes">'+[[0,"Toutes"],[1,"Urgentes"],[2,"À planifier"],[3,"À surveiller"]].map(([k,l])=>'<button class="chip" data-vp="'+k+'" aria-pressed="'+(vf.p===k)+'">'+l+" ("+(k?n(k):all.length)+")</button>").join("")+
+  (staff?[["","Tous destinataires"],["rh","Service RH"],["manager","Managers"]].map(([k,l])=>'<button class="chip" data-vd="'+k+'" aria-pressed="'+(vf.d===k)+'">'+l+"</button>").join(""):"")+"</div>"+
+  (L.length?'<div class="vlist">'+L.map(card).join("")+"</div>":'<p class="empty ok">'+(all.length?"Aucune alerte avec ce filtre.":"Aucune alerte pour vous dans cette veille.")+"</p>")+
+  '<p class="note" style="margin-top:16px">Ces alertes sont rédigées par un agent IA à partir de faits calculés avec les règles du SIRH'+(run.stats&&run.stats.faits?" ("+run.stats.faits+" faits ce jour-là)":"")+'. L\'agent les croise et les priorise ; chaque alerte cite les faits sur lesquels elle repose. La base vérifie qu\'un manager ne reçoit que des alertes sur son équipe, et jamais d\'information de santé. Les décisions restent les vôtres.</p></div>'}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vp],[data-vd]");if(!b)return;if(b.dataset.vp!==undefined)vf.p=+b.dataset.vp;else vf.d=b.dataset.vd;render()});
 function recettes(){
   if(!RC.length)return'<div class="head"><div><h1>Recettes</h1><p class="sub">Aucune campagne exécutée pour l\'instant. Lancez l\'agent recette-sirh pour produire la première.</p></div></div>';
   const c=RC.find(x=>x.id===rsel)||RC[0],cases=c.cas.filter(x=>!rf||x.statut===rf),inFrame=window.self!==window.top;

@@ -375,9 +375,9 @@ begin
      or jsonb_array_length(coalesce(new.v->'w','[]')) > 30 or jsonb_array_length(coalesce(new.v->'sc','[]')) > 20
      or exists(select 1 from jsonb_array_elements(coalesce(new.v->'w','[]')) x
                where jsonb_typeof(x) <> 'object' or coalesce(x->>'s','') not in ('S','M','L')
-                  or coalesce(x->>'id','') not in ('cp','rtt','em','hs','next','todo','mates','teamabs','manager','mydemandes','mydocs','alertes','rhpend','effectif','adm-kpi','adm-viewas','adm-checks','since','teamcov','myexp'))
+                  or coalesce(x->>'id','') not in ('cp','rtt','em','hs','next','todo','mates','teamabs','manager','mydemandes','mydocs','alertes','rhpend','effectif','adm-kpi','adm-viewas','adm-checks','since','teamcov','myexp','veille'))
      or exists(select 1 from jsonb_array_elements(coalesce(new.v->'sc','[]')) x where jsonb_typeof(x) <> 'string'
-                  or (x#>>'{}') not in ('conges','heures','bulletin','mesdocs','planning','annuaire','equipe','gta','demandes','pilotage','parametrage','docs','journal','controles','recettes'))
+                  or (x#>>'{}') not in ('conges','heures','bulletin','mesdocs','planning','annuaire','equipe','gta','demandes','pilotage','parametrage','docs','journal','controles','recettes','veille'))
      or (select count(*) <> count(distinct x->>'id') from jsonb_array_elements(coalesce(new.v->'w','[]')) x)
      or (select count(*) <> count(distinct x) from jsonb_array_elements(coalesce(new.v->'sc','[]')) x)
   then raise exception 'Préférences de tableau de bord invalides.'; end if;
@@ -444,7 +444,7 @@ grant usage on sequence sirh.habilitations_id_seq, sirh.entretiens_id_seq to aut
 grant select on sirh.habilitations, sirh.entretiens to service_role;
 create or replace function sirh.check_hab() returns trigger language plpgsql as $$
 begin
-  if new.planned is not null and extract(isodow from new.planned) > 5 and (tg_op = 'INSERT' or new.planned is distinct from old.planned) then raise exception 'Choisissez un jour ouvré pour la date prévue.'; end if;
+  if new.planned is not null and not sirh.is_wd(new.planned, coalesce((sirh.cfg()->>'pentecote')::boolean, false)) and (tg_op = 'INSERT' or new.planned is distinct from old.planned) then raise exception 'Choisissez un jour ouvré pour la date prévue (ni week-end ni jour férié).'; end if;
   if sirh.seeding() then return new; end if;
   if tg_op = 'UPDATE' and (new.emp, new.kind, new.label, new.obtenu, new.expire) is distinct from (old.emp, old.kind, old.label, old.obtenu, old.expire)
     then raise exception 'Une habilitation enregistrée ne se modifie pas : enregistrez un renouvellement.'; end if;
@@ -459,7 +459,7 @@ drop trigger if exists hab_check on sirh.habilitations;
 create trigger hab_check before insert or update on sirh.habilitations for each row execute function sirh.check_hab();
 create or replace function sirh.check_ent() returns trigger language plpgsql as $$
 begin
-  if new.planned is not null and extract(isodow from new.planned) > 5 and (tg_op = 'INSERT' or new.planned is distinct from old.planned) then raise exception 'Choisissez un jour ouvré pour la date prévue.'; end if;
+  if new.planned is not null and not sirh.is_wd(new.planned, coalesce((sirh.cfg()->>'pentecote')::boolean, false)) and (tg_op = 'INSERT' or new.planned is distinct from old.planned) then raise exception 'Choisissez un jour ouvré pour la date prévue (ni week-end ni jour férié).'; end if;
   if sirh.seeding() then return new; end if;
   if new.date is not null and new.date > sirh.today() then raise exception 'Un entretien réalisé ne peut pas être daté dans le futur.'; end if;
   if new.planned is not null and new.planned < sirh.today() and (tg_op = 'INSERT' or new.planned is distinct from old.planned)
@@ -487,3 +487,67 @@ end $$;
 drop trigger if exists hab_log on sirh.habilitations; drop trigger if exists ent_log on sirh.entretiens;
 create trigger hab_log after insert or update on sirh.habilitations for each row execute function sirh.log_hab();
 create trigger ent_log after insert or update on sirh.entretiens for each row execute function sirh.log_hab();
+
+-- ---------- 9. veille RH : alertes rédigées par l'agent IA de veille (agent Claude Code « veille-rh ») ----------
+-- L'agent lit la base, analyse, puis publie tout en une fois par sirh.veille_publish (clé de service uniquement).
+-- Destinataires : le service RH (pour = 'rh') ou un manager (pour = 'manager', mgr = son id).
+-- Un manager ne reçoit que des alertes sur sa propre équipe, et jamais d'information de santé.
+create table if not exists sirh.veille_runs(id bigserial primary key, ts timestamptz not null default now(), jour date not null,
+  modele text not null default '', stats jsonb not null default '{}'::jsonb);
+create table if not exists sirh.veille_notes(id bigserial primary key, run bigint not null references sirh.veille_runs(id) on delete cascade,
+  mgr text references sirh.employees(id), texte text not null);
+create table if not exists sirh.veille(id bigserial primary key, run bigint not null references sirh.veille_runs(id) on delete cascade,
+  pour text not null check (pour in ('rh','manager')), mgr text references sirh.employees(id), prio smallint not null check (prio between 1 and 3),
+  cat text not null check (cat in ('conformite','securite','sante','absences','temps','soldes')), emp text references sirh.employees(id),
+  titre text not null, pourquoi text not null, action text not null, echeance date, faits text[] not null default '{}',
+  check ((pour = 'rh' and mgr is null) or (pour = 'manager' and mgr is not null)), check (not (pour = 'manager' and cat = 'sante')));
+create index if not exists veille_run_idx on sirh.veille(run); create index if not exists veille_mgr_idx on sirh.veille(mgr);
+alter table sirh.veille_runs enable row level security; alter table sirh.veille_notes enable row level security; alter table sirh.veille enable row level security;
+drop policy if exists vr_read on sirh.veille_runs; drop policy if exists vn_read on sirh.veille_notes; drop policy if exists v_read on sirh.veille;
+-- date et heure des passages : sans contenu, lisibles par toute personne connectée
+create policy vr_read on sirh.veille_runs for select to authenticated using (true);
+-- RH et administratrice : tout ; manager : ce qui lui est adressé, ou adressé au manager qui lui a délégué ses validations
+create policy vn_read on sirh.veille_notes for select to authenticated using (sirh.is_staff() or (mgr is not null and (mgr = sirh.me() or mgr in (select sirh.delegators()))));
+create policy v_read on sirh.veille for select to authenticated using (sirh.is_staff() or (pour = 'manager' and (mgr = sirh.me() or mgr in (select sirh.delegators()))));
+revoke all on sirh.veille_runs, sirh.veille_notes, sirh.veille from anon, authenticated;
+grant select on sirh.veille_runs, sirh.veille_notes, sirh.veille to authenticated;
+grant all on sirh.veille_runs, sirh.veille_notes, sirh.veille to service_role;
+grant usage, select on all sequences in schema sirh to service_role;
+
+-- publication d'un passage de veille : tout est vérifié, tout ou rien ; on garde les 14 derniers passages
+create or replace function sirh.veille_publish(payload jsonb) returns jsonb language plpgsql security definer set search_path = sirh as $$
+declare r bigint; x jsonb; m text; e text; n int := 0; nn int := 0; txt text;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then raise exception 'Clé de service requise.'; end if;
+  if jsonb_typeof(payload->'alertes') <> 'array' or jsonb_typeof(coalesce(payload->'notes','[]')) <> 'array'
+     or jsonb_array_length(payload->'alertes') > 1500 or jsonb_array_length(coalesce(payload->'notes','[]')) > 400 then raise exception 'Veille invalide.'; end if;
+  insert into veille_runs(jour, modele, stats) values (sirh.today(), left(coalesce(payload->>'modele',''), 60),
+    case when jsonb_typeof(payload->'stats') = 'object' then payload->'stats' else '{}'::jsonb end) returning id into r;
+  for x in select * from jsonb_array_elements(coalesce(payload->'notes','[]')) loop
+    m := nullif(x->>'mgr', '');
+    if m is not null and not exists(select 1 from employees where manager = m) then raise exception 'Note adressée à % qui n''est pas manager.', m; end if;
+    if coalesce(x->>'texte','') = '' or length(x->>'texte') > 3000 then raise exception 'Note vide ou trop longue.'; end if;
+    if m is not null and (x->>'texte') ~* '(maladie|malade|visite m[ée]dicale|m[ée]decin|arr[êe]t de travail)' then raise exception 'Note au manager % : information de santé interdite.', m; end if;
+    insert into veille_notes(run, mgr, texte) values (r, m, x->>'texte'); nn := nn + 1;
+  end loop;
+  for x in select * from jsonb_array_elements(payload->'alertes') loop
+    m := nullif(x->>'mgr', ''); e := nullif(x->>'emp', '');
+    txt := coalesce(x->>'titre','') || ' ' || coalesce(x->>'pourquoi','') || ' ' || coalesce(x->>'action','');
+    if coalesce(x->>'titre','') = '' or coalesce(x->>'pourquoi','') = '' or coalesce(x->>'action','') = ''
+       or length(x->>'titre') > 160 or length(x->>'pourquoi') > 700 or length(x->>'action') > 300 then raise exception 'Alerte incomplète ou trop longue : %', left(x->>'titre', 80); end if;
+    if e is not null and not exists(select 1 from employees where id = e) then raise exception 'Salarié inconnu : %', e; end if;
+    if x->>'pour' = 'manager' then
+      if m is null or not exists(select 1 from employees where manager = m) then raise exception 'Alerte adressée à % qui n''est pas manager.', m; end if;
+      if e is not null and e <> m and sirh.mgr_of(e) <> m then raise exception 'Alerte au manager % sur % qui n''est pas dans son équipe.', m, e; end if;
+      if txt ~* '(maladie|malade|visite m[ée]dicale|m[ée]decin|arr[êe]t de travail)' then raise exception 'Alerte au manager % : information de santé interdite.', m; end if;
+    end if;
+    insert into veille(run, pour, mgr, prio, cat, emp, titre, pourquoi, action, echeance, faits)
+      values (r, x->>'pour', case when x->>'pour' = 'manager' then m end, (x->>'prio')::smallint, x->>'cat', e, x->>'titre', x->>'pourquoi', x->>'action',
+              nullif(x->>'echeance','')::date, coalesce((select array_agg(left(f, 20)) from jsonb_array_elements_text(coalesce(x->'faits','[]')) f), '{}'));
+    n := n + 1;
+  end loop;
+  delete from veille_runs where id not in (select id from veille_runs order by id desc limit 14);
+  return jsonb_build_object('run', r, 'alertes', n, 'notes', nn);
+end $$;
+revoke all on function sirh.veille_publish(jsonb) from public, anon, authenticated;
+grant execute on function sirh.veille_publish(jsonb) to service_role;
