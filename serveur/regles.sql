@@ -316,6 +316,7 @@ begin
   perform setval(pg_get_serial_sequence('sirh.heures_sup','id'), greatest(1,(select coalesce(max(id),0) from heures_sup)));
   perform setval(pg_get_serial_sequence('sirh.delegations','id'), greatest(1,(select coalesce(max(id),0) from delegations)));
   perform setval(pg_get_serial_sequence('sirh.doc_requests','id'), greatest(1,(select coalesce(max(id),0) from doc_requests)));
+  if to_regclass('sirh.notifs') is not null then perform sirh.notifs_seed(); end if;
   perform set_config('sirh.seeding', '', true);
   return 'ok ' || (select ts from seed where k = 'demo');
 end $$;
@@ -551,3 +552,189 @@ begin
 end $$;
 revoke all on function sirh.veille_publish(jsonb) from public, anon, authenticated;
 grant execute on function sirh.veille_publish(jsonb) to service_role;
+
+-- ---------- 10. notifications personnelles (« Mon espace ») ----------
+-- Remplies uniquement par la base (déclencheurs) ; chacun ne lit que les siennes et ne peut modifier que « lu ».
+create table if not exists sirh.notifs(id bigserial primary key, emp text not null references sirh.employees(id) on delete cascade,
+  ts timestamptz not null default now(), k text not null check (k in ('ok','ko','info','att')), cat text not null check (cat in ('demande','heures','document','delegation','echeance','validation')),
+  t text not null, go text not null default '', lu boolean not null default false);
+create index if not exists notifs_emp on sirh.notifs(emp, ts desc);
+alter table sirh.notifs enable row level security;
+drop policy if exists notifs_read on sirh.notifs; drop policy if exists notifs_lu on sirh.notifs;
+create policy notifs_read on sirh.notifs for select to authenticated using (emp = sirh.me() or (sirh.view_as() is not null and emp = sirh.view_as()));
+create policy notifs_lu on sirh.notifs for update to authenticated using (emp = sirh.me() and sirh.view_as() is null) with check (emp = sirh.me() and sirh.view_as() is null);
+revoke all on sirh.notifs from anon, authenticated;
+grant select on sirh.notifs to authenticated; grant update (lu) on sirh.notifs to authenticated;
+grant all on sirh.notifs to service_role; grant usage on sequence sirh.notifs_id_seq to service_role;
+
+-- auteur lisible d'une action (la personne incarnée en « voir en tant que », sinon la personne connectée)
+create or replace function sirh.actor_txt() returns text language sql stable security definer set search_path = sirh as $$
+  select coalesce(sirh.full_name(coalesce(sirh.view_as(), sirh.me())), 'le service RH') $$;
+create or replace function sirh.notify(e text, k text, cat text, t text, go text) returns void language sql security definer set search_path = sirh as $$
+  insert into notifs(emp, k, cat, t, go) select e, k, cat, t, coalesce(go,'') where e is not null and exists(select 1 from employees where id = e) $$;
+-- personnes qui valident pour e : son manager et ses délégués du moment
+create or replace function sirh.deciders(e text) returns setof text language sql stable security definer set search_path = sirh as $$
+  select m from (select sirh.mgr_of(e) m) x where m is not null
+  union select to_emp from delegations where from_emp = sirh.mgr_of(e) and not rev and debut <= sirh.today() and fin >= sirh.today() $$;
+revoke all on function sirh.notify(text,text,text,text,text) from public, anon, authenticated;
+
+create or replace function sirh.notif_abs() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare who text := coalesce(sirh.view_as(), sirh.me()); per text := sirh.per_txt(new.type, new.debut, new.fin, new.nb); lbl text; d text;
+begin
+  if sirh.seeding() then return null; end if;
+  lbl := case new.type when 'CP' then 'Congés payés' when 'RTT' then 'RTT' when 'TT' then 'Télétravail' when 'EM' then 'Enfant malade' when 'FOR' then 'Formation' else 'Absence' end;
+  if tg_op = 'INSERT' then
+    if new.statut = 'En attente' then
+      for d in select * from sirh.deciders(new.emp) loop
+        if d <> new.emp then perform sirh.notify(d, 'att', 'validation', 'Nouvelle demande de ' || sirh.full_name(new.emp) || ' à valider : ' ||
+          case when new.type in ('EM','MAL') then 'absence' else lower(lbl) end || ' ' || case when new.debut = new.fin then 'le ' || sirh.fd(new.debut) else 'du ' || sirh.fd(new.debut) || ' au ' || sirh.fd(new.fin) end || '.', '#conges'); end if;
+      end loop;
+    elsif who <> new.emp and new.type <> 'MAL' then
+      perform sirh.notify(new.emp, 'info', 'demande', 'Une absence a été enregistrée pour vous par ' || sirh.actor_txt() || ' : ' || per || '.', '#conges');
+    end if;
+  elsif new.statut is distinct from old.statut then
+    if new.statut in ('Validée','Refusée') and who <> new.emp then
+      perform sirh.notify(new.emp, case when new.statut = 'Validée' then 'ok' else 'ko' end, 'demande',
+        'Votre demande « ' || lbl || ' » ' || case when new.debut = new.fin then 'du ' || sirh.fd(new.debut) else 'du ' || sirh.fd(new.debut) || ' au ' || sirh.fd(new.fin) end ||
+        ' a été ' || case when new.statut = 'Validée' then 'validée' else 'refusée' end || ' par ' || sirh.actor_txt() ||
+        case when new.statut = 'Refusée' and coalesce(new.motif,'') <> '' then ' · motif : ' || new.motif else '' end || '.', '#conges');
+    elsif new.statut = 'Annulée' and old.statut in ('En attente','Validée') and who = new.emp then
+      for d in select * from sirh.deciders(new.emp) loop
+        if d <> new.emp then perform sirh.notify(d, 'info', 'validation', sirh.full_name(new.emp) || ' a annulé sa demande ' ||
+          case when new.debut = new.fin then 'du ' || sirh.fd(new.debut) else 'du ' || sirh.fd(new.debut) || ' au ' || sirh.fd(new.fin) end || '.', '#conges'); end if;
+      end loop;
+    end if;
+  end if;
+  return null;
+end $$;
+drop trigger if exists abs_notif on sirh.absences;
+create trigger abs_notif after insert or update on sirh.absences for each row execute function sirh.notif_abs();
+
+create or replace function sirh.notif_hs() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare who text := coalesce(sirh.view_as(), sirh.me()); d text;
+begin
+  if sirh.seeding() then return null; end if;
+  if tg_op = 'INSERT' and new.statut = 'En attente' then
+    for d in select * from sirh.deciders(new.emp) loop
+      if d <> new.emp then perform sirh.notify(d, 'att', 'validation', sirh.full_name(new.emp) || ' a déclaré ' || sirh.num(new.h) || ' h supplémentaires le ' || sirh.fd(new.date) || ' : à valider.', '#heures'); end if;
+    end loop;
+  elsif tg_op = 'UPDATE' and new.statut is distinct from old.statut and new.statut in ('Validée','Refusée') and who <> new.emp then
+    perform sirh.notify(new.emp, case when new.statut = 'Validée' then 'ok' else 'ko' end, 'heures',
+      'Vos heures supplémentaires du ' || sirh.fd(new.date) || ' (' || sirh.num(new.h) || ' h) ont été ' || case when new.statut = 'Validée' then 'validées' else 'refusées' end ||
+      ' par ' || sirh.actor_txt() || case when new.statut = 'Refusée' and coalesce(new.mot,'') <> '' then ' · motif : ' || new.mot else '' end || '.', '#heures');
+  end if;
+  return null;
+end $$;
+drop trigger if exists hs_notif on sirh.heures_sup;
+create trigger hs_notif after insert or update on sirh.heures_sup for each row execute function sirh.notif_hs();
+
+create or replace function sirh.notif_del() returns trigger language plpgsql security definer set search_path = sirh as $$
+begin
+  if sirh.seeding() then return null; end if;
+  if tg_op = 'INSERT' then
+    perform sirh.notify(new.to_emp, 'info', 'delegation', sirh.full_name(new.from_emp) || ' vous a délégué ses validations du ' || sirh.fd(new.debut) || ' au ' || sirh.fd(new.fin) || '.', '#conges');
+  elsif new.rev and not old.rev then
+    perform sirh.notify(new.to_emp, 'info', 'delegation', 'La délégation de ' || sirh.full_name(new.from_emp) || ' (du ' || sirh.fd(new.debut) || ' au ' || sirh.fd(new.fin) || ') a été révoquée.', '#conges');
+  end if;
+  return null;
+end $$;
+drop trigger if exists del_notif on sirh.delegations;
+create trigger del_notif after insert or update on sirh.delegations for each row execute function sirh.notif_del();
+
+create or replace function sirh.notif_doc() returns trigger language plpgsql security definer set search_path = sirh as $$
+begin
+  if sirh.seeding() then return null; end if;
+  if coalesce(new.by_emp,'') = new.emp or new.rib then return null; end if;
+  perform sirh.notify(new.emp, 'info', 'document', case when new.gen = 'att' then 'Votre document est prêt : ' else 'Nouveau document dans votre dossier : ' end || new.t || '.', '#profil');
+  return null;
+end $$;
+drop trigger if exists doc_notif on sirh.documents;
+create trigger doc_notif after insert on sirh.documents for each row execute function sirh.notif_doc();
+
+-- rendez-vous et renouvellements (visite médicale, habilitations, entretiens) : prévenir la personne concernée
+create or replace function sirh.notif_hab() returns trigger language plpgsql security definer set search_path = sirh as $$
+declare lbl text;
+begin
+  if sirh.seeding() then return null; end if;
+  lbl := case when tg_table_name = 'entretiens' then case new.kind when 'EP' then 'entretien professionnel' else 'bilan à 6 ans' end
+              when new.kind = 'vm' then 'visite médicale' else to_jsonb(new)->>'label' end;
+  if tg_table_name = 'habilitations' and tg_op = 'INSERT' then
+    if new.kind = 'vm' then perform sirh.notify(new.emp, 'ok', 'echeance', 'Votre visite médicale a été enregistrée. Prochaine visite avant le ' || sirh.fd(new.expire) || '.', '#espace');
+    else perform sirh.notify(new.emp, 'ok', 'echeance', 'Votre habilitation « ' || lbl || ' » a été renouvelée, valable jusqu''au ' || sirh.fd(new.expire) || '.', '#espace'); end if;
+  else
+    if tg_table_name = 'entretiens' then
+      if (to_jsonb(new)->>'date') is not null and (tg_op = 'INSERT' or (to_jsonb(old)->>'date') is null) then
+        perform sirh.notify(new.emp, 'ok', 'echeance', 'Votre ' || lbl || ' du ' || sirh.fd((to_jsonb(new)->>'date')::date) || ' a été enregistré.', '#espace');
+        return null;
+      end if;
+    end if;
+    if new.planned is not null and (tg_op = 'INSERT' or new.planned is distinct from old.planned) then
+      perform sirh.notify(new.emp, 'info', 'echeance', 'Rendez-vous prévu le ' || sirh.fd(new.planned) || ' pour votre ' || lbl || '.', '#espace');
+    end if;
+  end if;
+  return null;
+end $$;
+drop trigger if exists hab_notif on sirh.habilitations; drop trigger if exists ent_notif on sirh.entretiens;
+create trigger hab_notif after insert or update on sirh.habilitations for each row execute function sirh.notif_hab();
+create trigger ent_notif after insert or update on sirh.entretiens for each row execute function sirh.notif_hab();
+
+-- échéances proches ou dépassées (visite médicale, habilitations) : une notification par échéance, sans doublon
+create or replace function sirh.notif_echeances() returns int language plpgsql security definer set search_path = sirh as $$
+declare n int := 0; h record; msg text; lbl text;
+begin
+  for h in select distinct on (emp, kind) * from habilitations order by emp, kind, expire desc loop
+    if h.expire > sirh.today() + 60 then continue; end if;
+    lbl := case when h.kind = 'vm' then 'Votre visite médicale' else 'Votre habilitation « ' || h.label || ' »' end;
+    msg := case when h.expire < sirh.today() then lbl || case when h.kind = 'vm' then ' devait avoir lieu avant le ' else ' a expiré le ' end || sirh.fd(h.expire) || '.'
+              else lbl || case when h.kind = 'vm' then ' est à passer avant le ' else ' expire le ' end || sirh.fd(h.expire) || '.' end
+         || case when h.planned is not null then ' Rendez-vous prévu le ' || sirh.fd(h.planned) || '.' else ' Le service RH vous proposera un rendez-vous.' end;
+    if not exists(select 1 from notifs n2 where n2.emp = h.emp and n2.t = msg) then
+      insert into notifs(emp, ts, k, cat, t, go) values (h.emp, now() - make_interval(hours => (abs(hashtext(h.emp || h.kind)) % 30)), case when h.expire < sirh.today() then 'ko' else 'att' end, 'echeance', msg, '#espace');
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+revoke all on function sirh.notif_echeances() from public, anon, authenticated;
+grant execute on function sirh.notif_echeances() to service_role;
+
+-- historique de démonstration : les 30 derniers jours, reconstitués à partir du jeu de données
+create or replace function sirh.notifs_seed() returns void language plpgsql security definer set search_path = sirh as $$
+declare t0 date := sirh.today() - 30;
+begin
+  delete from notifs where true;
+  -- décisions sur les absences
+  insert into notifs(emp, ts, k, cat, t, go)
+  select a.emp, least(now() - interval '20 minutes', (a.cree + 1 + (a.id % 2)::int)::timestamp at time zone 'Europe/Paris' + make_interval(hours => 8 + (a.id % 9)::int, mins => (a.id % 60)::int)),
+    case when a.statut = 'Validée' then 'ok' else 'ko' end, 'demande',
+    'Votre demande « ' || case a.type when 'CP' then 'Congés payés' when 'RTT' then 'RTT' when 'TT' then 'Télétravail' when 'EM' then 'Enfant malade' when 'FOR' then 'Formation' else 'Absence' end || ' » ' ||
+    case when a.debut = a.fin then 'du ' || sirh.fd(a.debut) else 'du ' || sirh.fd(a.debut) || ' au ' || sirh.fd(a.fin) end || ' a été ' || case when a.statut = 'Validée' then 'validée' else 'refusée' end ||
+    ' par ' || coalesce(sirh.full_name(a.par), 'le service RH') || case when a.statut = 'Refusée' and coalesce(a.motif,'') <> '' then ' · motif : ' || a.motif else '' end || '.', '#conges'
+  from absences a where a.statut in ('Validée','Refusée') and a.type <> 'MAL' and a.cree >= t0 and coalesce(a.par,'') not in ('', a.emp);
+  -- demandes en attente, chez le manager
+  insert into notifs(emp, ts, k, cat, t, go)
+  select e.manager, least(now() - interval '10 minutes', a.cree::timestamp at time zone 'Europe/Paris' + make_interval(hours => 8 + (a.id % 10)::int, mins => (a.id % 60)::int)), 'att', 'validation',
+    'Nouvelle demande de ' || e.prenom || ' ' || e.nom || ' à valider : ' || case when a.type in ('EM','MAL') then 'absence' when a.type = 'CP' then 'congés payés' when a.type = 'TT' then 'télétravail' when a.type = 'FOR' then 'formation' else lower(a.type) end || ' ' ||
+    case when a.debut = a.fin then 'le ' || sirh.fd(a.debut) else 'du ' || sirh.fd(a.debut) || ' au ' || sirh.fd(a.fin) end || '.', '#conges'
+  from absences a join employees e on e.id = a.emp where a.statut = 'En attente' and e.manager is not null and a.cree >= t0;
+  -- heures supplémentaires
+  insert into notifs(emp, ts, k, cat, t, go)
+  select x.emp, least(now() - interval '15 minutes', (x.cree + 1)::timestamp at time zone 'Europe/Paris' + make_interval(hours => 9 + (x.id % 8)::int, mins => (x.id % 60)::int)),
+    case when x.statut = 'Validée' then 'ok' else 'ko' end, 'heures',
+    'Vos heures supplémentaires du ' || sirh.fd(x.date) || ' (' || sirh.num(x.h) || ' h) ont été ' || case when x.statut = 'Validée' then 'validées' else 'refusées' end ||
+    ' par ' || coalesce(sirh.full_name(x.par), 'le service RH') || case when x.statut = 'Refusée' and coalesce(x.mot,'') <> '' then ' · motif : ' || x.mot else '' end || '.', '#heures'
+  from heures_sup x where x.statut in ('Validée','Refusée') and x.cree >= t0 and coalesce(x.par,'') not in ('', x.emp);
+  insert into notifs(emp, ts, k, cat, t, go)
+  select e.manager, least(now() - interval '5 minutes', x.cree::timestamp at time zone 'Europe/Paris' + make_interval(hours => 8 + (x.id % 10)::int, mins => (x.id % 60)::int)), 'att', 'validation',
+    e.prenom || ' ' || e.nom || ' a déclaré ' || sirh.num(x.h) || ' h supplémentaires le ' || sirh.fd(x.date) || ' : à valider.', '#heures'
+  from heures_sup x join employees e on e.id = x.emp where x.statut = 'En attente' and e.manager is not null and x.cree >= t0;
+  -- délégations
+  insert into notifs(emp, ts, k, cat, t, go)
+  select d.to_emp, least(now() - interval '30 minutes', d.cree::timestamp at time zone 'Europe/Paris' + interval '10 hours'), 'info', 'delegation',
+    sirh.full_name(d.from_emp) || ' vous a délégué ses validations du ' || sirh.fd(d.debut) || ' au ' || sirh.fd(d.fin) || '.', '#conges'
+  from delegations d where not d.rev and d.fin >= sirh.today();
+  perform sirh.notif_echeances();
+  -- ce qui date de plus de 2 jours est considéré comme déjà lu
+  update notifs set lu = true where ts < now() - interval '2 days';
+end $$;
+revoke all on function sirh.notifs_seed() from public, anon, authenticated;

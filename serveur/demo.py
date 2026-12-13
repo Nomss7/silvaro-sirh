@@ -91,7 +91,11 @@ def build(P, today=None):
     add(team[0], add_d(today, -40), 1, "Refusée", past=True, par=ma, motif="Inventaire annuel ce jour-là, toute l'équipe est mobilisée.")
     add(ma, add_wd(today, 25), 4, "En attente", comment="Congé de février")
     add(ma, add_d(today, -60), 1, "Validée", type="RTT", past=True, par=by[ma]["manager"])
-    add(t2, today, 1, "Validée", type="EM", par=ma, comment="Enfant fiévreux")
+    if is_wd(today): add(t2, today, 1, "Validée", type="EM", par=ma, comment="Enfant fiévreux")
+    else:  # le week-end, l'absence « Enfant malade » va du dernier jour ouvré au suivant, pour qu'un collègue soit absent « aujourd'hui »
+        pv = today
+        while not is_wd(pv): pv = add_d(pv, -1)
+        add(t2, pv, 2, "Validée", type="EM", par=ma, comment="Enfant fiévreux")
     add(rh, add_wd(today, 2), 1, "Validée", type="TT", par=by[rh]["manager"])
     add(rh, add_wd(today, 9), 1, "En attente", type="TT")
     lt = [p["id"] for p in t_of(lead["id"])]
