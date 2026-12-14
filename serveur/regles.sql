@@ -273,7 +273,7 @@ revoke insert, update on sirh.audit_log from authenticated;
 create or replace function sirh.log_event(act text, target text default '', detail text default '') returns void language plpgsql security definer set search_path = sirh as $$
 begin
   if sirh.me() = '' then raise exception 'Connexion requise.'; end if;
-  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que','Validation malgré une sous-couverture','Question à l''assistant RH') then raise exception 'Événement non autorisé.'; end if;
+  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que','Validation malgré une sous-couverture','Question à l''assistant RH','Coffre-fort ouvert') then raise exception 'Événement non autorisé.'; end if;
   if coalesce(target,'') <> '' and not exists(select 1 from employees where id = target) then raise exception 'Salarié inconnu.'; end if;
   if act = 'Vue en tant que' and not sirh.has_role('admin') then raise exception 'Événement non autorisé.'; end if;
   if act in ('Consultation de fiche','Document téléchargé','Validation malgré une sous-couverture') and not sirh.can_see(target) then raise exception 'Hors de votre périmètre.'; end if;
@@ -317,6 +317,7 @@ begin
   perform setval(pg_get_serial_sequence('sirh.delegations','id'), greatest(1,(select coalesce(max(id),0) from delegations)));
   perform setval(pg_get_serial_sequence('sirh.doc_requests','id'), greatest(1,(select coalesce(max(id),0) from doc_requests)));
   if to_regclass('sirh.notifs') is not null then perform sirh.notifs_seed(); end if;
+  if to_regclass('sirh.humeur') is not null then perform sirh.humeur_seed(); end if;
   perform set_config('sirh.seeding', '', true);
   return 'ok ' || (select ts from seed where k = 'demo');
 end $$;
@@ -376,7 +377,7 @@ begin
      or jsonb_array_length(coalesce(new.v->'w','[]')) > 30 or jsonb_array_length(coalesce(new.v->'sc','[]')) > 20
      or exists(select 1 from jsonb_array_elements(coalesce(new.v->'w','[]')) x
                where jsonb_typeof(x) <> 'object' or coalesce(x->>'s','') not in ('S','M','L')
-                  or coalesce(x->>'id','') not in ('cp','rtt','em','hs','next','todo','mates','teamabs','manager','mydemandes','mydocs','alertes','rhpend','effectif','adm-kpi','adm-viewas','adm-checks','since','teamcov','myexp','veille'))
+                  or coalesce(x->>'id','') not in ('cp','rtt','em','hs','next','todo','mates','teamabs','manager','mydemandes','mydocs','alertes','rhpend','effectif','adm-kpi','adm-viewas','adm-checks','since','teamcov','myexp','humeur','veille'))
      or exists(select 1 from jsonb_array_elements(coalesce(new.v->'sc','[]')) x where jsonb_typeof(x) <> 'string'
                   or (x#>>'{}') not in ('conges','heures','bulletin','mesdocs','planning','annuaire','equipe','gta','demandes','pilotage','parametrage','docs','journal','controles','recettes','veille'))
      or (select count(*) <> count(distinct x->>'id') from jsonb_array_elements(coalesce(new.v->'w','[]')) x)
@@ -738,3 +739,37 @@ begin
   update notifs set lu = true where ts < now() - interval '2 days';
 end $$;
 revoke all on function sirh.notifs_seed() from public, anon, authenticated;
+
+-- ---------- 11. état de forme du jour (réponse par smiley) ----------
+-- Strictement personnel : seule la personne lit et écrit ses réponses. Ni le manager, ni les RH, ni l'administratrice (même en « voir en tant que ») n'y ont accès.
+create table if not exists sirh.humeur(emp text not null references sirh.employees(id) on delete cascade, jour date not null default sirh.today(),
+  note smallint not null check (note between 1 and 5), ts timestamptz not null default now(), primary key (emp, jour));
+alter table sirh.humeur enable row level security;
+drop policy if exists hum_own on sirh.humeur;
+create policy hum_own on sirh.humeur for all to authenticated using (emp = sirh.me() and sirh.view_as() is null)
+  with check (emp = sirh.me() and sirh.view_as() is null and jour = sirh.today());
+revoke all on sirh.humeur from anon, authenticated;
+grant select, insert, update on sirh.humeur to authenticated; grant all on sirh.humeur to service_role;
+create or replace function sirh.check_humeur() returns trigger language plpgsql as $$
+begin
+  if sirh.seeding() then return new; end if;
+  new.jour := sirh.today(); new.ts := now();
+  if tg_op = 'UPDATE' and old.jour <> sirh.today() then raise exception 'Seule la réponse du jour peut être modifiée.'; end if;
+  return new;
+end $$;
+drop trigger if exists hum_check on sirh.humeur;
+create trigger hum_check before insert or update on sirh.humeur for each row execute function sirh.check_humeur();
+-- historique de démonstration : les 15 derniers jours ouvrés, sans la journée en cours (chacun répond lui-même aujourd'hui)
+create or replace function sirh.humeur_seed() returns void language plpgsql security definer set search_path = sirh as $$
+declare was text := coalesce(current_setting('sirh.seeding', true), '');
+begin
+  perform set_config('sirh.seeding', 'on', true);
+  delete from humeur where true;
+  insert into humeur(emp, jour, note, ts)
+  select e.id, g::date, 1 + (abs(hashtext(e.id || g::date::text)) % 100 + 35) / 27,
+         (g::date + time '08:30' + make_interval(mins => abs(hashtext(e.id)) % 180)) at time zone 'Europe/Paris'
+  from employees e cross join generate_series(sirh.today() - 21, sirh.today() - 1, interval '1 day') g
+  where sirh.is_wd(g::date, false) and abs(hashtext(e.id || g::date::text || 'r')) % 10 < 7;
+  perform set_config('sirh.seeding', was, true);
+end $$;
+revoke all on function sirh.humeur_seed() from public, anon, authenticated;

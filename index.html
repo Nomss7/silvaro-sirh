@@ -496,6 +496,31 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;b
 .e4d.pend{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tc) 22%,transparent) 0 5px,transparent 5px 9px)}
 .e4l{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}.e4l li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px}.e4l li .bd{margin-left:auto}
 @media(max-width:900px){.espg{grid-template-columns:1fr}.espi h1{font-size:20px}.bellp{position:fixed;left:10px;right:10px;top:64px;width:auto}}
+.vnote{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:12px 14px;margin:12px 0}
+.vnote svg,.vlock>svg,.vh2 h2 svg{width:22px;height:22px;fill:none;stroke:var(--brand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vnote span{flex:1;min-width:200px}
+.vlock{max-width:520px;display:grid;gap:10px}.vlock>svg{width:34px;height:34px}.vlock h2{margin:0}
+.vform{display:grid;gap:10px}
+.vopen{max-width:760px}.vh2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.vh2 h2{margin:0;display:flex;gap:8px;align-items:center}.vh2 .lbl{margin-left:auto}
+.vyear{border-top:1px solid var(--line);padding:10px 0}.vyear summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;font-size:16px}.vlist{display:grid;gap:6px;margin:10px 0}
+.faqs{max-width:860px}.faqsrch input{width:100%;margin-bottom:8px}
+.faqsec h2{font-size:17px;margin:18px 0 6px}
+.faq{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin:6px 0}
+.faq summary{cursor:pointer;padding:12px 0;font-weight:600;list-style-position:outside}
+.faq[open] summary{border-bottom:1px solid var(--line)}.faq p{margin:10px 0 12px;line-height:1.55}
+.humb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+.humb button{display:grid;justify-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;font-size:12px;color:var(--ink)}
+.humb button:hover{border-color:var(--brand)}
+.humb svg,.humh svg{fill:none;stroke:var(--hc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.humb svg .eye,.humh svg .eye{fill:var(--hc);stroke:none}
+.humb button[aria-pressed="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);font-weight:700;box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 35%,transparent)}
+.humb button[aria-pressed="true"] svg{fill:color-mix(in srgb,var(--hc) 16%,transparent)}
+.humm{margin:4px 0 8px;font-size:13.5px}.humm.low{border-left:3px solid #c8742e;padding-left:10px}
+.humh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}.humh ol{list-style:none;margin:0;padding:0;display:flex;gap:3px}
+.tl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.tl li{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:start;font-size:13.5px}
+.tl li>span:nth-child(2){display:grid;gap:2px}.tl .pd{color:var(--soft);font-size:12.5px;padding-top:1px}
+@media(max-width:600px){.tl li{grid-template-columns:1fr auto}.tl .pd{grid-column:1/-1}.humb span{font-size:11px}}
 .simlay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
 @media (max-width:1100px){.simlay{grid-template-columns:1fr}}
 .simper{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 14px}
@@ -657,7 +682,7 @@ function syncLog(){if(!isStaffU())return;db.from("audit_log").select("*").order(
 function dbAdd(t,o){return db.from(t).insert(toDb(t,o)).select("id").single().then(({data,error})=>{if(error)return fail(error);o.id=data.id;syncLog();render()})}
 function dbSet(t,o,keys){return db.from(t).update(toDb(t,o,keys)).eq("id",o.id).select("id").then(({data,error})=>{if(error||!data.length)return fail(error||"0 ligne");syncLog()})}
 /* journal : les actions sur les données sont tracées par la base elle-même ; l'écran n'envoie que les consultations */
-const CLIENT_ACTS=["Déconnexion","Consultation de fiche","Document téléchargé","Vue en tant que","Validation malgré une sous-couverture","Question à l'assistant RH"];
+const CLIENT_ACTS=["Déconnexion","Consultation de fiche","Document téléchargé","Vue en tant que","Validation malgré une sous-couverture","Question à l'assistant RH","Coffre-fort ouvert"];
 function log(act,target,detail){const e={ts:stamp(),actor:viewAs?U.emp:me().id,act,target:target||"",detail:(detail||"")+(viewAs?" · en tant que "+full(me()):"")};if(st)st.log.push(e);
   if(CLIENT_ACTS.includes(act))return db.rpc("log_event",{act,target:target||"",detail:detail||""}).then(({error})=>{if(error)console.warn(error)})}
 const roleSet=p=>{const r=new Set(["salarie"]);if(P.some(q=>q.manager===p.id))r.add("manager");if(p.dept==="RH")r.add("rh");const dg=P.find(q=>!q.manager);if(dg&&(p.id===dg.id||(p.manager===dg.id&&/^Direct/.test(p.poste))))r.add("direction");return r};
@@ -668,16 +693,16 @@ async function loadAll(){
   const q=(t,sel="*",f)=>{let x=db.from(t).select(sel);if(f)x=f(x);return x.then(({data,error})=>{if(error){console.warn(t,error);return[]}return data})};
   const staff=U.roles.includes("rh")||U.roles.includes("admin"),dir=staff||U.roles.includes("direction");
   const qa=async t=>{let all=[];for(let f=0;;f+=1000){const{data,error}=await db.from(t).select("*").order("id").range(f,f+999);if(error){console.warn(t,error);return all}all=all.concat(data);if(data.length<1000)return all}};
-  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa,pf,hb,en,vr,va,vn,nf]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
+  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa,pf,hb,en,vr,va,vn,nf,hu]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
     staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([]),q("prefs"),qa("habilitations"),qa("entretiens"),
-    q("veille_runs","*",x=>x.order("id",{ascending:false}).limit(1)),q("veille","*",x=>x.order("run",{ascending:false}).order("prio").limit(3000)),q("veille_notes","*",x=>x.order("run",{ascending:false}).limit(600)),q("notifs","*",x=>x.order("ts",{ascending:false}).limit(200))]);
+    q("veille_runs","*",x=>x.order("id",{ascending:false}).limit(1)),q("veille","*",x=>x.order("run",{ascending:false}).order("prio").limit(3000)),q("veille_notes","*",x=>x.order("run",{ascending:false}).limit(600)),q("notifs","*",x=>x.order("ts",{ascending:false}).limit(200)),q("humeur","*",x=>x.order("jour",{ascending:false}).limit(30))]);
   const full_=Object.fromEntries(em.map(e=>[e.id,e])),priv=Object.fromEntries(pr.map(e=>[e.id,e]));
   P=an.map(a=>Object.assign({},a,full_[a.id]||{},priv[a.id]||{},{cp:full_[a.id]?Number(full_[a.id].cp):undefined,salaire:priv[a.id]?Number(priv[a.id].salaire):undefined})).sort((a,b)=>a.id<b.id?-1:1);
   byId=Object.fromEntries(P.map(p=>[p.id,p]));
   const um=U.meta||{};byId[U.emp]=byId[U.emp]||{id:U.emp,prenom:um.prenom||"Admin",nom:um.nom||"",poste:um.poste||"Administratrice SIRH",dept:"Administration",site:"Lyon",manager:null,csp:"Cadre",email:U.email};
   const num_=o=>{o.nb=Number(o.nb);return o};
   const reqs=ab.map(num_),ids=new Set(reqs.map(r=>r.id));ae.forEach(r=>{if(!ids.has(r.id))reqs.push(Object.assign(num_(r),{comment:"",par:"",motif:"",cree:r.debut,masked:true}))});
-  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse(),prefs:(pf.find(x=>x.emp===U.emp)||{}).v||null,habs:hb,ents:en,notifs:nf,veille:(()=>{const r=vr[0]||null;return{run:r,a:r?va.filter(x=>x.run===r.id):[],n:r?vn.filter(x=>x.run===r.id):[]}})()};
+  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse(),prefs:(pf.find(x=>x.emp===U.emp)||{}).v||null,habs:hb,ents:en,notifs:nf,humeur:hu,veille:(()=>{const r=vr[0]||null;return{run:r,a:r?va.filter(x=>x.run===r.id):[],n:r?vn.filter(x=>x.run===r.id):[]}})()};
   N.stats=(sa.find(x=>x.k==="main")||{}).v||null;setRoles();lastLoad=Date.now()}
 let lastLoad=0;
 async function reload(){await loadAll();render()}
@@ -710,15 +735,15 @@ const viaDel=emp=>byId[emp].manager!==me().id?byId[byId[emp].manager]:null;
 function level(viewer,target){if(viewer.id===target.id)return"soi";if(isRH())return"rh";if(target.manager===viewer.id)return"manager";return"annuaire"}
 
 /* ---------- navigation ---------- */
-const VIEWS=[["accueil","Accueil",0,"Mon espace"],["espace","Mon espace","self","Mon espace"],["profil","Mon profil","self","Mon espace"],["conges","Absences","self","Mon espace"],["heures","Heures sup.","hs","Mon espace"],
+const VIEWS=[["accueil","Accueil",0,"Mon espace"],["espace","Mon espace","self","Mon espace"],["coffre","Coffre-fort","self","Mon espace"],["aide","Aide et FAQ",0,"Mon espace"],["profil","Mon dossier","self","Mon espace"],["conges","Absences","self","Mon espace"],["heures","Heures sup.","hs","Mon espace"],
  ["gta","Tableau de bord GTA","mr","Temps et équipe"],["veille","Veille RH","veil","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["simul","Simulateur « et si ? »","mr","Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
  ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Centre de contrôle RH","admin","Projet"],["recettes","Recettes","admin","Projet"]];
-const ICON={'espace':'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>','veille':'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>','simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
+const ICON={'coffre':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>','aide':'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.01"/>','espace':'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>','veille':'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>','simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
 const okRole=r=>{const p=me(),ps=pseudo(p);if(!r)return true;if(r==="self")return!ps;if(r==="hs")return!ps&&hsEligible(p);if(r==="manager")return!ps&&isMgr();
   if(r==="mr")return isMgr()||isRH()||isDir();if(r==="veil")return!ps&&(isMgr()||isRH())||isAdmin();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
 const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&okRole(x[2])};
 const MODS=[["accueil","Accueil","Votre tableau de bord",["accueil"],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],
- ["moi","Mon espace","Tableau de bord, profil, absences, heures",["espace","profil","conges","heures"],'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
+ ["moi","Mon espace","Tableau de bord, dossier, coffre-fort, aide",["espace","profil","coffre","conges","heures","aide"],'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
  ["temps","Temps et équipe","Planning, GTA, veille, équipe",["gta","veille","planning","simul","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
  ["rh","Administration RH","Suivi, pilotage, règles",["demandes","pilotage","parametrage","docs","journal"],'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],
  ["projet","Projet","Qualité et recette",["controles","recettes"],'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>']];
@@ -754,7 +779,7 @@ function render(){
   $("nav").innerHTML=MODS.map(([id,name,desc,views,ic])=>{const vs=views.filter(allowed);if(!vs.length)return"";const tot=vs.reduce((a,k)=>a+cnt(k),0),solo=id==="accueil";
     return'<div class="mod'+(cur[0]===id?" on":"")+(openMod===id?" open":"")+'" data-mod="'+id+'"><a class="mi" href="#'+(vs.includes(v)?v:vs[0])+'" data-l="'+esc(name)+'" aria-label="'+esc(name)+(tot?" ("+tot+" à traiter)":"")+'"'+(solo?"":' data-sub aria-expanded="'+(openMod===id)+'" aria-controls="fly-'+id+'"')+(cur[0]===id?' aria-current="true"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span class="ml" aria-hidden="true">'+esc(id==="rh"?"RH":id==="temps"?"Équipe":name)+"</span>"+(tot?'<span class="dot" aria-hidden="true">'+(tot>99?"99+":tot)+"</span>":"")+"</a>"+
       '<div class="fly'+(solo?" solo":"")+'" id="fly-'+id+'"><div class="pan"><div class="t"><b>'+esc(name)+"</b>"+(solo?"":"<span>"+esc(desc)+"</span>")+"</div>"+(solo?"":vs.map(k=>{const n=cnt(k);return'<a href="#'+k+'" data-l="'+esc(lab(k))+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+esc(lab(k))+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join(""))+"</div></div></div>"}).join("");
-  $("main").innerHTML="<section>"+({accueil,espace,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
+  $("main").innerHTML="<section>"+({accueil,espace,coffre,aide,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
   after[v]&&after[v]();
 }
 const after={};
@@ -942,9 +967,10 @@ const W={};
  ["since","Depuis votre dernière visite","Ce qui a changé pour vous","M",()=>!pseudo(me()),()=>{const c=sinceNow();
    if(c===null)return'<h2>Depuis votre dernière visite</h2><p class="empty">Bienvenue ! À votre prochaine visite, vous trouverez ici ce qui a changé : décisions sur vos demandes, nouveaux documents, demandes à valider.</p>';
    return'<h2>Depuis votre dernière visite</h2><p class="lbl" style="margin:-4px 0 10px">Dernière visite : '+esc(c.when)+"</p>"+(c.items.length?'<ul class="wsince">'+c.items.slice(0,6).map(x=>'<li class="'+x.k+'"><span>'+x.h+"</span>"+(x.go?'<a href="'+x.go+'">Voir</a>':"")+"</li>").join("")+"</ul>"+(c.items.length>6?'<p class="note">et '+(c.items.length-6)+" autre"+(c.items.length-6>1?"s":"")+".</p>":""):'<p class="empty ok">Rien de nouveau depuis votre dernière visite.</p>')}],
+ ["humeur","Comment vous sentez-vous ?","Votre état de forme du jour, d'un clic (réponse personnelle)","M",()=>!pseudo(me()),()=>humRender()],
  ["manager","Mon manager","La personne qui valide vos demandes","S",()=>!pseudo(me())&&!!byId[me().manager],()=>{const m=byId[me().manager];return'<h2>Mon manager</h2><div style="display:flex;gap:12px;align-items:center"><span class="av">'+esc(ini(m))+'</span><div><b>'+esc(full(m))+'</b><div class="lbl">'+esc(m.poste)+'</div></div></div><p class="note">Valide vos absences et vos heures supplémentaires.</p>'}],
  ["mydemandes","Mes dernières demandes","Statut de vos 4 dernières demandes","M",()=>!pseudo(me()),()=>{const L=reqsOf(me().id).filter(r=>!r.masked).sort((a,b)=>(a.cree+a.debut)<(b.cree+b.debut)?1:-1).slice(0,4);return"<h2>Mes dernières demandes</h2>"+(L.length?L.map(r=>reqLine(r)).join(""):'<p class="empty">Aucune demande pour l\'instant.</p>')+'<p class="note"><a href="#conges">Toutes mes absences</a></p>'}],
- ["mydocs","Mes documents récents","Les 4 derniers documents de votre dossier","M",()=>!pseudo(me()),()=>{const p=me(),L=docsOf(p).slice(0,4);return"<h2>Mes documents récents</h2>"+L.map(d=>'<button class="doc" data-dl="'+p.id+"|"+d.k+'"><span class="ic">PDF</span><span class="tx"><b>'+esc(d.t)+"</b><span>"+esc(fd(d.d))+'</span></span><span class="go">Télécharger</span></button>').join("")+'<p class="note"><a href="#profil" data-ftabgo="docs">Tout mon dossier</a></p>'}],
+ ["mydocs","Mes documents récents","Les 4 derniers documents de votre dossier (hors bulletins de paie)","M",()=>!pseudo(me()),()=>{const p=me(),L=docsOf(p).filter(d=>d.cat!=="paie").slice(0,4);return"<h2>Mes documents récents</h2>"+L.map(d=>'<button class="doc" data-dl="'+p.id+"|"+d.k+'"><span class="ic">PDF</span><span class="tx"><b>'+esc(d.t)+"</b><span>"+esc(fd(d.d))+'</span></span><span class="go">Télécharger</span></button>').join("")+'<p class="note"><a href="#profil" data-ftabgo="docs">Tout mon dossier</a></p>'}],
  ["veille","Veille RH","Les alertes prioritaires de l'agent IA de veille","M",()=>!pseudo(me())&&(isMgr()||isRH()),()=>{const L=veilleMine().slice().sort(vsort),run=st.veille.run;
    if(!run)return'<h2>Veille RH</h2><p class="empty">La veille n\'a pas encore été lancée.</p>';
    return'<h2>Veille RH</h2><p class="lbl" style="margin:-4px 0 10px">Analyse du '+esc(fts(vts(run)))+"</p>"+(L.length?'<ul class="wexp">'+L.slice(0,4).map(x=>'<li><span><b>'+esc(x.titre)+'</b>'+(x.echeance?'<span class="lbl">Avant le '+esc(fd(x.echeance))+"</span>":"")+"</span>"+vbadge(x.prio)+"</li>").join("")+"</ul>":'<p class="empty ok">Aucune alerte pour vous aujourd\'hui.</p>')+'<p class="note"><a href="#veille">'+(L.length>4?"Voir les "+L.length+" alertes":"Ouvrir la veille")+"</a></p>"}],
@@ -1027,7 +1053,107 @@ function espace(){const p=me();if(pseudo(p))return'<div class="head"><div><h1>Mo
     '<div class="qa espa">'+acts+'<a class="btn ghost" href="#profil">Mon dossier complet</a></div></div>';
   return'<div class="head"><div><h1 class="vh">Mon espace</h1><p class="sub">'+esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+"</p></div></div>"+id+
     '<div class="wgrid espt">'+tiles+"</div>"+
-    '<div class="espg"><div class="espc">'+feed+box("mydemandes")+"</div>"+'<div class="espc"><div class="card">'+espWeeks(p)+"</div>"+box("myexp")+box("mydocs")+box("manager")+"</div></div>"}
+    '<div class="espg"><div class="espc">'+feed+box("mydemandes")+"</div>"+'<div class="espc">'+box("humeur")+'<div class="card">'+espWeeks(p)+"</div>"+box("myexp")+box("mydocs")+box("manager")+"</div></div>"}
+
+/* ---------- coffre-fort des bulletins de paie : ouverture après confirmation du mot de passe, 10 minutes ---------- */
+let VAULT=0,VAULTNEXT="",vaultBusy=false;
+const vaultOpen=()=>VAULT>Date.now()&&!viewAs;
+async function vaultUnlock(pw){const r=await fetch(CONF.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:CONF.anon,"Content-Type":"application/json"},body:JSON.stringify({email:U.email,password:pw})});return r.ok}
+function coffre(){const p=me(),head='<div class="head"><div><h1>Mon coffre-fort</h1><p class="sub">Vos bulletins de paie, à l\'abri : ils ne font pas partie de votre dossier et ne s\'ouvrent qu\'après confirmation de votre mot de passe.</p></div></div>';
+  if(viewAs)return head+'<div class="card vlock"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON.coffre+'</svg><h2>Coffre-fort personnel</h2><p>Le coffre-fort de '+esc(full(p))+' ne peut pas être ouvert en « voir en tant que » : seul le salarié, avec son mot de passe, accède à ses bulletins de paie.</p></div>';
+  if(!vaultOpen())return head+'<div class="card vlock"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON.coffre+'</svg><h2>Coffre-fort verrouillé</h2><p>Pour protéger vos bulletins de paie, confirmez votre mot de passe. Le coffre-fort reste ouvert 10 minutes.</p>'+
+    '<form class="form vform" id="vaultf" novalidate><input type="text" name="username" autocomplete="username" value="'+esc(U.email)+'" hidden><label>Mot de passe<input type="password" id="vpw" autocomplete="current-password" required></label><div class="err" id="vaulterr" role="alert"></div><button class="pri" type="submit"'+(vaultBusy?" disabled":"")+'>Ouvrir mon coffre-fort</button></form>'+
+    '<p class="note">Démo : le mot de passe des comptes de démonstration est indiqué sur la page de connexion.</p></div>';
+  const L=docsOf(p).filter(d=>d.cat==="paie"),Y=[...new Set(L.map(d=>d.d.slice(0,4)))].sort().reverse(),left=Math.max(1,Math.round((VAULT-Date.now())/6e4));
+  return head+'<div class="card vopen"><div class="vh2"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg>Coffre-fort ouvert</h2><span class="lbl">Se referme dans '+left+' min</span><button class="ghost" data-vlock>Verrouiller maintenant</button></div>'+
+    (L.length?Y.map((y,i)=>{const LY=L.filter(d=>d.d.startsWith(y));return'<details class="vyear"'+(i?"":" open")+'><summary><b>'+y+'</b><span class="lbl">'+LY.length+" bulletin"+(LY.length>1?"s":"")+'</span></summary><div class="vlist">'+LY.map(d=>docBtn(p,d)).join("")+'</div>'+(LY.length>1?'<button class="lk" data-dl="'+p.id+"|bp-"+y+'">Télécharger toute l\'année '+y+" (1 PDF)</button>":"")+"</details>"}).join(""):'<p class="empty">Aucun bulletin de paie pour l\'instant.</p>')+
+    '<p class="note">Conservez vos bulletins de paie sans limitation de durée. Une question sur un bulletin ? Contactez le service paie via les RH.</p></div>'}
+setInterval(()=>{if(VAULT&&VAULT<=Date.now()){VAULT=0;if(route()==="coffre"&&!document.querySelector("#main :focus"))render()}},15000);
+document.addEventListener("submit",async e=>{if(e.target.id!=="vaultf")return;e.preventDefault();const pw=$("vpw").value;if(!pw){$("vaulterr").textContent="Saisissez votre mot de passe.";$("vpw").focus();return}
+  vaultBusy=true;e.target.querySelector("button").disabled=true;let ok=false;try{ok=await vaultUnlock(pw)}catch(x){}vaultBusy=false;
+  if(!ok){$("vaulterr").textContent="Mot de passe incorrect.";e.target.querySelector("button").disabled=false;$("vpw").value="";$("vpw").focus();return}
+  VAULT=Date.now()+600000;log("Coffre-fort ouvert",me().id,"Bulletins de paie");render();if(VAULTNEXT){const k=VAULTNEXT;VAULTNEXT="";downloadDoc(me().id,k)}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-vlock]")){VAULT=0;render();toast("Coffre-fort verrouillé.")}});
+
+/* ---------- aide et FAQ ---------- */
+const FAQ=[["Démarrer",0,[
+  ["Qu'est-ce que Silvarô SIRH ?","C'est votre espace RH en ligne : vous y posez vos absences, déclarez vos heures supplémentaires, retrouvez vos documents et suivez vos échéances (visite médicale, habilitations, entretiens)."],
+  ["Où trouver l'essentiel de ma situation ?","Dans <a href=\"#espace\">Mon espace</a> : soldes, demandes en cours, 4 prochaines semaines, échéances, documents récents et notifications. Vous y accédez aussi en cliquant sur votre nom en haut à droite."],
+  ["Puis-je personnaliser ma page d'accueil ?","Oui : sur l'<a href=\"#accueil\">Accueil</a>, cliquez sur « Personnaliser » pour ajouter, retirer, déplacer ou redimensionner les encarts et les raccourcis. C'est enregistré pour vous seul·e, sur tous vos appareils."],
+  ["Comment rechercher une personne ou une page ?","Utilisez la barre de recherche en haut de l'écran (raccourci clavier : la touche / )."]]],
+ ["Absences et congés",0,[
+  ["Comment poser une absence ?","Ouvrez <a href=\"#conges\">Absences</a>, choisissez le type (congés payés, RTT, télétravail…), les dates et, si besoin, une demi-journée. Votre manager est prévenu et vous recevez une notification dès qu'il a décidé."],
+  ["Comment est calculé mon solde de congés ?","Le solde disponible tient compte des jours acquis, des jours déjà pris et des jours en attente de validation. Le détail est dans <a href=\"#profil\">Mon dossier</a>, rubrique Congés payés."],
+  ["Puis-je annuler une demande ?","Oui, tant qu'elle est en attente : dans <a href=\"#conges\">Absences</a>, bouton « Annuler la demande ». Pour une absence déjà validée, adressez-vous à votre manager."],
+  ["Pourquoi ma demande est-elle refusée par le SIRH ?","Certaines règles sont vérifiées automatiquement : solde suffisant, délai de prévenance, jours ouvrés, chevauchement avec une autre demande. Le message affiché explique la règle concernée."]]],
+ ["Heures supplémentaires",0,[
+  ["Comment déclarer des heures supplémentaires ?","Dans <a href=\"#heures\">Heures sup.</a>, indiquez la date, le nombre d'heures et le motif. Votre manager les valide ; vous êtes prévenu·e par une notification."],
+  ["Qu'est-ce que le contingent annuel ?","C'est le nombre maximal d'heures supplémentaires sur l'année civile. Votre compteur et le pourcentage utilisé sont affichés dans la tuile Heures supplémentaires."]]],
+ ["Documents et paie",0,[
+  ["Où sont mes bulletins de paie ?","Dans votre <a href=\"#coffre\">coffre-fort</a>, et pas dans votre dossier. Pour l'ouvrir, confirmez votre mot de passe : il reste ouvert 10 minutes, puis se referme tout seul."],
+  ["Qui peut voir mes bulletins de paie ?","Vous seul·e, depuis votre coffre-fort. Ni votre manager, ni l'administratrice en « voir en tant que » ne peuvent l'ouvrir."],
+  ["Comment obtenir une attestation employeur ?","Dans <a href=\"#profil\">Mon dossier</a>, onglet Documents, cliquez sur « Demander une attestation employeur ». Le service RH la dépose dans votre dossier et vous êtes prévenu·e."],
+  ["Comment changer de RIB ?","Dans <a href=\"#profil\">Mon dossier</a>, onglet Documents, « Déposer un nouveau RIB ». Le nouveau RIB remplace l'ancien pour le prochain virement."]]],
+ ["Notifications et état de forme",0,[
+  ["Quand suis-je notifié·e ?","Quand une demande est validée ou refusée, quand des heures sup. sont décidées, quand un document arrive dans votre dossier, quand un rendez-vous est planifié ou qu'une échéance approche. La cloche en haut de l'écran affiche le nombre de notifications non lues."],
+  ["À quoi sert la question « Comment vous sentez-vous ? »","C'est un repère pour vous : une réponse par jour, d'un clic sur un smiley, modifiable jusqu'au soir. Vous retrouvez votre historique dans l'encart."],
+  ["Qui voit ma réponse sur mon état de forme ?","Personne d'autre que vous : ni votre manager, ni les RH, ni l'administratrice. Si une période est difficile, vous pouvez en parler à votre manager, au service RH ou au médecin du travail."]]],
+ ["Manager","mgr",[
+  ["Comment valider les demandes de mon équipe ?","Dans <a href=\"#conges\">Absences</a> et <a href=\"#heures\">Heures sup.</a> : les demandes à traiter sont en tête, avec les absences de l'équipe sur la même période. Vous recevez une notification pour chaque nouvelle demande."],
+  ["Comment me faire remplacer pendant mes congés ?","Créez une délégation dans <a href=\"#conges\">Absences</a> : votre manager ou un manager de même niveau valide à votre place pendant la période choisie. Il est prévenu par une notification."],
+  ["À quoi servent le planning et le simulateur ?","Le <a href=\"#planning\">planning</a> montre les absences de l'équipe ; le simulateur « et si ? » teste l'effet d'absences (congés d'été, pic d'activité, départ) sur la couverture des habilitations avant de valider."]]],
+ ["RH","rh",[
+  ["Comment suivre les échéances réglementaires ?","Le centre de contrôle et l'échéancier listent visites médicales, habilitations et entretiens à renouveler, par site, avec la planification des rendez-vous (jours ouvrés uniquement)."],
+  ["Les actions sont-elles tracées ?","Oui : le journal d'audit enregistre les décisions, les consultations de fiche, les téléchargements et les vues « en tant que », au nom de la personne qui agit."]]],
+ ["Sécurité et compte",0,[
+  ["Que faire si j'oublie mon mot de passe ?","Contactez le service RH : il réinitialise votre accès. Après plusieurs essais incorrects, le compte est temporairement bloqué pour vous protéger."],
+  ["Mes données sont-elles protégées ?","Chacun ne voit que ce que son rôle autorise : le salarié son dossier, le manager son équipe (sans motif médical), les RH l'ensemble. Les règles sont appliquées par la base de données, pas seulement par l'écran."]]]];
+let faqq="";
+function aide(){const ok=r=>!r||(r==="mgr"?isMgr()||isRH():r==="rh"?isRH()||isAdmin():true),n=norm(faqq);
+  const secs=FAQ.filter(([,r])=>ok(r)).map(([t,,qs])=>[t,qs.filter(([q,a])=>!n||norm(q+" "+a.replace(/<[^>]+>/g,"")).includes(n))]).filter(([,qs])=>qs.length);
+  return'<div class="head"><div><h1>Aide et FAQ</h1><p class="sub">Les réponses aux questions les plus fréquentes sur Silvarô SIRH.</p></div></div>'+
+    '<div class="card faqs"><label class="faqsrch"><span class="vh">Rechercher dans l\'aide</span><input type="search" id="faqq" placeholder="Rechercher une question : solde, bulletin, délégation…" value="'+esc(faqq)+'" autocomplete="off"></label>'+
+    (secs.length?secs.map(([t,qs])=>'<section class="faqsec"><h2>'+esc(t)+"</h2>"+qs.map(([q,a])=>'<details class="faq"'+(n?" open":"")+"><summary>"+esc(q)+"</summary><p>"+a+"</p></details>").join("")+"</section>").join(""):'<p class="empty">Aucune question ne correspond à « '+esc(faqq)+' ». Essayez un autre mot, ou contactez le service RH.</p>')+
+    '<p class="note">Vous ne trouvez pas la réponse ? Contactez le service RH ou votre manager.</p></div>'}
+document.addEventListener("input",e=>{if(e.target.id!=="faqq")return;faqq=e.target.value;const pos=e.target.selectionStart;render();const i=$("faqq");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}});
+
+/* ---------- état de forme du jour (strictement personnel) ---------- */
+const HUM=[[1,"Pas bien","#b4232c",'<path d="M8.5 16.5c1-1.3 2.2-2 3.5-2s2.5.7 3.5 2"/><path d="M8 9.5l2 1M16 9.5l-2 1"/>'],[2,"Bof","#c8742e",'<path d="M9 16c.9-.7 1.9-1 3-1s2.1.3 3 1"/>'],[3,"Correct","#b98a2e",'<path d="M9 15.5h6"/>'],[4,"Bien","#5f8f4e",'<path d="M9 14.5c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5"/>'],[5,"Très bien","#2f7d4f",'<path d="M8.5 14c.9 1.7 2.1 2.5 3.5 2.5s2.6-.8 3.5-2.5z"/>']];
+const humFace=(h,sz)=>'<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" aria-hidden="true" style="--hc:'+h[2]+'"><circle cx="12" cy="12" r="9.2"/><circle cx="9" cy="10" r=".9" class="eye"/><circle cx="15" cy="10" r=".9" class="eye"/>'+h[3]+"</svg>";
+let humBusy=false;
+function humRender(){const p=me();if(viewAs)return'<h2>Comment vous sentez-vous aujourd\'hui ?</h2><p class="empty">Réponse personnelle : elle n\'est jamais visible, même en « voir en tant que ».</p>';
+  const L=(st.humeur||[]).filter(x=>x.emp===p.id).sort((a,b)=>a.jour<b.jour?1:-1),cur=L.find(x=>x.jour===today),past=L.filter(x=>x.jour<today).slice(0,10).reverse();
+  const btns='<div class="humb" role="group" aria-label="Votre état de forme aujourd\'hui">'+HUM.map(h=>'<button data-hum="'+h[0]+'" aria-pressed="'+(!!cur&&cur.note===h[0])+'"'+(humBusy?" disabled":"")+' title="'+h[1]+'">'+humFace(h,34)+"<span>"+h[1]+"</span></button>").join("")+"</div>";
+  const msg=cur?(cur.note<=2?'<p class="humm low">Merci de l\'avoir dit. Une journée difficile ? Vous pouvez en parler à votre manager, au service RH ou au médecin du travail.</p>':'<p class="humm">Merci ! Votre réponse est enregistrée. Vous pouvez la changer jusqu\'à ce soir.</p>'):"";
+  const hist=past.length?'<div class="humh"><span class="lbl">Vos '+past.length+' dernières réponses</span><ol>'+past.map(x=>{const h=HUM[x.note-1];return'<li title="'+esc(fds(x.jour))+" : "+h[1]+'">'+humFace(h,18)+"</li>"}).join("")+"</ol></div>":"";
+  return'<h2>Comment vous sentez-vous aujourd\'hui ?</h2>'+btns+msg+hist+'<p class="note">Votre réponse est personnelle : personne d\'autre ne la voit, ni votre manager ni les RH.</p>'}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hum]");if(!b||humBusy||viewAs)return;const n=+b.dataset.hum,p=me();humBusy=true;
+  const{data,error}=await db.from("humeur").upsert({emp:p.id,jour:today,note:n},{onConflict:"emp,jour"}).select().single();humBusy=false;
+  if(error){console.warn(error);toast("Votre réponse n'a pas pu être enregistrée : réessayez.");render();return}
+  st.humeur=(st.humeur||[]).filter(x=>!(x.emp===p.id&&x.jour===data.jour)).concat([data]);render();const f=document.querySelector('[data-hum="'+n+'"]');if(f)f.focus()});
+
+/* ---------- dossier complet : parcours et temps ---------- */
+function dosParcours(p,lv){const full_=lv==="soi"||lv==="rh",row=(a,b,c)=>'<li><span class="pd">'+esc(a)+'</span><span><b>'+b+"</b>"+(c?'<span class="lbl">'+c+"</span>":"")+"</span></li>";let h="";
+  if(full_){const ct=docsOf(p).filter(d=>d.cat==="contrat").sort((a,b)=>a.d<b.d?-1:1);
+    h+='<div class="sec"><h3>Contrat</h3><ul class="tl">'+row(fd(p.entree),"Entrée chez Silvarô",esc(p.poste)+" · "+esc(p.contrat)+" · "+esc(p.temps))+ct.filter(d=>d.k!=="ct").map(d=>row(fd(d.d),esc(d.t))).join("")+row("Aujourd'hui",esc(anc(p.entree))+" d'ancienneté",esc(p.csp))+"</ul></div>"}
+  const ents=(st.ents||[]).filter(x=>x.emp===p.id).sort((a,b)=>(a.date||a.planned)<(b.date||b.planned)?1:-1),nx=dueItems([p],3650).filter(x=>x.kind==="EP"||x.kind==="BILAN")[0];
+  h+='<div class="sec"><h3>Entretiens</h3>'+(nx?'<p class="lbl">Prochain : '+esc(HABL[nx.kind])+" au plus tard le "+esc(fd(nx.due))+(nx.planned?" · prévu le "+esc(fd(nx.planned)):"")+"</p>":"")+
+    (ents.length?'<ul class="tl">'+ents.slice(0,6).map(x=>row(fd(x.date||x.planned),x.kind==="EP"?"Entretien professionnel":"Bilan à 6 ans",x.date?"réalisé":"prévu")).join("")+"</ul>":'<p class="empty">Aucun entretien enregistré.</p>')+"</div>";
+  const habs=(st.habs||[]).filter(x=>x.emp===p.id&&(x.kind!=="vm"||full_)).sort((a,b)=>a.obtenu<b.obtenu?1:-1);
+  const st_=x=>x.expire<today?'<span class="bd ref">Expirée</span>':x.expire<=S(addD(D(today),60))?'<span class="bd att">À renouveler</span>':'<span class="bd val">Valide</span>';
+  h+='<div class="sec"><h3>Habilitations, formations'+(full_?" et visites médicales":"")+"</h3>"+(habs.length?'<ul class="tl">'+habs.map(x=>{const cur=habNow(p.id,x.kind),last=cur&&cur.id===x.id;
+      return'<li><span class="pd">'+esc(fd(x.obtenu))+'</span><span><b>'+esc(x.kind==="vm"?"Visite médicale":x.label)+'</b><span class="lbl">'+(x.kind==="vm"?"prochaine avant le ":"valable jusqu'au ")+esc(fd(x.expire))+"</span></span>"+(last?st_(x):'<span class="bd ann">Ancienne</span>')+"</li>"}).join("")+"</ul>":'<p class="empty">Aucune habilitation enregistrée.</p>')+
+    (full_?"":'<p class="hide">Les visites médicales sont réservées au salarié et aux RH.</p>')+"</div>";
+  const fo=docsOf(p).filter(d=>d.cat==="formation"&&String(d.k).startsWith("fo-"));if(fo.length)h+='<div class="sec"><h3>Attestations de formation</h3><ul class="tl">'+fo.map(d=>row(fd(d.d),esc(d.t.replace(/^Attestation de formation : /,"")))).join("")+"</ul></div>";
+  return h}
+function dosTemps(p,lv){const y=today.slice(0,4),mine=reqsOf(p.id).filter(r=>r.statut==="Validée"&&r.debut.slice(0,4)===y),grp={};
+  mine.forEach(r=>{let t=typ(r);if(lv==="manager"&&(t==="EM"||t==="MAL"))t="ABS";const l=TYPES[t]?TYPES[t].l:"Absence";grp[l]=(grp[l]||{c:TYPES[t]?TYPES[t].c:"#888",n:0});grp[l].n+=Number(r.nb)||0});
+  const b=bal(p.id);let h='<div class="sec"><h3>Soldes</h3><dl class="dl"><dt>Congés payés disponibles</dt><dd>'+num(b.dispo)+" j</dd>"+(eligible(p,"RTT")?"<dt>RTT disponibles</dt><dd>"+num(balT(p.id,"RTT").dispo)+" j</dd>":"")+"<dt>En attente de validation</dt><dd>"+num(b.wait)+" j</dd></dl></div>";
+  h+='<div class="sec"><h3>Absences validées en '+y+"</h3>"+(Object.keys(grp).length?'<div class="mini">'+Object.entries(grp).sort((a,b)=>b[1].n-a[1].n).map(([l,g])=>'<div><span class="ty" style="--tc:'+g.c+'">'+esc(l)+"</span><span><b>"+num(g.n)+" j</b></span></div>").join("")+"</div>":'<p class="empty">Aucune absence validée cette année.</p>')+"</div>";
+  if(hsEligible(p)){const hc=hsCount(p.id);h+='<div class="sec"><h3>Heures supplémentaires '+y+'</h3><dl class="dl"><dt>Validées</dt><dd>'+num(hc.tot,1)+" h</dd></dl></div>"}
+  const last=reqsOf(p.id).filter(r=>!r.masked).sort((a,b)=>(a.cree+a.debut)<(b.cree+b.debut)?1:-1).slice(0,6);
+  if(last.length)h+='<div class="sec"><h3>Dernières demandes</h3><ul class="tl">'+last.map(r=>{let t=typ(r);if(lv==="manager"&&(t==="EM"||t==="MAL"))t="ABS";return'<li><span class="pd">'+esc(fds(r.debut))+'</span><span><b>'+esc(TYPES[t]?TYPES[t].l:"Absence")+'</b><span class="lbl">'+esc(r.debut===r.fin?fd(r.debut):"du "+fds(r.debut)+" au "+fd(r.fin))+" · "+num(r.nb)+' j</span></span><span class="bd '+({"En attente":"att","Validée":"val","Refusée":"ref","Annulée":"ann"}[r.statut])+'">'+esc(r.statut)+"</span></li>"}).join("")+"</ul></div>";
+  return h}
 
 let SINCE=null;
 const sinceKey=()=>"silvaro-visite-"+me().id;
@@ -1046,7 +1172,7 @@ function sinceInit(){SINCE=null;if(!U||pseudo(me()))return;let old=null;try{old=
 const sinceNow=()=>SINCE;
 function dashDefault(){const p=me(),ok=id=>W[id].ok();let ids;
   if(pseudo(p))ids=["adm-kpi","adm-viewas","adm-checks"];
-  else{ids=["cp",ok("rtt")?"rtt":"em",isDir()&&!isRH()?"effectif":ok("hs")?"hs":"next"];ids.push("since");if(isMgr()||isRH())ids.push("veille");if(isMgr())ids.push("todo");ids.push("teamcov");if(isRH())ids.push("alertes");ids.push("mates");ids.push("myexp");if(!isMgr()&&!isRH())ids.push("manager")}
+  else{ids=["cp",ok("rtt")?"rtt":"em",isDir()&&!isRH()?"effectif":ok("hs")?"hs":"next"];ids.push("humeur");ids.push("since");if(isMgr()||isRH())ids.push("veille");if(isMgr())ids.push("todo");ids.push("teamcov");if(isRH())ids.push("alertes");ids.push("mates");ids.push("myexp");if(!isMgr()&&!isRH())ids.push("manager")}
   return{w:ids.filter(ok).map(id=>({id,s:W[id].sz})),sc:pseudo(p)?["controles","recettes","journal"]:["conges","heures","bulletin","mesdocs"]}}
 /* l'administratrice en « voir en tant que » voit la disposition par défaut de la personne, sans la modifier */
 const dashRO=()=>!!viewAs;
@@ -1101,7 +1227,7 @@ function anc(s){const a=D(s),t=D(today);let m=(t.getFullYear()-a.getFullYear())*
 function age(s){const a=D(s),t=D(today);let y=t.getFullYear()-a.getFullYear();if(t<new Date(t.getFullYear(),a.getMonth(),a.getDate()))y--;return y}
 let ftab="info",fcur=null;
 function fiche(p,inDialog){
-  const lv=level(me(),p),cats=DSEE[lv];if(!cats.length||ftab!=="docs")ftab=cats.length&&ftab==="docs"?"docs":"info";if(inDialog)fcur=p.id;mgr=byId[p.manager],b=bal(p.id),hidden=[];
+  const lv=level(me(),p),cats=DSEE[lv],TABS=[["info","Informations"]].concat(lv==="annuaire"?[]:[["parcours","Parcours"],["temps","Temps et absences"]]).concat(cats.length?[["docs","Documents"]]:[]);if(!TABS.some(t=>t[0]===ftab))ftab="info";if(inDialog)fcur=p.id;mgr=byId[p.manager],b=bal(p.id),hidden=[];
   const row=(k,v)=>"<dt>"+k+"</dt><dd>"+v+"</dd>";
   let id=row("E-mail",'<span style="overflow-wrap:anywhere">'+esc(p.email)+"</span>")+row("Matricule",esc(p.id));
   if(lv!=="annuaire")id+=row("Date de naissance",lv==="manager"?(hidden.push("date de naissance"),"—"):esc(fd(p.naissance))+" ("+age(p.naissance)+" ans)");
@@ -1112,13 +1238,13 @@ function fiche(p,inDialog){
   let rem="";if(lv==="soi"||lv==="rh")rem='<div class="sec"><h3>Rémunération</h3><dl class="dl">'+row("Salaire annuel brut",num(p.salaire,0)+" €")+"</dl></div>";else hidden.push("rémunération");
   let cg="";if(lv!=="annuaire")cg='<div class="sec"><h3>Congés payés</h3><dl class="dl">'+row("Solde",num(b.solde)+" j")+row("En attente",num(b.wait)+" j")+row("En cours d'acquisition",num(b.acq)+" j")+(eligible(p,"RTT")?row("RTT disponibles",num(balT(p.id,"RTT").dispo)+" j"):"")+"</dl></div>";else hidden.push("congés");
   const why={soi:"Vous voyez toute votre fiche.",rh:"Rôle RH : accès à toute la fiche.",manager:"Vous êtes le manager de cette personne.",annuaire:"Vous voyez les informations de l'annuaire uniquement."}[lv];
-  const nd=cats.length?docsOf(p).filter(d=>cats.includes(d.cat)).length:0;
-  const tabs=cats.length?'<div class="tabs" role="tablist"><button role="tab" data-ftab="info" aria-selected="'+(ftab==="info")+'">Informations</button><button role="tab" data-ftab="docs" aria-selected="'+(ftab==="docs")+'">Documents ('+nd+")</button></div>":"";
-  const body=ftab==="docs"?docsPanel(p,lv):'<div class="sec"><h3>Identité</h3><dl class="dl">'+id+'</dl></div><div class="sec"><h3>Emploi</h3><dl class="dl">'+emp+"</dl></div>"+rem+cg+
+  const nd=cats.length?docsOf(p).filter(d=>cats.includes(d.cat)&&d.cat!=="paie").length:0;
+  const tabs=TABS.length>1?'<div class="tabs" role="tablist">'+TABS.map(([k,l])=>'<button role="tab" data-ftab="'+k+'" aria-selected="'+(ftab===k)+'">'+l+(k==="docs"?" ("+nd+")":"")+"</button>").join("")+"</div>":"";
+  const body=ftab==="docs"?docsPanel(p,lv):ftab==="parcours"?dosParcours(p,lv):ftab==="temps"?dosTemps(p,lv):'<div class="sec"><h3>Identité</h3><dl class="dl">'+id+'</dl></div><div class="sec"><h3>Emploi</h3><dl class="dl">'+emp+"</dl></div>"+rem+cg+
   '<p class="hide"><b>Droits :</b> '+why+(hidden.length?" Masqué pour votre rôle : "+[...new Set(hidden)].join(", ")+".":"")+(cats.length?"":" Documents : non accessibles pour votre rôle.")+"</p>";
   return '<div style="display:flex;gap:16px;align-items:center;margin-bottom:8px"><span class="av l">'+esc(ini(p))+'</span><div><h2 style="margin:0">'+esc(full(p))+'</h2><div class="lbl">'+esc(p.poste)+" · "+esc(p.dept)+"</div></div></div>"+tabs+body+(inDialog?'<div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">'+(isAdmin()&&!pseudo(p)?'<button data-viewas="'+p.id+'">Voir le SIRH en tant que '+esc(p.prenom)+"</button>":"")+'<button id="close">Fermer</button></div>':"");
 }
-function profil(){return '<div class="head"><div><h1>Mon profil</h1><p class="sub">Vos informations administratives. Pour toute correction, contactez les RH.</p></div></div><div class="card" style="max-width:760px">'+fiche(me())+"</div>"}
+function profil(){return '<div class="head"><div><h1>Mon dossier</h1><p class="sub">Votre dossier complet : informations, parcours, temps et documents. Vos bulletins de paie sont à part, dans votre <a href="#coffre">coffre-fort</a>. Pour toute correction, contactez les RH.</p></div></div><div class="card" style="max-width:760px">'+fiche(me())+"</div>"}
 
 function reqLine(r,opts={}){
   const p=byId[r.emp],cls={"En attente":"att","Validée":"val","Refusée":"ref","Annulée":"ann"}[r.statut];
@@ -1632,7 +1758,8 @@ function docsPanel(p,lv){const cats=DSEE[lv],all=docsOf(p),self=lv==="soi",rh=lv
   let h=(lv==="manager"?'<p class="hide">En tant que manager, vous voyez les documents Carrière et Formation de votre équipe. Contrat, paie, santé et pièces administratives restent réservés au salarié et aux RH.</p>':"");
   if(self)h+='<div class="qa" style="margin:12px 0"><button data-areq="1"'+(pend.some(x=>x.statut==="En attente")?" disabled":"")+'><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Demander une attestation employeur</button><label class="ghost" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;min-height:40px;font-weight:600;cursor:pointer;margin:0">Déposer un nouveau RIB<input type="file" id="ribf" accept=".pdf,.png,.jpg,.jpeg" hidden></label></div>'+
     (pend.length?'<div class="mini">'+pend.map(x=>"<div><span>"+esc(x.t)+' demandée le '+esc(fd(x.cree))+'</span><span class="bd '+(x.statut==="En attente"?"att":"val")+'">'+(x.statut==="En attente"?"En cours aux RH":"Disponible")+"</span></div>").join("")+"</div>":"");
-  h+=cats.map(c=>{const L=all.filter(d=>d.cat===c);if(!L.length)return"";return'<div class="dcat"><h3><span>'+DCAT[c]+' <span class="lbl">· '+L.length+"</span></span>"+(c==="paie"&&L.length>1?'<button class="lk" style="font-size:13px" data-dl="'+p.id+'|bp-all">Tout télécharger (1 PDF)</button>':"")+"</h3>"+(c==="paie"?L.slice(0,4):L).map(d=>docBtn(p,d)).join("")+(c==="paie"&&L.length>4?'<details><summary class="lbl" style="cursor:pointer;margin-top:6px">'+(L.length-4)+" bulletins plus anciens</summary>"+L.slice(4).map(d=>docBtn(p,d)).join("")+"</details>":"")+"</div>"}).join("");
+  h+=(self?'<div class="vnote"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON.coffre+'</svg><span>Vos <b>bulletins de paie</b> ne sont pas rangés dans votre dossier : ils sont dans votre coffre-fort personnel.</span><a class="btn ghost" href="#coffre">Ouvrir mon coffre-fort</a></div>':rh?'<p class="hide">Les bulletins de paie ne sont pas versés au dossier : ils sont dans le coffre-fort personnel du salarié.</p>':"");
+  h+=cats.filter(c=>c!=="paie").map(c=>{const L=all.filter(d=>d.cat===c);if(!L.length)return"";return'<div class="dcat"><h3><span>'+DCAT[c]+' <span class="lbl">· '+L.length+"</span></span>"+(c==="paie"&&L.length>1?'<button class="lk" style="font-size:13px" data-dl="'+p.id+'|bp-all">Tout télécharger (1 PDF)</button>':"")+"</h3>"+(c==="paie"?L.slice(0,4):L).map(d=>docBtn(p,d)).join("")+(c==="paie"&&L.length>4?'<details><summary class="lbl" style="cursor:pointer;margin-top:6px">'+(L.length-4)+" bulletins plus anciens</summary>"+L.slice(4).map(d=>docBtn(p,d)).join("")+"</details>":"")+"</div>"}).join("");
   if(rh)h+='<div class="sec"><h3>Ajouter un document</h3><form class="form" id="docf" novalidate><div class="two"><label>Catégorie<select id="dcat">'+ALLC.filter(c=>c!=="paie").map(c=>'<option value="'+c+'">'+DCAT[c]+"</option>").join("")+'</select></label><label>Titre<input id="dtit" maxlength="80" placeholder="Ex. Avenant au contrat"></label></div><div class="two"><label>Date du document<input type="date" id="ddt" value="'+today+'"></label><label>Échéance (facultatif)<input type="date" id="dexp"></label></div><div class="err" id="docerr" role="alert"></div><div><button class="pri" type="submit">Ajouter au dossier</button></div></form><p class="note">Les bulletins de paie viennent du logiciel de paie : ils ne s\'ajoutent pas à la main.</p></div>';
   return h}
 function refreshFiche(){if($("dlg").open&&fcur)$("dlgc").innerHTML=fiche(byId[fcur],true);else render()}
@@ -1707,7 +1834,8 @@ async function saveFile(name,data,mime){if(DLNS){try{await DLNS.save({filename:n
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}
 const fslug=x=>norm(x).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function downloadDoc(emp,key){const p=byId[emp],lv=level(me(),p),all=docsOf(p).filter(d=>DSEE[lv].includes(d.cat));let bytes,name,title;
-  if(key==="bp-all"){const L=all.filter(d=>d.cat==="paie").sort((a,b)=>a.d<b.d?-1:1);if(!L.length)return;
+  if(key.startsWith("bp-")){if(lv!=="soi"||viewAs){toast("Les bulletins de paie sont dans le coffre-fort personnel du salarié.");return}if(!vaultOpen()){VAULTNEXT=key;location.hash="coffre";toast("Confirmez votre mot de passe pour ouvrir votre coffre-fort.");return}}
+  if(key==="bp-all"||/^bp-\d{4}$/.test(key)){const L=all.filter(d=>d.cat==="paie"&&(key==="bp-all"||d.k.startsWith(key+"-"))).sort((a,b)=>a.d<b.d?-1:1);if(!L.length)return;
     bytes=pdfDoc("Bulletins de paie",L.flatMap((d,i)=>(i?[{page:true}]:[]).concat(payBlocks(p,d.k.slice(3)))));title="Bulletins de paie ("+L.length+")";name="Silvaro_"+fslug(p.nom)+"_bulletins-de-paie_"+L[0].k.slice(3)+"_"+L[L.length-1].k.slice(3)+".pdf"}
   else{const d=all.find(x=>x.k===key);if(!d){toast("Document non accessible pour votre rôle.");return}
     bytes=pdfDoc(DCAT[d.cat],docBlocks(p,d));title=d.t;name="Silvaro_"+fslug(p.nom)+"_"+fslug(d.t)+"_"+d.d+".pdf"}
@@ -1777,7 +1905,7 @@ $("lshow").onclick=()=>{const i=$("lp"),v=i.type==="password";i.type=v?"text":"p
 $("lforgot").onclick=()=>{$("lerr").textContent="Mot de passe oublié : contactez votre service RH, qui vous enverra un lien de réinitialisation. Pour la démo, utilisez les comptes ci-dessous."};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(!b)return;$("le").value=DEMO_MAIL[b.dataset.demo];$("lp").value=CONF.demoPassword;doLogin($("le").value,$("lp").value)});
 /* voir en tant que (administratrice) */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-viewas]");if(!b||!U||!U.roles.includes("admin"))return;viewAs=b.dataset.viewas;dashEdit=false;bellOpen=false;if($("dlg").open)$("dlg").close();setRoles();sinceInit();nLoad();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-viewas]");if(!b||!U||!U.roles.includes("admin"))return;viewAs=b.dataset.viewas;dashEdit=false;bellOpen=false;VAULT=0;if($("dlg").open)$("dlg").close();setRoles();sinceInit();nLoad();
   if(viewAs)log("Vue en tant que",viewAs,"Accès administratrice");toast(viewAs?"Vous voyez le SIRH en tant que "+full(me())+".":"Retour à votre compte.");location.hash="accueil";render()});
 sbc.auth.getSession().then(({data})=>{if(data.session)start(data.session,false);else showLogin()});
 }
