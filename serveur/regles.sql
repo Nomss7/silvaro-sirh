@@ -773,3 +773,33 @@ begin
   perform set_config('sirh.seeding', was, true);
 end $$;
 revoke all on function sirh.humeur_seed() from public, anon, authenticated;
+
+-- 12. pilotage : page « Nouveautés » (comptes rendus de la cheffe de projet de nuit) et boîte à idées de l'administratrice
+--     Ces deux tables ne sont jamais remises à zéro par la démo.
+create table if not exists sirh.nouveautes(id bigint generated always as identity primary key, jour date not null default sirh.today(),
+  ts timestamptz not null default now(), titre text not null, quoi text not null default '', pourquoi text not null default '',
+  recette text not null default '', statut text not null default 'publie' check (statut in ('publie','echec','non_publie')), idee bigint);
+alter table sirh.nouveautes enable row level security;
+drop policy if exists nv_read on sirh.nouveautes;
+create policy nv_read on sirh.nouveautes for select to authenticated using (true);
+revoke all on sirh.nouveautes from anon, authenticated;
+grant select on sirh.nouveautes to authenticated; grant all on sirh.nouveautes to service_role;
+create table if not exists sirh.idees(id bigint generated always as identity primary key, ts timestamptz not null default now(),
+  texte text not null check (length(btrim(texte)) between 3 and 500), genre text not null default 'idee' check (genre in ('idee','jamais')),
+  statut text not null default 'nouvelle' check (statut in ('nouvelle','en_cours','faite','refusee','retiree')), note text not null default '');
+alter table sirh.idees enable row level security;
+drop policy if exists id_admin on sirh.idees;
+create policy id_admin on sirh.idees for all to authenticated using (sirh.admin_free()) with check (sirh.admin_free());
+revoke all on sirh.idees from anon, authenticated;
+grant select, insert, update(texte, genre, statut) on sirh.idees to authenticated; grant all on sirh.idees to service_role;
+create or replace function sirh.check_idee() returns trigger language plpgsql as $$
+begin
+  if coalesce(auth.jwt()->>'role','') = 'service_role' then return new; end if;
+  if tg_op = 'INSERT' then new.statut := 'nouvelle'; new.note := ''; new.ts := now(); return new; end if;
+  -- l'administratrice peut seulement retirer une idée encore en attente, ou corriger son texte tant qu'elle n'est pas traitée
+  if old.statut <> 'nouvelle' then raise exception 'Cette idée est déjà prise en charge.'; end if;
+  if new.statut not in ('nouvelle','retiree') then raise exception 'Statut non autorisé.'; end if;
+  new.note := old.note; new.ts := old.ts; return new;
+end $$;
+drop trigger if exists idee_check on sirh.idees;
+create trigger idee_check before insert or update on sirh.idees for each row execute function sirh.check_idee();
