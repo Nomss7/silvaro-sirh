@@ -1124,7 +1124,7 @@ end $$;
 create or replace function sirh.ts_grille_maj(c text, smin numeric, smax numeric, criteres text) returns void language plpgsql security definer set search_path = sirh as $$
 begin
   perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
-  if smin is null or smax is null or smin < 0 or smax < smin then raise exception 'Fourchette invalide : le maximum doit être supérieur au minimum.'; end if;
+  if smin is null or smax is null or smin < 0 or smax <= smin then raise exception 'Fourchette invalide : le maximum doit être supérieur au minimum.'; end if;
   if char_length(btrim(coalesce(criteres,''))) < 10 then raise exception 'Décrivez les critères (10 caractères au moins).'; end if;
   update ts_grille set smin = ts_grille_maj.smin, smax = ts_grille_maj.smax, criteres = btrim(ts_grille_maj.criteres), maj = sirh.today(), maj_par = sirh.me() where csp = c;
   if not found then raise exception 'Catégorie inconnue.'; end if;

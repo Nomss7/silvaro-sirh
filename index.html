@@ -798,6 +798,7 @@ label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{
 #tourb .tx{white-space:nowrap}
 @media (max-width:1280px){#tourb .tx{display:none}}
 /* transparence salariale */
+.tslaw{margin:0 0 16px;padding:12px 16px;border-left:4px solid var(--signal);background:#fbf5e6;border-radius:8px;font-size:14px;line-height:1.5}
 .tsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:16px;margin-bottom:16px}
 .tsgrid .card{margin:0}
 .tsh{margin:4px 0 14px;font-size:1.05rem}
@@ -2166,10 +2167,11 @@ const tsG=()=>(st&&st.tsg)||[],tsD=()=>(st&&st.tsd)||[],tsStaff=()=>isRH()||isAd
 const pc=x=>(x>0?"+":"")+num(x,1)+" %";
 async function tsCall(fn,args,msg){const{error}=await db.rpc(fn,args);if(error){fail(error);return false}if(msg)toast(msg);
   const[a,b]=await Promise.all([db.from("ts_grille").select("*").order("niveau"),db.from("ts_demandes").select("*").order("cree",{ascending:false})]);st.tsg=a.data||[];st.tsd=b.data||[];tsE=null;render();return true}
-function tsGroup(g,mine){if(!g)return"";if(g.masque)return'<p class="note">Moins de 5 '+(g.nf<5?"femmes":"hommes")+" dans cette catégorie : pour protéger les personnes, les niveaux par sexe ne sont pas communiqués.</p>";
+function tsGroup(g,mine){if(!g)return"";if(g.masque)return'<p class="note">Moins de 5 '+(g.nf<5&&g.nh<5?"femmes et moins de 5 hommes":g.nf<5?"femmes":"hommes")+" dans cette catégorie : pour protéger les personnes, les niveaux par sexe ne sont pas communiqués.</p>";
   return'<table class="tst"><thead><tr><th></th><th>Femmes</th><th>Hommes</th></tr></thead><tbody><tr><th>Effectif</th><td>'+g.nf+"</td><td>"+g.nh+"</td></tr><tr><th>Salaire moyen</th><td>"+eur0(g.moy_f)+"</td><td>"+eur0(g.moy_h)+"</td></tr><tr><th>Salaire médian</th><td>"+eur0(g.med_f)+"</td><td>"+eur0(g.med_h)+"</td></tr></tbody></table>"}
-function tsRange(smin,smax,v){const p=v==null?null:Math.max(0,Math.min(100,(v-smin)/(smax-smin)*100));
+function tsRange(smin,smax,v){const p=v==null||smax<=smin?null:Math.max(0,Math.min(100,(v-smin)/(smax-smin)*100));
   return'<div class="tsr"><div class="tsbar">'+(p==null?"":'<span class="tsme" style="left:'+p+'%" title="Votre salaire"></span>')+'</div><div class="tsl"><span>'+eur0(smin)+"</span><span>"+eur0(smax)+"</span></div></div>"}
+const tsLaw=()=>'<div class="tslaw" role="note"><b>Pratique volontaire de Silvarô, par anticipation.</b> La directive européenne 2023/970 sur la transparence des rémunérations n\'est pas encore transposée en France : le projet de loi n° 944, déposé au Sénat le 10 septembre 2026, n\'était pas adopté au 16 décembre 2026. L\'obligation en vigueur reste l\'index de l\'égalité professionnelle, à déclarer avant le 1<sup>er</sup> mars 2027.</div>';
 function remuneration(){const p=me(),g=tsG().find(x=>x.csp===p.csp),mine=tsD().filter(d=>d.emp===p.id),pend=mine.find(d=>d.statut==="attente"),done=mine.filter(d=>d.statut==="repondue");
   const cat=g?'<div class="card"><h2>Votre catégorie</h2><p class="tsh"><span class="bd ann">Niveau '+g.niveau+"</span> <b>"+esc(g.csp)+"</b></p>"+
     '<p class="lbl">Fourchette de salaire annuel brut de la catégorie</p>'+tsRange(Number(g.smin),Number(g.smax),p.salaire)+
@@ -2179,7 +2181,7 @@ function remuneration(){const p=me(),g=tsG().find(x=>x.csp===p.csp),mine=tsD().f
     (pend?'<p><span class="bd att">Demande en cours</span> envoyée le '+fd(pend.cree)+", réponse au plus tard le "+fd(pend.echeance)+".</p>":recRO()?"":'<button class="pri" id="tsask">Demander une information</button>')+
     '<p class="note">Lors d\'un recrutement, Silvarô indique la fourchette de salaire du poste et ne demande jamais le salaire de votre emploi précédent.</p></div>';
   const ans=done.map(d=>{const r=d.reponse||{};return'<div class="card tsans"><h2>Réponse du '+fd(d.repondu_le)+'</h2><p>Votre salaire annuel brut : <b>'+(r.salaire!=null?eur0(r.salaire):"—")+"</b> · catégorie <b>"+esc(r.csp||"")+"</b> (fourchette "+eur0(r.smin)+" à "+eur0(r.smax)+")</p>"+tsGroup(r.groupe)+'<p class="note">Chiffres arrêtés au '+fd(r.arrete||d.repondu_le)+", salaires annuels bruts de base.</p></div>"}).join("");
-  return'<div class="head"><div><h1>Ma rémunération</h1><p class="sub">Comment votre salaire est fixé, et votre droit à l\'information prévu par la directive européenne sur la transparence des rémunérations.</p></div></div><div class="tsgrid">'+cat+ask+"</div>"+ans}
+  return'<div class="head"><div><h1>Ma rémunération</h1><p class="sub">Comment votre salaire est fixé, et votre droit à l\'information sur les salaires.</p></div></div>'+tsLaw()+'<div class="tsgrid">'+cat+ask+"</div>"+ans}
 function tsReport(){if(!tsE)return'<div class="card"><p>Calcul des écarts…</p></div>';const g=tsE.global||{},C=tsE.categories||[],Q=tsE.quartiles||[];
   const quart=Q.map(q=>{const t=q.f+q.h,f=t?q.f/t*100:0;return'<div class="br"><span>'+["Quartile inférieur","2ᵉ quartile","3ᵉ quartile","Quartile supérieur"][q.q-1]+'</span><span class="tsq"><i style="width:'+f+'%"></i></span><span>'+num(f,0)+" % F</span></div>"}).join("");
   const rows=C.map(c=>'<tr><th>Niv. '+c.niveau+" · "+esc(c.csp)+"</th><td>"+c.nf+" / "+c.nh+"</td>"+(c.masque?'<td colspan="3">Masqué (moins de 5 personnes d\'un sexe)</td>':
@@ -2188,8 +2190,8 @@ function tsReport(){if(!tsE)return'<div class="card"><p>Calcul des écarts…</p
   return'<div class="card"><h2>Écart de rémunération femmes-hommes</h2><p class="sub">Différence entre le salaire des hommes et celui des femmes, en pourcentage du salaire des hommes. Salaires annuels bruts de base au '+fd(tsE.arrete)+".</p>"+
     (g.masque?'<p class="note">Effectifs trop faibles pour calculer l\'écart.</p>':'<div class="kpis"><div class="kpi"><span class="lbl">Écart moyen</span><div class="v">'+pc(g.ecart_moy)+'</div><span class="c">'+eur0(g.moy_f)+" F · "+eur0(g.moy_h)+' H</span></div><div class="kpi"><span class="lbl">Écart médian</span><div class="v">'+pc(g.ecart_med)+'</div><span class="c">'+eur0(g.med_f)+" F · "+eur0(g.med_h)+' H</span></div><div class="kpi"><span class="lbl">Part variable</span><div class="v">—</div><span class="c">aucune prime variable dans la démo</span></div></div>')+"</div>"+
     '<div class="card"><h2>Femmes dans chaque quartile de salaire</h2><div class="bars">'+quart+"</div></div>"+
-    '<div class="card"><h2>Écart par catégorie de travailleurs</h2><div class="scroll"><table class="tst"><thead><tr><th>Catégorie</th><th>Femmes / hommes</th><th>Écart moyen</th><th>Écart médian</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Un écart d\'au moins 5 % dans une catégorie, non justifié par des critères objectifs et non corrigé dans les 6 mois, impose une évaluation conjointe avec les représentants du personnel.</p></div>'+
-    '<div class="card"><h2>Recrutement</h2><p>'+(open.length?wr+" poste"+(wr>1?"s":"")+" ouvert"+(wr>1?"s":"")+" sur "+open.length+" affiche"+(wr>1?"nt":"")+" une fourchette de salaire, communiquée aux candidats avant l'entretien.":"Aucun poste ouvert en ce moment.")+' <a href="#recrutement">Voir le recrutement</a></p></div>'}
+    '<div class="card"><h2>Écart par catégorie de travailleurs</h2><div class="scroll"><table class="tst"><thead><tr><th>Catégorie</th><th>Femmes / hommes</th><th>Écart moyen</th><th>Écart médian</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Selon la directive et le projet de loi, un écart d\'au moins 5 % dans une catégorie, non justifié par des critères objectifs et non corrigé dans les 6 mois, imposera une évaluation conjointe avec les représentants du personnel.</p></div>'+
+    '<div class="card"><h2>Recrutement</h2><p>'+(open.length?wr+" poste"+(wr>1?"s":"")+" ouvert"+(wr>1?"s":"")+" sur "+open.length+" affiche"+(wr>1?"nt":"")+" une fourchette de salaire, à communiquer aux candidats avant l'entretien.":"Aucun poste ouvert en ce moment.")+' <a href="#recrutement">Voir le recrutement</a></p></div>'}
 function tsDemandes(){const L=tsD();if(!L.length)return'<div class="card empty">Aucune demande d\'information.</div>';
   return'<div class="card"><div class="scroll"><table class="tst"><thead><tr><th>Salarié·e</th><th>Demandée le</th><th>Réponse due</th><th>Statut</th><th></th></tr></thead><tbody>'+L.map(d=>{const p=byId[d.emp],late=d.statut==="attente"&&d.echeance<today,j=Math.round((D(d.echeance)-D(today))/864e5);
     return"<tr><td>"+(p?'<button class="lk" data-pid="'+p.id+'">'+esc(full(p))+"</button>":esc(d.emp))+"</td><td>"+fd(d.cree)+"</td><td>"+fd(d.echeance)+(d.statut==="attente"?" <small>("+(late?"en retard":"dans "+j+" j")+")</small>":"")+"</td><td>"+(d.statut==="attente"?'<span class="bd '+(late||j<=14?"ref":"att")+'">À traiter</span>':'<span class="bd val">Répondu le '+fd(d.repondu_le)+"</span>")+"</td><td>"+(d.statut==="attente"&&!recRO()?'<button class="pri" data-tsr="'+d.id+'">Répondre</button>':"")+"</td></tr>"}).join("")+
@@ -2200,7 +2202,7 @@ function tsGrille(){const n=c=>P.filter(p=>p.csp===c).length;
     (tsE&&tsE.hors_grille!=null?'<p class="note">'+(tsE.hors_grille?tsE.hors_grille+" salarié"+(tsE.hors_grille>1?"s":"")+" hors de la fourchette de sa catégorie.":"Tous les salaires sont dans la fourchette de leur catégorie.")+"</p>":"")+"</div>"}
 function transparence(){const pend=tsD().filter(d=>d.statut==="attente").length,tabs=[["rapport","Rapport des écarts"]].concat(tsStaff()?[["demandes","Demandes ("+pend+")"]]:[]).concat([["grille","Grille et critères"]]);
   if(!tabs.some(t=>t[0]===tsV))tsV="rapport";
-  return'<div class="head"><div><h1>Transparence salariale</h1><p class="sub">Directive (UE) 2023/970 : critères de rémunération accessibles à tous, réponse aux demandes d\'information sous 2 mois, rapport des écarts entre les femmes et les hommes.</p></div></div>'+
+  return'<div class="head"><div><h1>Transparence salariale</h1><p class="sub">Critères de rémunération accessibles à tous, réponse aux demandes d\'information sous 2 mois, rapport des écarts entre les femmes et les hommes.</p></div></div>'+tsLaw()+
     '<div class="chips">'+tabs.map(t=>'<button class="chip" data-tsv="'+t[0]+'" aria-pressed="'+(tsV===t[0])+'">'+t[1]+"</button>").join("")+"</div>"+
     (tsV==="demandes"?tsDemandes():tsV==="grille"?tsGrille():tsReport())}
 after.transparence=()=>{if(tsE||tsLoad)return;tsLoad=true;db.rpc("ts_ecarts").then(({data,error})=>{tsLoad=false;if(error){console.warn(error);return}tsE=data;if(route()==="transparence")render()})};
@@ -2211,7 +2213,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-tsv]
   if(d.tsg){tsGrilleDlg(d.tsg);return}
   if(t.id==="tsask"){t.disabled=true;await tsCall("ts_demander",{},"Demande envoyée aux RH. Réponse sous 2 mois au plus tard.")}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="tsgf")return;e.preventDefault();const f=e.target,a=+$("tsmin").value,b=+$("tsmax").value,c=$("tscrit").value.trim();
-  if(!a||!b||b<a){$("tsgerr").textContent="Indiquez un minimum et un maximum, le maximum au-dessus du minimum.";return}if(c.length<10){$("tsgerr").textContent="Décrivez les critères (10 caractères au moins).";return}
+  if(!a||!b||b<=a){$("tsgerr").textContent="Indiquez un minimum et un maximum, le maximum au-dessus du minimum.";return}if(c.length<10){$("tsgerr").textContent="Décrivez les critères (10 caractères au moins).";return}
   if(await tsCall("ts_grille_maj",{c:f.dataset.c,smin:a,smax:b,criteres:c},"Grille mise à jour."))$("dlg").close()});
 
 /* planning */
