@@ -1098,29 +1098,6 @@ create or replace function sirh.ts_calc(e text) returns jsonb language sql stabl
   from employees x left join employees_private p on p.id = x.id left join ts_grille g on g.csp = x.csp where x.id = e $$;
 revoke all on function sirh.ts_calc(text) from public, anon, authenticated;
 
-create or replace function sirh.ts_demander() returns bigint language plpgsql security definer set search_path = sirh as $$
-declare i bigint; r record; ech date := (sirh.today() + interval '2 months')::date;
-begin
-  perform sirh.rec_ecrit();
-  if sirh.me() is null or not exists(select 1 from employees where id = sirh.me()) then raise exception 'Compte non rattaché à un salarié.'; end if;
-  if exists(select 1 from ts_demandes where emp = sirh.me() and statut = 'attente') then raise exception 'Une demande est déjà en cours de traitement.'; end if;
-  insert into ts_demandes(emp, echeance) values (sirh.me(), ech) returning id into i;
-  for r in select u.raw_app_meta_data->>'emp' e from auth.users u where u.raw_app_meta_data->'roles' ? 'rh' loop
-    perform sirh.notify(r.e, 'att', 'demande', 'Demande d''information sur la rémunération de ' || sirh.full_name(sirh.me()) || ', réponse due avant le ' || to_char(ech, 'DD/MM/YYYY') || '.', '#transparence');
-  end loop;
-  perform sirh.audit('Information salariale demandée', sirh.me(), 'Réponse due avant le ' || to_char(ech, 'DD/MM/YYYY'));
-  return i;
-end $$;
-create or replace function sirh.ts_repondre(d bigint) returns void language plpgsql security definer set search_path = sirh as $$
-declare r ts_demandes;
-begin
-  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
-  select * into r from ts_demandes where id = d for update; if r.id is null then raise exception 'Demande introuvable.'; end if;
-  if r.statut <> 'attente' then raise exception 'Demande déjà traitée.'; end if;
-  update ts_demandes set statut = 'repondue', repondu_le = sirh.today(), repondu_par = sirh.me(), reponse = sirh.ts_calc(r.emp) where id = d;
-  perform sirh.notify(r.emp, 'ok', 'demande', 'La réponse à votre demande d''information sur votre rémunération est disponible.', '#remuneration');
-  perform sirh.audit('Information salariale transmise', r.emp, '');
-end $$;
 create or replace function sirh.ts_grille_maj(c text, smin numeric, smax numeric, criteres text) returns void language plpgsql security definer set search_path = sirh as $$
 begin
   perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
@@ -1142,12 +1119,160 @@ begin
   return jsonb_build_object('global', sirh.ts_stats(null), 'quartiles', q, 'categories', c, 'arrete', sirh.today(),
     'hors_grille', case when sirh.is_staff() then (select count(*) from employees e join employees_private p on p.id = e.id join ts_grille g on g.csp = e.csp where p.salaire < g.smin or p.salaire > g.smax) end);
 end $$;
-grant execute on function sirh.ts_demander(), sirh.ts_repondre(bigint), sirh.ts_grille_maj(text,numeric,numeric,text), sirh.ts_ecarts() to authenticated;
+grant execute on function sirh.ts_grille_maj(text,numeric,numeric,text), sirh.ts_ecarts() to authenticated;
 
--- jeu de démo : grille calée sur les salaires, une réponse déjà transmise à la salariée, deux demandes en attente
-create or replace function sirh.ts_seed() returns void language plpgsql security definer set search_path = sirh as $$
-declare a text; b text;
+-- =====================================================================
+-- 16. Transparence salariale : circuit complet d'une demande
+-- attente (RH instruit) → repondue (le salarié réagit) → close, ou precisions → repondue,
+-- ou analyse (contestation) → close (écart justifié) ou arbitrage (revalorisation proposée) → close (validée ou refusée par la direction générale)
+-- =====================================================================
+alter table sirh.ts_demandes add column if not exists etape_due date;
+alter table sirh.ts_demandes add column if not exists question text;
+alter table sirh.ts_demandes add column if not exists contestation text;
+alter table sirh.ts_demandes add column if not exists constat text;
+alter table sirh.ts_demandes add column if not exists propose numeric;
+alter table sirh.ts_demandes add column if not exists decision text;
+alter table sirh.ts_demandes add column if not exists clos_le date;
+alter table sirh.ts_demandes add column if not exists ancien numeric;
+alter table sirh.ts_demandes drop constraint if exists ts_demandes_statut_check;
+alter table sirh.ts_demandes add constraint ts_demandes_statut_check check (statut in ('attente','repondue','precisions','analyse','arbitrage','close'));
+alter table sirh.ts_demandes drop constraint if exists ts_demandes_decision_check;
+alter table sirh.ts_demandes add constraint ts_demandes_decision_check check (decision is null or decision in ('clos','justifie','revalorise','refuse'));
+create table if not exists sirh.ts_etapes (
+  id bigint generated by default as identity primary key,
+  dem bigint not null references sirh.ts_demandes(id) on delete cascade,
+  le date not null default sirh.today(), acteur text, etape text not null, texte text not null default '');
+alter table sirh.ts_etapes enable row level security;
+-- le directeur général arbitre les revalorisations
+create or replace function sirh.ts_dg() returns text language sql stable security definer set search_path = sirh as $$
+  select id from employees where manager is null and not recrue order by id limit 1 $$;
+create or replace function sirh.ts_arbitre() returns boolean language sql stable security definer set search_path = sirh as $$
+  select sirh.me() = sirh.ts_dg() or sirh.has_role('admin') $$;
+drop policy if exists td_read on sirh.ts_demandes;
+create policy td_read on sirh.ts_demandes for select to authenticated using (emp = sirh.me() or sirh.is_staff() or (statut = 'arbitrage' and sirh.ts_arbitre()));
+drop policy if exists te_read on sirh.ts_etapes;
+create policy te_read on sirh.ts_etapes for select to authenticated using (exists(select 1 from sirh.ts_demandes d where d.id = dem));
+revoke all on sirh.ts_etapes from anon, authenticated; grant select on sirh.ts_etapes to authenticated; grant all on sirh.ts_etapes to service_role;
+revoke all on function sirh.ts_dg(), sirh.ts_arbitre() from public, anon; grant execute on function sirh.ts_dg(), sirh.ts_arbitre() to authenticated;
+
+create or replace function sirh.ts_step(d bigint, e text, t text default '') returns void language sql security definer set search_path = sirh as $$
+  insert into ts_etapes(dem, acteur, etape, texte) values (d, sirh.me(), e, coalesce(t,'')) $$;
+revoke all on function sirh.ts_step(bigint,text,text) from public, anon, authenticated;
+create or replace function sirh.ts_notif_rh(t text) returns void language plpgsql security definer set search_path = sirh as $$
+declare r record;
 begin
+  for r in select u.raw_app_meta_data->>'emp' e from auth.users u where u.raw_app_meta_data->'roles' ? 'rh' and u.raw_app_meta_data->>'emp' ~ '^S' loop
+    perform sirh.notify(r.e, 'att', 'demande', t, '#transparence'); end loop;
+end $$;
+revoke all on function sirh.ts_notif_rh(text) from public, anon, authenticated;
+
+-- 1. le salarié demande (un seul dossier ouvert à la fois)
+create or replace function sirh.ts_demander() returns bigint language plpgsql security definer set search_path = sirh as $$
+declare i bigint; ech date := (sirh.today() + interval '2 months')::date;
+begin
+  perform sirh.rec_ecrit();
+  if sirh.me() is null or not exists(select 1 from employees where id = sirh.me()) then raise exception 'Compte non rattaché à un salarié.'; end if;
+  if exists(select 1 from ts_demandes where emp = sirh.me() and statut <> 'close') then raise exception 'Une demande est déjà en cours de traitement.'; end if;
+  insert into ts_demandes(emp, echeance, etape_due) values (sirh.me(), ech, ech) returning id into i;
+  perform sirh.ts_step(i, 'Demande envoyée', 'Réponse due avant le ' || to_char(ech, 'DD/MM/YYYY'));
+  perform sirh.ts_notif_rh('Demande d''information sur la rémunération de ' || sirh.full_name(sirh.me()) || ', réponse due avant le ' || to_char(ech, 'DD/MM/YYYY') || '.');
+  perform sirh.audit('Information salariale demandée', sirh.me(), 'Réponse due avant le ' || to_char(ech, 'DD/MM/YYYY'));
+  return i;
+end $$;
+-- 2. les RH répondent (première réponse, ou réponse à une demande de précisions)
+drop function if exists sirh.ts_repondre(bigint);
+create or replace function sirh.ts_repondre(d bigint, texte text default null) returns void language plpgsql security definer set search_path = sirh as $$
+declare r ts_demandes; due date := sirh.today() + 30;
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  select * into r from ts_demandes where id = d for update; if r.id is null then raise exception 'Demande introuvable.'; end if;
+  if r.statut not in ('attente','precisions') then raise exception 'Demande déjà traitée.'; end if;
+  if r.statut = 'precisions' and char_length(btrim(coalesce(texte,''))) < 10 then raise exception 'Répondez à la question du salarié (10 caractères au moins).'; end if;
+  update ts_demandes set statut = 'repondue', repondu_le = sirh.today(), repondu_par = sirh.me(), reponse = sirh.ts_calc(r.emp), etape_due = due where id = d;
+  perform sirh.ts_step(d, case when r.statut = 'precisions' then 'Précisions apportées' else 'Réponse transmise' end, coalesce(btrim(texte),''));
+  perform sirh.notify(r.emp, 'ok', 'demande', case when r.statut = 'precisions' then 'Les RH ont répondu à votre demande de précisions sur votre rémunération.' else 'La réponse à votre demande d''information sur votre rémunération est disponible.' end, '#remuneration');
+  perform sirh.audit('Information salariale transmise', r.emp, coalesce(btrim(texte),''));
+end $$;
+-- 3. le salarié clôt, demande des précisions ou conteste un écart
+create or replace function sirh.ts_suite(d bigint, choix text, texte text default '') returns void language plpgsql security definer set search_path = sirh as $$
+declare r ts_demandes;
+begin
+  perform sirh.rec_ecrit();
+  select * into r from ts_demandes where id = d for update; if r.id is null or r.emp <> sirh.me() then raise exception 'Demande introuvable.'; end if;
+  if r.statut <> 'repondue' then raise exception 'Ce dossier n''attend pas de réponse de votre part.'; end if;
+  if choix = 'clore' then
+    update ts_demandes set statut = 'close', decision = 'clos', clos_le = sirh.today(), etape_due = null where id = d;
+    perform sirh.ts_step(d, 'Dossier clos par le salarié', coalesce(btrim(texte),''));
+    perform sirh.audit('Information salariale close', r.emp, '');
+  elsif choix in ('precisions','contester') then
+    if char_length(btrim(coalesce(texte,''))) < 10 then raise exception 'Expliquez votre demande (10 caractères au moins).'; end if;
+    if choix = 'precisions' then
+      update ts_demandes set statut = 'precisions', question = btrim(texte), etape_due = sirh.today() + 15 where id = d;
+      perform sirh.ts_step(d, 'Précisions demandées', btrim(texte));
+      perform sirh.ts_notif_rh(sirh.full_name(r.emp) || ' demande des précisions sur sa rémunération, réponse sous 15 jours.');
+      perform sirh.audit('Précisions salariales demandées', r.emp, '');
+    else
+      update ts_demandes set statut = 'analyse', contestation = btrim(texte), etape_due = (sirh.today() + interval '1 month')::date where id = d;
+      perform sirh.ts_step(d, 'Écart contesté', btrim(texte));
+      perform sirh.ts_notif_rh(sirh.full_name(r.emp) || ' conteste un écart de rémunération : analyse à mener sous 1 mois.');
+      perform sirh.audit('Écart de rémunération contesté', r.emp, '');
+    end if;
+  else raise exception 'Choix inconnu.'; end if;
+end $$;
+-- 4. les RH analysent la contestation : écart justifié, ou revalorisation proposée à la direction générale
+create or replace function sirh.ts_analyser(d bigint, conclusion text, texte text, montant numeric default null) returns void language plpgsql security definer set search_path = sirh as $$
+declare r ts_demandes; sal numeric; dg text := sirh.ts_dg();
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  select * into r from ts_demandes where id = d for update; if r.id is null then raise exception 'Demande introuvable.'; end if;
+  if r.statut <> 'analyse' then raise exception 'Ce dossier n''est pas en analyse.'; end if;
+  if char_length(btrim(coalesce(texte,''))) < 20 then raise exception 'Motivez l''analyse par des critères objectifs (20 caractères au moins).'; end if;
+  select salaire into sal from employees_private where id = r.emp;
+  if conclusion = 'justifie' then
+    update ts_demandes set statut = 'close', decision = 'justifie', constat = btrim(texte), clos_le = sirh.today(), etape_due = null where id = d;
+    perform sirh.ts_step(d, 'Écart justifié', btrim(texte));
+    perform sirh.notify(r.emp, 'info', 'demande', 'Les RH ont analysé votre contestation : l''écart est justifié par des critères objectifs. Le détail est dans « Ma rémunération ».', '#remuneration');
+    perform sirh.audit('Écart de rémunération justifié', r.emp, btrim(texte));
+  elsif conclusion = 'revalo' then
+    if montant is null or montant <= coalesce(sal,0) then raise exception 'Le salaire proposé doit être supérieur au salaire actuel.'; end if;
+    if montant > coalesce(sal,0) * 1.3 then raise exception 'Revalorisation supérieure à 30 %% : vérifiez le montant.'; end if;
+    update ts_demandes set statut = 'arbitrage', constat = btrim(texte), propose = montant, etape_due = sirh.today() + 15 where id = d;
+    perform sirh.ts_step(d, 'Revalorisation proposée', btrim(texte) || ' · ' || to_char(coalesce(sal,0), 'FM999G999') || ' € → ' || to_char(montant, 'FM999G999') || ' €');
+    if dg is not null then perform sirh.notify(dg, 'att', 'demande', 'Revalorisation à arbitrer pour ' || sirh.full_name(r.emp) || ' (transparence salariale), sous 15 jours.', '#transparence'); end if;
+    perform sirh.audit('Revalorisation salariale proposée', r.emp, to_char(montant, 'FM999G999') || ' €');
+  else raise exception 'Conclusion inconnue.'; end if;
+end $$;
+-- 5. la direction générale valide ou refuse ; 6. le salarié est notifié et le dossier clos
+create or replace function sirh.ts_arbitrer(d bigint, ok boolean, texte text default '') returns void language plpgsql security definer set search_path = sirh as $$
+declare r ts_demandes; sal numeric;
+begin
+  perform sirh.rec_ecrit(); if not sirh.ts_arbitre() then raise exception 'Réservé à la direction générale.'; end if;
+  select * into r from ts_demandes where id = d for update; if r.id is null then raise exception 'Demande introuvable.'; end if;
+  if r.statut <> 'arbitrage' then raise exception 'Ce dossier n''attend pas d''arbitrage.'; end if;
+  select salaire into sal from employees_private where id = r.emp;
+  if ok then
+    update employees_private set salaire = r.propose where id = r.emp;
+    update ts_demandes set statut = 'close', decision = 'revalorise', ancien = sal, clos_le = sirh.today(), etape_due = null where id = d;
+    perform sirh.ts_step(d, 'Revalorisation validée', coalesce(btrim(texte),'') || case when coalesce(btrim(texte),'') = '' then '' else ' · ' end || 'Nouveau salaire : ' || to_char(r.propose, 'FM999G999') || ' €, à compter de ce mois');
+    perform sirh.notify(r.emp, 'ok', 'demande', 'Votre salaire est revalorisé à ' || to_char(r.propose, 'FM999G999') || ' € brut annuel, suite à votre demande de transparence salariale.', '#remuneration');
+    perform sirh.audit('Revalorisation salariale validée', r.emp, to_char(coalesce(sal,0), 'FM999G999') || ' € → ' || to_char(r.propose, 'FM999G999') || ' €');
+  else
+    if char_length(btrim(coalesce(texte,''))) < 10 then raise exception 'Motivez le refus (10 caractères au moins).'; end if;
+    update ts_demandes set statut = 'close', decision = 'refuse', clos_le = sirh.today(), etape_due = null where id = d;
+    perform sirh.ts_step(d, 'Revalorisation refusée', btrim(texte));
+    perform sirh.notify(r.emp, 'info', 'demande', 'La direction n''a pas retenu la revalorisation proposée. Le motif est dans « Ma rémunération ».', '#remuneration');
+    perform sirh.audit('Revalorisation salariale refusée', r.emp, btrim(texte));
+  end if;
+  perform sirh.ts_notif_rh('Arbitrage rendu sur le dossier de transparence salariale de ' || sirh.full_name(r.emp) || '.');
+end $$;
+grant execute on function sirh.ts_demander(), sirh.ts_repondre(bigint,text), sirh.ts_suite(bigint,text,text), sirh.ts_analyser(bigint,text,text,numeric), sirh.ts_arbitrer(bigint,boolean,text) to authenticated;
+
+-- jeu de démo : un dossier à chaque étape du circuit
+create or replace function sirh.ts_seed() returns void language plpgsql security definer set search_path = sirh as $$
+declare a text; b text; c text; e text; f text; i bigint; t date := sirh.today();
+begin
+  -- les revalorisations validées pendant la journée sont annulées : on rend le premier salaire connu
+  update employees_private p set salaire = x.ancien from (select distinct on (emp) emp, ancien from ts_demandes where decision = 'revalorise' and ancien is not null order by emp, id) x where x.emp = p.id;
   delete from ts_demandes where true;
   insert into ts_grille(csp, niveau, smin, smax, criteres)
   select e.csp, v.n, floor(min(p.salaire) / 100) * 100, ceil(max(p.salaire) / 100) * 100, v.t
@@ -1158,11 +1283,41 @@ begin
                ('Cadre', 4, 'Responsabilité d''un service, d''un projet ou d''une expertise de haut niveau. Critères : périmètre de responsabilité, impact budgétaire, expertise, management.')) v(c, n, t) on v.c = e.csp
   where not e.recrue group by e.csp, v.n, v.t
   on conflict (csp) do update set niveau = excluded.niveau, smin = excluded.smin, smax = excluded.smax, criteres = excluded.criteres, maj = sirh.today(), maj_par = null;
-  insert into ts_demandes(emp, cree, echeance, statut, repondu_le, repondu_par, reponse)
-    values ('S0172', sirh.today() - 24, (sirh.today() - 24 + interval '2 months')::date, 'repondue', sirh.today() - 20, 'S0406', sirh.ts_calc('S0172'));
+  -- la salariée de démo : dossier clos par elle après la réponse
+  insert into ts_demandes(emp, cree, echeance, statut, repondu_le, repondu_par, reponse, decision, clos_le)
+    values ('S0172', t - 24, (t - 24 + interval '2 months')::date, 'close', t - 20, 'S0406', sirh.ts_calc('S0172'), 'clos', t - 18) returning id into i;
+  insert into ts_etapes(dem, le, acteur, etape, texte) values (i, t - 24, 'S0172', 'Demande envoyée', ''), (i, t - 20, 'S0406', 'Réponse transmise', ''), (i, t - 18, 'S0172', 'Dossier clos par le salarié', '');
   select id into a from employees where csp = 'Employé' and id not in ('S0172','S0575','S0406','S0445') and not recrue order by id limit 1;
   select id into b from employees where csp = 'Ouvrier' and id not in ('S0172','S0575','S0406','S0445') and not recrue order by id offset 3 limit 1;
-  insert into ts_demandes(emp, cree, echeance) values (a, sirh.today() - 51, (sirh.today() - 51 + interval '2 months')::date), (b, sirh.today() - 6, (sirh.today() - 6 + interval '2 months')::date);
+  select id into c from employees where csp = 'Employé' and sexe = 'F' and id not in ('S0172','S0575','S0406','S0445', a) and not recrue order by id offset 5 limit 1;
+  select id into e from employees where csp = 'Agent de maîtrise' and sexe = 'F' and id not in ('S0172','S0575','S0406','S0445') and not recrue order by id offset 2 limit 1;
+  select id into f from employees where csp = 'Ouvrier' and id not in ('S0172','S0575','S0406','S0445', b) and not recrue order by id offset 9 limit 1;
+  -- deux demandes à instruire
+  insert into ts_demandes(emp, cree, echeance, etape_due) values (a, t - 51, (t - 51 + interval '2 months')::date, (t - 51 + interval '2 months')::date) returning id into i;
+  insert into ts_etapes(dem, le, acteur, etape) values (i, t - 51, a, 'Demande envoyée');
+  insert into ts_demandes(emp, cree, echeance, etape_due) values (b, t - 6, (t - 6 + interval '2 months')::date, (t - 6 + interval '2 months')::date) returning id into i;
+  insert into ts_etapes(dem, le, acteur, etape) values (i, t - 6, b, 'Demande envoyée');
+  -- une demande de précisions
+  insert into ts_demandes(emp, cree, echeance, statut, repondu_le, repondu_par, reponse, question, etape_due)
+    values (f, t - 40, (t - 40 + interval '2 months')::date, 'precisions', t - 30, 'S0406', sirh.ts_calc(f), 'Pourquoi mon salaire est-il dans le bas de la fourchette alors que j''ai mon CACES depuis 3 ans ?', t + 5) returning id into i;
+  insert into ts_etapes(dem, le, acteur, etape, texte) values (i, t - 40, f, 'Demande envoyée', ''), (i, t - 30, 'S0406', 'Réponse transmise', ''),
+    (i, t - 10, f, 'Précisions demandées', 'Pourquoi mon salaire est-il dans le bas de la fourchette alors que j''ai mon CACES depuis 3 ans ?');
+  -- une contestation à analyser
+  insert into ts_demandes(emp, cree, echeance, statut, repondu_le, repondu_par, reponse, contestation, etape_due)
+    values (c, t - 45, (t - 45 + interval '2 months')::date, 'analyse', t - 35, 'S0406', sirh.ts_calc(c), 'Le salaire moyen des hommes de ma catégorie est plus élevé que le mien à poste et ancienneté comparables. Je demande une analyse de mon positionnement.', t + 18) returning id into i;
+  insert into ts_etapes(dem, le, acteur, etape, texte) values (i, t - 45, c, 'Demande envoyée', ''), (i, t - 35, 'S0406', 'Réponse transmise', ''),
+    (i, t - 12, c, 'Écart contesté', 'Le salaire moyen des hommes de ma catégorie est plus élevé que le mien à poste et ancienneté comparables. Je demande une analyse de mon positionnement.');
+  -- une revalorisation à arbitrer par la direction générale
+  insert into ts_demandes(emp, cree, echeance, statut, repondu_le, repondu_par, reponse, contestation, constat, propose, etape_due)
+    select e, t - 70, (t - 70 + interval '2 months')::date, 'arbitrage', t - 60, 'S0406', sirh.ts_calc(e),
+      'Je constate un écart avec mes collègues masculins agents de maîtrise, à responsabilités égales.',
+      'Comparée aux agents de maîtrise du même service et d''ancienneté proche, la salariée est en dessous de la médiane alors que son périmètre d''encadrement est équivalent. Écart non justifié par un critère objectif.',
+      round(p.salaire * 1.045 / 100) * 100, t + 9
+    from employees_private p where p.id = e returning id into i;
+  insert into ts_etapes(dem, le, acteur, etape, texte) select i, x.le, x.ac, x.et, x.tx from (values
+    (t - 70, e, 'Demande envoyée', ''), (t - 60, 'S0406', 'Réponse transmise', ''),
+    (t - 40, e, 'Écart contesté', 'Je constate un écart avec mes collègues masculins agents de maîtrise, à responsabilités égales.'),
+    (t - 6, 'S0406', 'Revalorisation proposée', 'Comparée aux agents de maîtrise du même service et d''ancienneté proche, la salariée est en dessous de la médiane alors que son périmètre d''encadrement est équivalent. Écart non justifié par un critère objectif.')) x(le, ac, et, tx);
 end $$;
 revoke all on function sirh.ts_seed() from public, anon, authenticated;
 select sirh.ts_seed();
