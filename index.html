@@ -692,6 +692,56 @@ label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{
   body.printing .ppage .sld{border:0;border-radius:0;width:254mm;height:142.875mm;aspect-ratio:auto}
   body.printing{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
 }
+/* organigramme */
+.otools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.osf{display:flex;gap:8px;flex:1 1 20em;max-width:34em}
+.osf input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg)}
+.obtn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ozm{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 4px;background:var(--bg)}
+.ozm button{border:0;background:none;min-width:40px;font-size:18px;padding:0}
+.ozm span{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
+.oleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin:4px 0 12px}
+.oleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.ovp{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);height:min(72vh,820px);cursor:grab;overscroll-behavior:contain}
+.ovp.drag{cursor:grabbing;user-select:none}
+.oc{display:inline-block;min-width:100%;padding:24px 16px 40px;box-sizing:border-box}
+.oc ul{display:flex;justify-content:center;margin:0;padding:22px 0 0;position:relative}
+.oc>ul{padding-top:0}
+.oc li{list-style:none;position:relative;padding:22px 8px 0;display:flex;flex-direction:column;align-items:center}
+.oc>ul>li{padding-top:0}
+.oc li::before,.oc li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid #cdbf9f}
+.oc li::after{right:auto;left:50%;border-left:2px solid #cdbf9f}
+.oc li:only-child::before,.oc li:only-child::after{display:none}
+.oc li:only-child{padding-top:22px}
+.oc li:only-child>.ocard:first-child::before{content:"";position:absolute;top:-22px;left:50%;height:22px;border-left:2px solid #cdbf9f}
+.oc>ul>li:only-child{padding-top:0}
+.oc>ul>li:only-child>.ocard:first-child::before{display:none}
+.oc li:first-child::before,.oc li:last-child::after{border:0}
+.oc li:last-child::before{border-right:2px solid #cdbf9f;border-radius:0 8px 0 0}
+.oc li:first-child::after{border-radius:8px 0 0 0}
+.oc ul ul::before{content:"";position:absolute;top:0;left:50%;height:22px;border-left:2px solid #cdbf9f}
+.ocard{position:relative;display:flex;gap:10px;align-items:flex-start;width:15.5em;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--dc);border-radius:10px;padding:10px 10px 10px 12px;text-align:left;box-shadow:0 1px 2px rgba(28,38,32,.06)}
+.ocard .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--dc) 16%,var(--bg));color:var(--dc)}
+.ocard .oi{display:grid;gap:1px;min-width:0;flex:1}
+.ocard .oi .lk{font-size:14.5px;line-height:1.25}
+.ocard .op{font-size:13px;color:var(--ink);line-height:1.3}
+.ocard .lbl{font-size:12.5px}
+.ocard.me{box-shadow:0 0 0 2px var(--signal)}
+.ocard.hl{box-shadow:0 0 0 3px #a8842f;animation:ohl 1.4s ease 2}
+@keyframes ohl{50%{box-shadow:0 0 0 7px rgba(168,132,47,.25)}}
+@media (prefers-reduced-motion:reduce){.ocard.hl{animation:none}}
+.oxp{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);min-height:28px;height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;background:var(--brand);color:var(--brand-ink);border-color:var(--brand);z-index:1}
+.oxp span{font-weight:600;opacity:.85}
+.oleaves{position:relative;margin-top:24px;width:15.5em;box-sizing:border-box;display:grid;gap:6px;padding:10px;border:1px dashed #cdbf9f;border-radius:10px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.oleaves::before{content:"";position:absolute;top:-24px;left:50%;height:22px;border-left:2px solid #cdbf9f}
+.oleaves.wide{width:min(48em,90vw);grid-template-columns:repeat(auto-fill,minmax(14em,1fr))}
+.oleaves>.lbl,.oleaves>.lk{grid-column:1/-1}
+.oleaves>.lk{justify-self:start;font-size:13.5px;min-height:32px}
+.ocard.mini{width:auto;border-top-width:1px;border-left:4px solid var(--dc);padding:6px 8px;gap:8px;align-items:center;box-shadow:none}
+.ocard.mini .av{width:28px;height:28px;font-size:11px}
+.ocard.mini .oi .lk{font-size:13.5px}
+.ocard.mini .op{font-size:12.5px;color:var(--soft)}
+.oleaves+ul{padding-top:22px}
 </style>
 </head>
 <body>
@@ -860,15 +910,15 @@ function level(viewer,target){if(viewer.id===target.id)return"soi";if(isRH())ret
 
 /* ---------- navigation ---------- */
 const VIEWS=[["accueil","Accueil",0,"Mon espace"],["espace","Mon espace","self","Mon espace"],["coffre","Coffre-fort","self","Mon espace"],["aide","Aide et FAQ",0,"Mon espace"],["nouveautes","Nouveautés",0,"Mon espace"],["profil","Mon dossier","self","Mon espace"],["conges","Absences","self","Mon espace"],["heures","Heures sup.","hs","Mon espace"],
- ["gta","Tableau de bord GTA","mr","Temps et équipe"],["veille","Veille RH","veil","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["simul","Simulateur « et si ? »","mr","Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
+ ["gta","Tableau de bord GTA","mr","Temps et équipe"],["veille","Veille RH","veil","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["simul","Simulateur « et si ? »","mr","Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],["organigramme","Organigramme",0,"Temps et équipe"],
  ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Centre de contrôle RH","admin","Projet"],["recettes","Recettes","admin","Projet"],["indicateurs","Indicateurs","mr","Pilotage"],["presentations","Présentations","mr","Pilotage"]];
-const ICON={'indicateurs':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','presentations':'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2 2 4-4"/>','nouveautes':'<path d="M12 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.5 7.8 16l1.1-4.8L5.2 8l4.9-.4z"/><path d="M5 20h14"/>','coffre':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>','aide':'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.01"/>','espace':'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>','veille':'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>','simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
+const ICON={'organigramme':'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>','indicateurs':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','presentations':'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2 2 4-4"/>','nouveautes':'<path d="M12 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.5 7.8 16l1.1-4.8L5.2 8l4.9-.4z"/><path d="M5 20h14"/>','coffre':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>','aide':'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.01"/>','espace':'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>','veille':'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>','simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
 const okRole=r=>{const p=me(),ps=pseudo(p);if(!r)return true;if(r==="self")return!ps;if(r==="hs")return!ps&&hsEligible(p);if(r==="manager")return!ps&&isMgr();
   if(r==="mr")return isMgr()||isRH()||isDir();if(r==="veil")return!ps&&(isMgr()||isRH())||isAdmin();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
 const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&okRole(x[2])};
 const MODS=[["accueil","Accueil","Votre tableau de bord",["accueil"],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],
  ["moi","Mon espace","Tableau de bord, dossier, coffre-fort, aide, nouveautés",["espace","profil","coffre","conges","heures","aide","nouveautes"],'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
- ["temps","Temps et équipe","Planning, GTA, veille, équipe",["gta","veille","planning","simul","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
+ ["temps","Temps et équipe","Planning, GTA, veille, équipe, organigramme",["gta","veille","planning","simul","equipe","annuaire","organigramme"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
  ["pil","Pilotage","Indicateurs et présentations",["indicateurs","presentations"],'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
  ["rh","Administration RH","Suivi, pilotage, règles",["demandes","pilotage","parametrage","docs","journal"],'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],
  ["projet","Projet","Qualité et recette",["controles","recettes"],'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>']];
@@ -904,7 +954,7 @@ function render(){
   $("nav").innerHTML=MODS.map(([id,name,desc,views,ic])=>{const vs=views.filter(allowed);if(!vs.length)return"";const tot=vs.reduce((a,k)=>a+cnt(k),0),solo=id==="accueil";
     return'<div class="mod'+(cur[0]===id?" on":"")+(openMod===id?" open":"")+'" data-mod="'+id+'"><a class="mi" href="#'+(vs.includes(v)?v:vs[0])+'" data-l="'+esc(name)+'" aria-label="'+esc(name)+(tot?" ("+tot+" à traiter)":"")+'"'+(solo?"":' data-sub aria-expanded="'+(openMod===id)+'" aria-controls="fly-'+id+'"')+(cur[0]===id?' aria-current="true"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span class="ml" aria-hidden="true">'+esc(id==="rh"?"RH":id==="temps"?"Équipe":name)+"</span>"+(tot?'<span class="dot" aria-hidden="true">'+(tot>99?"99+":tot)+"</span>":"")+"</a>"+
       '<div class="fly'+(solo?" solo":"")+'" id="fly-'+id+'"><div class="pan"><div class="t"><b>'+esc(name)+"</b>"+(solo?"":"<span>"+esc(desc)+"</span>")+"</div>"+(solo?"":vs.map(k=>{const n=cnt(k);return'<a href="#'+k+'" data-l="'+esc(lab(k))+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+esc(lab(k))+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join(""))+"</div></div></div>"}).join("");
-  $("main").innerHTML="<section>"+({indicateurs,presentations,nouveautes,accueil,espace,coffre,aide,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
+  $("main").innerHTML="<section>"+({organigramme,indicateurs,presentations,nouveautes,accueil,espace,coffre,aide,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
   after[v]&&after[v]();
 }
 const after={};
@@ -1215,7 +1265,7 @@ const FAQ=[["Démarrer",0,[
   ["Comment déclarer des heures supplémentaires ?","Dans <a href=\"#heures\">Heures sup.</a>, indiquez la date, le nombre d'heures et le motif. Votre manager les valide ; vous êtes prévenu·e par une notification."],
   ["Qu'est-ce que le contingent annuel ?","C'est le nombre maximal d'heures supplémentaires sur l'année civile. Votre compteur et le pourcentage utilisé sont affichés dans la tuile Heures supplémentaires."]]],
  ["Documents et paie",0,[
-  ["Où sont mes bulletins de paie ?","Dans votre <a href=\"#coffre\">coffre-fort</a>, et pas dans votre dossier. Pour l'ouvrir, confirmez votre mot de passe : il reste ouvert 10 minutes, puis se referme tout seul."],
+  ["Où sont mes bulletins de paie ?","Dans votre <a href=\"#coffre\">coffre-fort</a>, et pas dans votre dossier. Pour l'ouvrir, confirmez votre mot de passe : il reste ouvert 10 minutes, puis se referme tout seul. Votre salaire annuel brut, lui, reste affiché dans <a href=\"#profil\">Mon dossier</a>, onglet Informations : seuls vous et les RH le voient."],
   ["Qui peut voir mes bulletins de paie ?","Vous seul·e, depuis votre coffre-fort. Ni votre manager, ni l'administratrice en « voir en tant que » ne peuvent l'ouvrir."],
   ["Comment obtenir une attestation employeur ?","Dans <a href=\"#profil\">Mon dossier</a>, onglet Documents, cliquez sur « Demander une attestation employeur ». Le service RH la dépose dans votre dossier et vous êtes prévenu·e."],
   ["Comment changer de RIB ?","Dans <a href=\"#profil\">Mon dossier</a>, onglet Documents, « Déposer un nouveau RIB ». Le nouveau RIB remplace l'ancien pour le prochain virement."]]],
@@ -1784,6 +1834,53 @@ function presPrint(d){let z=$("pprint");if(z)z.remove();z=document.createElement
   document.body.classList.add("printing");const prevT=document.title;document.title=d.nom;
   const done=()=>{document.body.classList.remove("printing");document.title=prevT;const x=$("pprint");if(x)x.remove();removeEventListener("afterprint",done)};addEventListener("afterprint",done);
   setTimeout(()=>print(),300)}
+
+/* ---------- organigramme : managers dépliables, équipes directes en liste compacte, recherche, zoom, glisser pour se déplacer ---------- */
+const ODC=["#1e3d2a","#b98a2e","#3f7480","#b5652f","#6f9468","#7d5a8c","#a4372a","#5d6a61","#2f7a4a","#8c6d3f"];
+let oex=null,oall=new Set(),ohl="",oz=matchMedia("(max-width:700px)").matches?.8:1,osc=null;
+const oKids=id=>P.filter(p=>p.manager===id&&!pseudo(p)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+const oIsMgr=id=>P.some(p=>p.manager===id);
+function oSize(id){let n=0;oKids(id).forEach(k=>{n+=1+oSize(k.id)});return n}
+const oRoot=()=>P.find(p=>!pseudo(p)&&(!p.manager||!byId[p.manager]));
+const oCol=d=>ODC[Math.max(0,DEPTS.indexOf(d))%ODC.length];
+function oInit(){if(oex)return;oex=new Set();const r=oRoot();if(!r)return;oex.add(r.id)}
+function oPath(id){const L=[];let p=byId[id];while(p&&p.manager&&byId[p.manager]){L.unshift(p.manager);p=byId[p.manager]}return L}
+function oCard(p,mini){const m=oIsMgr(p.id),n=m?oSize(p.id):0,open=oex.has(p.id),me_=U&&p.id===me().id;
+  return'<div class="ocard'+(mini?" mini":"")+(ohl===p.id?" hl":"")+(me_?" me":"")+'" id="oc-'+p.id+'" style="--dc:'+oCol(p.dept)+'">'+
+   '<span class="av" aria-hidden="true">'+esc(ini(p))+'</span><span class="oi"><button class="lk" data-pid="'+p.id+'">'+esc(full(p))+(me_?' <span class="bd att">Vous</span>':"")+"</button>"+
+   '<span class="op">'+esc(p.poste)+"</span>"+(mini?"":'<span class="lbl">'+esc(p.dept)+" · "+esc(p.site)+"</span>")+"</span>"+
+   (m&&!mini?'<button class="oxp" data-oxp="'+p.id+'" aria-expanded="'+open+'" aria-label="'+(open?"Replier":"Déplier")+" l'équipe de "+esc(full(p))+" ("+n+' personnes)"><span>'+n+"</span>"+(open?"−":"+")+"</button>":"")+"</div>"}
+function oNode(p){const kids=oKids(p.id),mg=kids.filter(k=>oIsMgr(k.id)),lv=kids.filter(k=>!oIsMgr(k.id)),open=oex.has(p.id);let h=oCard(p);
+  if(open&&lv.length){const all=oall.has(p.id)||lv.length<=8,show=all?lv:lv.slice(0,6);
+    h+='<div class="oleaves'+(lv.length>12&&all?" wide":"")+'"><span class="lbl">Équipe directe · '+lv.length+"</span>"+show.map(k=>oCard(k,true)).join("")+(lv.length>8?'<button class="lk" data-oall="'+p.id+'">'+(all?"Réduire la liste":"Voir les "+(lv.length-6)+" autres")+"</button>":"")+"</div>"}
+  if(open&&mg.length)h+="<ul>"+mg.map(k=>"<li>"+oNode(k)+"</li>").join("")+"</ul>";
+  return h}
+function organigramme(){oInit();const r=oRoot();if(!r)return'<div class="head"><h1>Organigramme</h1></div><p class="empty">Organigramme indisponible.</p>';
+  const nm=P.filter(p=>oIsMgr(p.id)).length;
+  return'<div class="head"><div><h1>Organigramme</h1><p class="sub">'+P.filter(p=>!pseudo(p)).length+" collaborateurs · "+nm+" managers. Dépliez une équipe avec le bouton chiffré, cliquez sur un nom pour ouvrir la fiche, glissez le fond pour vous déplacer.</p></div></div>"+
+  '<div class="otools"><form id="osf" class="osf" role="search"><label for="osq" class="sr">Rechercher une personne dans l\'organigramme</label><input id="osq" list="osl" placeholder="Rechercher une personne…" autocomplete="off"><datalist id="osl">'+P.filter(p=>!pseudo(p)).map(p=>'<option value="'+esc(full(p))+" ("+p.id+')">').join("")+'</datalist><button class="pri">Trouver</button></form>'+
+  '<div class="obtn">'+(byId[me().id]&&!pseudo(me())?'<button data-ome>Me situer</button>':"")+'<button data-oexp="all">Tout déplier</button><button data-oexp="none">Replier</button>'+
+  '<span class="ozm" role="group" aria-label="Zoom"><button data-oz="-1" aria-label="Dézoomer">−</button><span aria-live="polite">'+Math.round(oz*100)+' %</span><button data-oz="1" aria-label="Zoomer">+</button></span></div></div>'+
+  '<p class="err" id="oserr" role="alert"></p><div class="oleg">'+DEPTS.map(d=>'<span><i style="background:'+oCol(d)+'"></i>'+esc(d)+"</span>").join("")+"</div>"+
+  '<div class="ovp" id="ovp"><div class="oc" style="zoom:'+oz+'"><ul><li>'+oNode(r)+"</li></ul></div></div>"}
+function oFocus(id,smooth){ohl=id;oPath(id).forEach(x=>oex.add(x));const p=byId[id],m=p&&p.manager;if(m){const lv=oKids(m).filter(k=>!oIsMgr(k.id));if(lv.slice(6).some(k=>k.id===id))oall.add(m)}
+  render();requestAnimationFrame(()=>{const e=$("oc-"+id);if(e){e.scrollIntoView({block:"center",inline:"center",behavior:smooth?"smooth":"auto"});const b=e.querySelector("[data-pid]");if(b)b.focus({preventScroll:true})}})}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-oxp],[data-oall],[data-oexp],[data-oz],[data-ome]");if(!t)return;const d=t.dataset;
+  if(d.oxp){oex.has(d.oxp)?oex.delete(d.oxp):oex.add(d.oxp);ohl="";render();const b=document.querySelector('[data-oxp="'+d.oxp+'"]');if(b)b.focus({preventScroll:true});return}
+  if(d.oall){oall.has(d.oall)?oall.delete(d.oall):oall.add(d.oall);render();return}
+  if(d.oexp){if(d.oexp==="all")P.forEach(p=>{if(oIsMgr(p.id))oex.add(p.id)});else{oex=null;oInit()}ohl="";render();return}
+  if(d.oz){oz=Math.min(1.3,Math.max(.4,Math.round((oz+(+d.oz)*.1)*10)/10));render();return}
+  if(d.ome!==undefined)oFocus(me().id,true)});
+document.addEventListener("submit",e=>{if(e.target.id!=="osf")return;e.preventDefault();const v=$("osq").value.trim(),m=v.match(/\(([A-Z]\d+)\)$/);let p=m&&byId[m[1]];
+  if(!p&&v){const q=v.toLowerCase(),L=P.filter(x=>!pseudo(x)&&full(x).toLowerCase().includes(q));if(L.length===1)p=L[0]}
+  if(!p){$("oserr").textContent=v?"Personne introuvable : choisissez un nom dans la liste.":"Saisissez un nom.";return}oFocus(p.id,true)});
+/* glisser le fond pour se déplacer dans l'organigramme (souris) */
+after.organigramme=()=>{const vp=$("ovp");if(!vp)return;let d=null;
+  if(osc){vp.scrollLeft=osc[0];vp.scrollTop=osc[1]}else vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2;
+  vp.onscroll=()=>{osc=[vp.scrollLeft,vp.scrollTop]};
+  vp.onpointerdown=e=>{if(e.pointerType!=="mouse"||e.target.closest("button,a,input"))return;d={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};vp.classList.add("drag")};
+  vp.onpointermove=e=>{if(!d)return;vp.scrollLeft=d.l-(e.clientX-d.x);vp.scrollTop=d.t-(e.clientY-d.y)};
+  vp.onpointerup=vp.onpointerleave=()=>{d=null;vp.classList.remove("drag")}};
 
 /* planning */
 let pmo=0,pteam=null;
