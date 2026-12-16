@@ -316,6 +316,7 @@ begin
   perform setval(pg_get_serial_sequence('sirh.heures_sup','id'), greatest(1,(select coalesce(max(id),0) from heures_sup)));
   perform setval(pg_get_serial_sequence('sirh.delegations','id'), greatest(1,(select coalesce(max(id),0) from delegations)));
   perform setval(pg_get_serial_sequence('sirh.doc_requests','id'), greatest(1,(select coalesce(max(id),0) from doc_requests)));
+  if to_regclass('sirh.postes') is not null then perform sirh.recrut_seed(); end if;
   if to_regclass('sirh.notifs') is not null then perform sirh.notifs_seed(); end if;
   if to_regclass('sirh.humeur') is not null then perform sirh.humeur_seed(); end if;
   perform set_config('sirh.seeding', '', true);
@@ -830,3 +831,228 @@ begin
 end $$;
 drop trigger if exists pres_check on sirh.presentations;
 create trigger pres_check before insert or update on sirh.presentations for each row execute function sirh.check_pres();
+
+-- ---------- 14. recrutement : postes (demande du manager, validation de la direction) et candidatures ----------
+-- Toutes les écritures passent par des fonctions qui contrôlent le rôle ; les tables ne sont qu'en lecture (selon les droits).
+-- Les salariés embauchés depuis la démo portent recrue = true : la remise à zéro les efface.
+alter table sirh.employees add column if not exists recrue boolean not null default false;
+create table if not exists sirh.postes(id bigint generated always as identity primary key,
+  titre text not null check (char_length(btrim(titre)) between 2 and 80), dept text not null, site text not null,
+  manager text not null references sirh.employees(id), contrat text not null default 'CDI' check (contrat in ('CDI','CDD')),
+  temps text not null default 'Temps plein' check (temps in ('Temps plein','Temps partiel')), csp text not null check (csp in ('Ouvrier','Employé','Agent de maîtrise','Cadre')),
+  smin numeric not null check (smin > 0), smax numeric not null, motif text not null default 'creation' check (motif in ('creation','remplacement')),
+  descr text not null default '' check (char_length(descr) <= 1500),
+  statut text not null default 'demande' check (statut in ('demande','ouvert','refuse','pourvu','clos')),
+  cree date not null default sirh.today(), par text not null default sirh.me(), decide_le date, decide_par text, decision text not null default '',
+  ouvert_le date, pourvu_le date, check (smax >= smin));
+create table if not exists sirh.candidats(id bigint generated always as identity primary key, poste bigint not null references sirh.postes(id) on delete cascade,
+  prenom text not null, nom text not null, email text not null default '', source text not null default 'Site carrière'
+    check (source in ('Site carrière','LinkedIn','France Travail','Cooptation','Cabinet','Candidature spontanée')),
+  etape text not null default 'recu' check (etape in ('recu','preselection','entretien','offre','embauche','refuse')),
+  recu date not null default sirh.today(), maj date not null default sirh.today(), refus_le date, motif_refus text not null default '',
+  note smallint check (note between 1 and 4), avis text not null default '' check (char_length(avis) <= 600), avis_par text,
+  hist jsonb not null default '[]'::jsonb, emp text, arrivee jsonb not null default '[]'::jsonb, anonyme boolean not null default false);
+create index if not exists candidats_poste on sirh.candidats(poste);
+alter table sirh.postes enable row level security; alter table sirh.candidats enable row level security;
+drop policy if exists po_read on sirh.postes;
+create policy po_read on sirh.postes for select to authenticated using (sirh.is_staff() or sirh.has_role('direction') or manager = sirh.me());
+drop policy if exists ca_read on sirh.candidats;
+-- le manager ne voit les candidats de ses postes qu'à partir de la présélection
+create policy ca_read on sirh.candidats for select to authenticated using (sirh.is_staff() or sirh.has_role('direction')
+  or (etape <> 'recu' and exists(select 1 from sirh.postes p where p.id = poste and p.manager = sirh.me())));
+revoke all on sirh.postes, sirh.candidats from anon, authenticated;
+grant select on sirh.postes, sirh.candidats to authenticated; grant all on sirh.postes, sirh.candidats to service_role;
+
+create or replace function sirh.rec_ecrit() returns void language plpgsql stable as $$
+begin if sirh.view_as() is not null then raise exception 'Lecture seule en « voir en tant que ».'; end if; end $$;
+create or replace function sirh.rec_hist(h jsonb, e text) returns jsonb language sql stable as $$
+  select h || jsonb_build_array(jsonb_build_object('e', e, 'd', sirh.today(), 'par', sirh.me())) $$;
+
+-- demande de recrutement : par un manager pour son équipe, ou par les RH pour un manager
+create or replace function sirh.rec_demander(titre text, dept text, site text, csp text, contrat text, temps text, smin numeric, smax numeric, motif text, descr text, manager text default null)
+returns bigint language plpgsql security definer set search_path = sirh as $$
+declare m text := coalesce(nullif(manager,''), sirh.me()); i bigint;
+begin
+  perform sirh.rec_ecrit();
+  if not (sirh.is_staff() or (m = sirh.me() and exists(select 1 from employees where employees.manager = m))) then raise exception 'Seuls un manager (pour son équipe) ou les RH peuvent demander un recrutement.'; end if;
+  if not exists(select 1 from employees where id = m) then raise exception 'Manager inconnu.'; end if;
+  insert into postes(titre, dept, site, manager, csp, contrat, temps, smin, smax, motif, descr, par)
+  values (btrim(titre), dept, site, m, csp, contrat, temps, smin, smax, motif, coalesce(descr,''), sirh.me()) returning id into i;
+  perform sirh.audit('Demande de recrutement', m, btrim(titre) || ' · ' || dept || ' · ' || site);
+  return i;
+end $$;
+-- décision de la direction
+create or replace function sirh.rec_decider(p bigint, ok boolean, commentaire text default '') returns void language plpgsql security definer set search_path = sirh as $$
+declare r postes;
+begin
+  perform sirh.rec_ecrit();
+  if not sirh.has_role('direction') then raise exception 'Seule la direction valide les demandes de recrutement.'; end if;
+  select * into r from postes where id = p for update; if r.id is null then raise exception 'Poste introuvable.'; end if;
+  if r.statut <> 'demande' then raise exception 'Cette demande a déjà été traitée.'; end if;
+  update postes set statut = case when ok then 'ouvert' else 'refuse' end, decide_le = sirh.today(), decide_par = sirh.me(), decision = coalesce(commentaire,''),
+    ouvert_le = case when ok then sirh.today() end where id = p;
+  perform sirh.audit(case when ok then 'Recrutement validé' else 'Recrutement refusé' end, r.manager, r.titre || coalesce(nullif(' · ' || commentaire, ' · '), ''));
+end $$;
+create or replace function sirh.rec_clore(p bigint) returns void language plpgsql security definer set search_path = sirh as $$
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  update postes set statut = 'clos' where id = p and statut = 'ouvert'; if not found then raise exception 'Seul un poste ouvert peut être clos.'; end if;
+  perform sirh.audit('Poste clos sans embauche', (select manager from postes where id = p), (select titre from postes where id = p));
+end $$;
+create or replace function sirh.rec_candidat(p bigint, prenom text, nom text, email text, source text) returns bigint language plpgsql security definer set search_path = sirh as $$
+declare i bigint;
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  if not exists(select 1 from postes where id = p and statut = 'ouvert') then raise exception 'Le poste doit être ouvert pour recevoir des candidatures.'; end if;
+  if char_length(btrim(prenom)) < 1 or char_length(btrim(nom)) < 1 then raise exception 'Prénom et nom obligatoires.'; end if;
+  insert into candidats(poste, prenom, nom, email, source, hist) values (p, btrim(prenom), btrim(nom), coalesce(btrim(email),''), source, sirh.rec_hist('[]','recu')) returning id into i;
+  perform sirh.audit('Candidature enregistrée', (select manager from postes where id = p), btrim(prenom) || ' ' || btrim(nom) || ' · ' || (select titre from postes where id = p));
+  return i;
+end $$;
+-- déplacer une candidature (RH) ; l'embauche passe par rec_embaucher
+create or replace function sirh.rec_etape(c bigint, etape text, motif text default '') returns void language plpgsql security definer set search_path = sirh as $$
+declare r candidats; po postes;
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  select * into r from candidats where id = c for update; if r.id is null then raise exception 'Candidature introuvable.'; end if;
+  select * into po from postes where id = r.poste;
+  if etape not in ('recu','preselection','entretien','offre','refuse') then raise exception 'Étape non autorisée.'; end if;
+  if r.etape = 'embauche' then raise exception 'Candidat déjà embauché.'; end if;
+  if r.anonyme then raise exception 'Candidature anonymisée.'; end if;
+  if po.statut <> 'ouvert' and etape <> 'refuse' then raise exception 'Le poste n''est plus ouvert.'; end if;
+  if etape = 'refuse' and char_length(btrim(coalesce(motif,''))) < 3 then raise exception 'Indiquez le motif du refus.'; end if;
+  update candidats set etape = rec_etape.etape, maj = sirh.today(), hist = sirh.rec_hist(r.hist, rec_etape.etape),
+    refus_le = case when rec_etape.etape = 'refuse' then sirh.today() end, motif_refus = case when rec_etape.etape = 'refuse' then btrim(motif) else '' end where id = c;
+  perform sirh.audit('Candidature : ' || case etape when 'recu' then 'reçue' when 'preselection' then 'présélection' when 'entretien' then 'entretien' when 'offre' then 'offre' else 'refusée' end,
+    po.manager, r.prenom || ' ' || r.nom || ' · ' || po.titre);
+end $$;
+-- avis du manager après entretien (ou des RH)
+create or replace function sirh.rec_avis(c bigint, note int, avis text) returns void language plpgsql security definer set search_path = sirh as $$
+declare r candidats; po postes;
+begin
+  perform sirh.rec_ecrit();
+  select * into r from candidats where id = c; if r.id is null then raise exception 'Candidature introuvable.'; end if; select * into po from postes where id = r.poste;
+  if not (sirh.is_staff() or po.manager = sirh.me()) then raise exception 'Seuls le manager du poste et les RH donnent un avis.'; end if;
+  if r.etape not in ('entretien','offre') then raise exception 'L''avis se donne après l''entretien.'; end if;
+  update candidats set note = rec_avis.note, avis = btrim(coalesce(rec_avis.avis,'')), avis_par = sirh.me(), maj = sirh.today() where id = c;
+  perform sirh.audit('Avis sur un candidat', po.manager, r.prenom || ' ' || r.nom || ' · ' || note || '/4');
+end $$;
+-- embauche : crée la fiche salarié (rattachée au manager du poste), pourvoit le poste, prépare la liste d'arrivée
+create or replace function sirh.rec_embaucher(c bigint, entree date, salaire numeric) returns text language plpgsql security definer set search_path = sirh as $$
+declare r candidats; po postes; e text; n int; mail text;
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  select * into r from candidats where id = c for update; if r.id is null then raise exception 'Candidature introuvable.'; end if;
+  select * into po from postes where id = r.poste for update;
+  if r.etape <> 'offre' then raise exception 'Seul un candidat au stade de l''offre peut être embauché.'; end if;
+  if po.statut <> 'ouvert' then raise exception 'Le poste n''est plus ouvert.'; end if;
+  if entree is null or entree < sirh.today() then raise exception 'La date d''entrée doit être aujourd''hui ou plus tard.'; end if;
+  if salaire is null or salaire <= 0 then raise exception 'Indiquez le salaire annuel brut.'; end if;
+  select coalesce(max(substr(id,2)::int), 9000) + 1 into n from employees where id ~ '^S9[0-9]{3}$';
+  e := 'S' || n;
+  mail := lower(translate(r.prenom || '.' || r.nom || '.' || n, 'àâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ '' ', 'aaaeeeeiioouuucAAAEEEEIIOOUUUC--')) || '@silvaro.fr';
+  insert into employees(id, prenom, nom, sexe, dept, site, poste, csp, contrat, temps, entree, manager, email, cp, recrue)
+  values (e, r.prenom, r.nom, null, po.dept, po.site, po.titre, po.csp, po.contrat, po.temps, entree, po.manager, mail, 0, true);
+  insert into employees_private(id, naissance, salaire) values (e, null, salaire);
+  update candidats set etape = 'embauche', emp = e, maj = sirh.today(), hist = sirh.rec_hist(r.hist, 'embauche'),
+    arrivee = '[{"t":"Contrat de travail signé","f":false},{"t":"Déclaration préalable à l''embauche (DPAE)","f":false},{"t":"Visite d''information et de prévention planifiée","f":false},{"t":"Poste de travail, matériel et badge prêts","f":false},{"t":"Accueil et parrain désignés","f":false},{"t":"Entretien de fin de période d''essai planifié","f":false}]'::jsonb
+  where id = c;
+  update postes set statut = 'pourvu', pourvu_le = sirh.today() where id = po.id;
+  perform sirh.audit('Embauche', e, r.prenom || ' ' || r.nom || ' · ' || po.titre || ' · entrée le ' || to_char(entree,'DD/MM/YYYY'));
+  return e;
+end $$;
+create or replace function sirh.rec_tache(c bigint, i int, fait boolean) returns void language plpgsql security definer set search_path = sirh as $$
+declare r candidats; po postes;
+begin
+  perform sirh.rec_ecrit();
+  select * into r from candidats where id = c; if r.id is null or r.etape <> 'embauche' then raise exception 'Aucune arrivée à préparer.'; end if; select * into po from postes where id = r.poste;
+  if not (sirh.is_staff() or po.manager = sirh.me()) then raise exception 'Seuls le manager et les RH suivent l''arrivée.'; end if;
+  if i < 0 or i >= jsonb_array_length(r.arrivee) then raise exception 'Tâche inconnue.'; end if;
+  update candidats set arrivee = jsonb_set(arrivee, array[i::text,'f'], to_jsonb(fait)) where id = c;
+end $$;
+-- RGPD : un candidat non retenu est anonymisé au plus tard 2 ans après le refus (recommandation CNIL)
+create or replace function sirh.rec_anonymiser(c bigint default null) returns int language plpgsql security definer set search_path = sirh as $$
+declare n int;
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  update candidats set prenom = 'Candidat', nom = 'anonymisé', email = '', avis = '', motif_refus = case when motif_refus = '' then '' else 'Motif effacé' end, anonyme = true
+  where etape = 'refuse' and not anonyme and (id = c or (c is null and refus_le <= sirh.today() - interval '2 years'));
+  get diagnostics n = row_count;
+  if n = 0 and c is not null then raise exception 'Seule une candidature refusée peut être anonymisée.'; end if;
+  perform sirh.audit('Anonymisation RGPD', '', n || ' candidature' || case when n > 1 then 's' else '' end);
+  return n;
+end $$;
+revoke all on function sirh.rec_demander(text,text,text,text,text,text,numeric,numeric,text,text,text), sirh.rec_decider(bigint,boolean,text), sirh.rec_clore(bigint),
+  sirh.rec_candidat(bigint,text,text,text,text), sirh.rec_etape(bigint,text,text), sirh.rec_avis(bigint,int,text), sirh.rec_embaucher(bigint,date,numeric),
+  sirh.rec_tache(bigint,int,boolean), sirh.rec_anonymiser(bigint) from public, anon;
+grant execute on function sirh.rec_demander(text,text,text,text,text,text,numeric,numeric,text,text,text), sirh.rec_decider(bigint,boolean,text), sirh.rec_clore(bigint),
+  sirh.rec_candidat(bigint,text,text,text,text), sirh.rec_etape(bigint,text,text), sirh.rec_avis(bigint,int,text), sirh.rec_embaucher(bigint,date,numeric),
+  sirh.rec_tache(bigint,int,boolean), sirh.rec_anonymiser(bigint) to authenticated;
+
+-- jeu de démo du recrutement, daté par rapport au jour (noms fictifs) ; efface aussi les salariés embauchés pendant la démo
+create or replace function sirh.recrut_seed() returns void language plpgsql security definer set search_path = sirh as $$
+declare t date := sirh.today(); pr text[] := array['Inès','Hugo','Lina','Malo','Chloé','Nolan','Jade','Sacha','Lou','Ethan','Maëlle','Timéo','Rose','Axel','Anaïs','Yanis','Margaux','Léon','Elsa','Gabin','Zoé','Arthur','Clara','Noé','Agathe','Mathis','Léna','Robin','Iris','Simon','Alice','Victor','Romane','Jules','Capucine','Eliott','Louna','Basile','Mila','Paul'];
+  nm text[] := array['Lemaire','Barbier','Colin','Gauthier','Perrin','Renaud','Masson','Marchand','Dumont','Lefèvre','Rolland','Hamel','Brun','Faure','Giraud','Hubert','Joly','Leclerc','Meunier','Noël','Olivier','Poulain','Riviere','Schmitt','Tessier','Vidal','Weber','Aubert','Bertin','Carré'];
+  src text[] := array['Site carrière','LinkedIn','France Travail','Cooptation','Cabinet','Candidature spontanée','LinkedIn','Site carrière'];
+  et text[]; p bigint; k int := 0; i int; d int; e text; po record;
+begin
+  delete from candidats where true; delete from postes where true;
+  delete from veille where emp in (select id from employees where recrue) or mgr in (select id from employees where recrue);
+  delete from veille_notes where mgr in (select id from employees where recrue);
+  delete from absences where emp in (select id from employees where recrue); delete from heures_sup where emp in (select id from employees where recrue);
+  delete from documents where emp in (select id from employees where recrue); delete from doc_requests where emp in (select id from employees where recrue);
+  delete from habilitations where emp in (select id from employees where recrue); delete from entretiens where emp in (select id from employees where recrue);
+  delete from delegations where from_emp in (select id from employees where recrue) or to_emp in (select id from employees where recrue);
+  delete from employees where recrue;
+  -- postes : (titre, dept, site, manager, csp, contrat, statut, ouvert il y a n jours, smin, smax, motif)
+  for po in select * from (values
+    ('Cariste',                         'Logistique','Valence','S0575','Ouvrier','CDI','ouvert', 34, 24000, 27000,'remplacement'),
+    ('Préparateur de commandes',        'Logistique','Valence','S0575','Ouvrier','CDD','demande', 0, 23000, 25000,'creation'),
+    ('Commercial terrain',              'Commercial','Lyon',  'S0325','Employé','CDI','ouvert', 52, 32000, 38000,'creation'),
+    ('Ingénieur R&D mobilier',          'R&D',       'Lyon',  'S0356','Cadre','CDI','ouvert', 21, 42000, 50000,'creation'),
+    ('Développeur web',                 'IT',        'Lyon',  'S0424','Cadre','CDI','demande', 0, 40000, 48000,'creation'),
+    ('Responsable d''atelier',          'Production','Saint-Étienne','S0054','Agent de maîtrise','CDI','pourvu', 95, 34000, 39000,'remplacement'),
+    ('Contrôleur qualité',              'Qualité',   'Saint-Étienne','S0250','Agent de maîtrise','CDI','pourvu', 140, 30000, 34000,'creation'),
+    ('Chargé de communication',         'Marketing', 'Lyon',  'S0345','Employé','CDD','refuse', 0, 28000, 31000,'creation'),
+    ('Comptable fournisseurs',          'Finance',   'Lyon',  'S0396','Employé','CDI','pourvu', 900, 29000, 33000,'remplacement')
+  ) v(titre, dept, site, mgr, csp, contrat, statut, age, smin, smax, motif) loop
+    insert into postes(titre, dept, site, manager, csp, contrat, smin, smax, motif, statut, cree, par, decide_le, decide_par, ouvert_le, pourvu_le, decision, descr)
+    values (po.titre, po.dept, po.site, po.mgr, po.csp, po.contrat, po.smin, po.smax, po.motif, po.statut,
+      t - po.age - case when po.statut = 'demande' then 2 else 6 end, po.mgr,
+      case when po.statut <> 'demande' then t - po.age - case when po.statut = 'refuse' then 3 else 0 end end, case when po.statut <> 'demande' then 'S0445' end,
+      case when po.statut in ('ouvert','pourvu') then t - po.age end,
+      case when po.statut = 'pourvu' then t - po.age + case when po.age > 500 then 48 else 41 + (po.age % 9) end end,
+      case when po.statut = 'refuse' then 'Budget non prévu cette année : à reprendre au prochain exercice.' else '' end,
+      'Rattaché(e) à ' || sirh.full_name(po.mgr) || ', vous rejoignez l''équipe ' || po.dept || ' du site de ' || po.site || '.')
+    returning id into p;
+    if po.statut in ('ouvert','pourvu') then
+      et := case po.titre
+        when 'Cariste' then array['recu','recu','recu','preselection','preselection','entretien','entretien','offre','refuse','refuse']
+        when 'Commercial terrain' then array['recu','recu','preselection','preselection','entretien','refuse','refuse','refuse']
+        when 'Ingénieur R&D mobilier' then array['recu','recu','recu','preselection','entretien','refuse']
+        else array['embauche','refuse','refuse','refuse','refuse'] end;
+      for i in 1 .. array_length(et,1) loop
+        k := k + 1; d := least(greatest(po.age - 3 - (k * 7) % (greatest(po.age,8) - 4), 1), po.age);
+        insert into candidats(poste, prenom, nom, email, source, etape, recu, maj, refus_le, motif_refus, note, avis, avis_par, hist)
+        values (p, pr[1 + (k * 7) % 40], nm[1 + (k * 11) % 30], lower(translate(pr[1 + (k * 7) % 40] || '.' || nm[1 + (k * 11) % 30], 'àâäéèêëîïôöùûüç', 'aaaeeeeiioouuuc')) || '@exemple.fr',
+          src[1 + (k * 3) % 8], et[i], t - d, t - greatest(d / 3, 0),
+          case when et[i] = 'refuse' then t - greatest(d / 3, 0) end,
+          case when et[i] = 'refuse' then (array['Expérience insuffisante sur le poste','Prétentions salariales hors budget','Candidat retenu sur un autre profil','Désistement du candidat'])[1 + k % 4] else '' end,
+          case when et[i] in ('entretien','offre','embauche') then 2 + k % 3 end,
+          case when et[i] in ('entretien','offre','embauche') then (array['Bonne connaissance du métier, à l''aise avec l''équipe.','Profil solide, quelques réserves sur la disponibilité.','Très bon échange, motivation évidente.'])[1 + k % 3] else '' end,
+          case when et[i] in ('entretien','offre','embauche') then po.mgr end,
+          (select jsonb_agg(jsonb_build_object('e', s, 'd', t - d + (o::int - 1) * greatest(d / 5, 1), 'par', 'S0406')) from unnest(
+            case et[i] when 'recu' then array['recu'] when 'preselection' then array['recu','preselection'] when 'entretien' then array['recu','preselection','entretien']
+              when 'offre' then array['recu','preselection','entretien','offre'] when 'embauche' then array['recu','preselection','entretien','offre','embauche']
+              else array['recu','refuse'] end) with ordinality as x(s, o)));
+      end loop;
+    end if;
+  end loop;
+  -- candidats refusés depuis plus de 2 ans (poste pourvu il y a 900 jours) : à anonymiser au titre du RGPD
+  update candidats c set recu = p.ouvert_le + (c.id % 10)::int, maj = p.ouvert_le + 30,
+    refus_le = case when c.etape = 'refuse' then p.ouvert_le + 30 end,
+    hist = case when c.etape = 'refuse' then jsonb_build_array(jsonb_build_object('e','recu','d',p.ouvert_le + (c.id % 10)::int,'par','S0406'), jsonb_build_object('e','refuse','d',p.ouvert_le + 30,'par','S0406'))
+      else (select jsonb_agg(jsonb_set(h, '{d}', to_jsonb(p.ouvert_le + 3 + (o::int - 1) * 9))) from jsonb_array_elements(c.hist) with ordinality as x(h, o)) end
+  from postes p where p.id = c.poste and p.titre = 'Comptable fournisseurs';
+end $$;
+revoke all on function sirh.recrut_seed() from public, anon, authenticated;
