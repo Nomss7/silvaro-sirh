@@ -781,6 +781,20 @@ label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{
 .rtodo label{display:flex;gap:8px;align-items:center;font-size:14px}
 .rtodo input{width:18px;height:18px;accent-color:var(--brand)}
 @media (max-width:700px){.rboard{grid-template-columns:repeat(6,minmax(78vw,1fr));scroll-snap-type:x mandatory}.rcol{scroll-snap-align:start}}
+/* visite guidée */
+#tcatch{position:fixed;inset:0;z-index:900;background:transparent}
+#tspot{position:fixed;z-index:901;border-radius:12px;box-shadow:0 0 0 200vmax rgba(20,32,25,.58);outline:2px solid var(--signal);outline-offset:0;pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+#tspot.none{top:50%;left:50%;width:0;height:0;outline:none}
+#tbub{position:fixed;z-index:902;width:360px;max-width:calc(100vw - 24px);background:#fffdf8;color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--signal);border-radius:14px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.28);font-family:var(--f-text)}
+#tbub.mid{top:50%;left:50%;transform:translate(-50%,-50%);width:440px}
+#tbub.bot{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto}
+#tbub.top{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));width:auto}
+#tbub .tn{margin:0 0 4px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6a22}
+#tbub h3{margin:0 0 8px;font-family:var(--f-title);font-weight:400;font-size:1.35rem;color:var(--brand)}
+#tbub p{margin:0 0 14px;line-height:1.5;font-size:.95rem}
+#tbub .tacts{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#tbub .tacts .lk{margin-right:auto}
+@media (prefers-reduced-motion:reduce){#tspot{transition:none}}
 </style>
 </head>
 <body>
@@ -810,7 +824,7 @@ label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{
   <a class="hlogo" href="#accueil" aria-label="Silvarô SIRH, accueil"><img src="assets/logo-horizontal.png" width="1071" height="241" alt="Silvarô"><span>SIRH</span></a>
   <div class="crumb" id="crumb"></div>
   <div class="gs"><input id="gs" type="search" placeholder="Rechercher une personne, une page…  ( / )" autocomplete="off" aria-label="Rechercher une personne ou une page"><div class="gsr" id="gsr" hidden></div></div>
-  <div class="hb"><button class="reset" id="reset" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="tx">Réinitialiser la démo</span></button>
+  <div class="hb"><button class="reset" id="tourb" title="Visite guidée de la démo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="tx">Visite guidée</span></button><button class="reset" id="reset" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="tx">Réinitialiser la démo</span></button>
   <div class="bellw"><button class="bell" id="bell" hidden aria-haspopup="true" aria-expanded="false" aria-controls="bellp" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bellc" id="bellc" hidden></span></button><div class="bellp" id="bellp" role="region" aria-label="Dernières notifications" hidden></div></div>
   <a class="who" id="who" href="#espace" title="Mon espace"></a>
   <button class="reset" id="logout" aria-label="Se déconnecter" title="Se déconnecter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="tx">Se déconnecter</span></button></div>
@@ -2043,6 +2057,90 @@ document.addEventListener("drop",async e=>{const col=e.target.closest&&e.target.
   if(!c||c.etape===k)return;if(k==="embauche"||k==="refuse"){recCandDlg(id);toast(k==="embauche"?"Confirmez l'embauche dans la fiche du candidat.":"Indiquez le motif dans la fiche du candidat.");return}
   await recCall("rec_etape",{c:id,etape:k,motif:""},"Candidature déplacée : "+RETL[k]+".")});
 
+/* ---------- visite guidée ---------- */
+// [vue, sélecteurs à mettre en lumière (le premier visible l'emporte), titre, texte]
+const TOUR={
+ salarie:[
+  ["accueil","#wgrid","Votre tableau de bord","Vos soldes, vos demandes et les dates à retenir, réunis sur une page. Le bouton « Personnaliser » permet de choisir et de déplacer les widgets."],
+  ["accueil","#nav","Le menu","Les pages sont rangées par module : Mon espace, Temps et équipe, et selon votre rôle Pilotage et Administration RH. Sur téléphone, le menu passe en bas de l'écran."],
+  ["conges","#f","Poser une absence","Congés, RTT, télétravail : le SIRH affiche le solde et applique les règles (délai de prévenance, demi-journées) avant l'envoi. Votre manager est prévenu tout de suite."],
+  ["profil","main .card","Mon dossier","Votre dossier complet : contrat, parcours, temps, documents. Seuls vous et les RH voyez votre rémunération."],
+  ["coffre","main .card","Le coffre-fort","Vos bulletins de paie sont à part et ne s'ouvrent qu'après confirmation de votre mot de passe."],
+  ["accueil","#bell","Les notifications","Validation d'une demande, document disponible, rappel d'échéance : tout arrive ici."],
+  ["aide","main .card, main h1","Aide et FAQ","Les réponses aux questions fréquentes, rédigées pour les salariés."]],
+ manager:[
+  ["accueil","#wgrid","Votre tableau de bord","Les demandes à valider, les absents du jour et les alertes de votre équipe, dès la connexion."],
+  ["planning","main .card, main h1","Le planning d'équipe","Qui est absent et quand, avec les demandes en attente. De quoi valider sans fragiliser l'équipe."],
+  ["simul","main .card, main h1","Le simulateur « et si ? »","Avant de valider, testez l'effet d'une absence sur la présence minimale de l'équipe."],
+  ["veille","main .card, main h1","La veille RH","Une analyse quotidienne qui croise échéances, habilitations et absences, et qui dit quoi faire en priorité."],
+  ["recrutement","[data-rask], .rpost","Le recrutement","Demandez un recrutement : la direction le valide, les RH trient les candidats et vous donnez votre avis après l'entretien."],
+  ["organigramme",".otools, main h1","L'organigramme","Toute l'entreprise, dépliable équipe par équipe, avec une recherche et le bouton « Me situer »."],
+  ["indicateurs","#kper, .kgrid","Les indicateurs","Les indicateurs RH de votre équipe, prêts à être ajoutés à une présentation."]],
+ rh:[
+  ["accueil","#wgrid","Votre tableau de bord","Les demandes, les échéances et les alertes de toute l'entreprise, dès la connexion."],
+  ["demandes","#mlist, main .card","Le suivi des absences","Toutes les demandes, filtrables, avec la saisie pour le compte d'un salarié (arrêt maladie, régularisation)."],
+  ["docs","main .card","Documents et échéances","Attestations demandées par les salariés, et échéancier des habilitations et visites médicales à renouveler."],
+  ["recrutement",".rpost, main h1","Le recrutement","Des postes validés par la direction jusqu'à l'embauche : tableau des candidats, fiche salarié créée automatiquement, et anonymisation RGPD au bout de 2 ans."],
+  ["indicateurs","#kper, .kgrid","Les indicateurs","Effectifs, absences, rémunération, conformité, recrutement : 29 indicateurs sur la période de votre choix."],
+  ["presentations","main .head, main h1","Le studio de présentations","Composez en quelques clics un diaporama pour le CODIR, les managers ou le CSE, avec vos messages, puis projetez-le ou exportez-le en PDF."],
+  ["parametrage","#pf, main .card","Le paramétrage","Les règles du SIRH (acquisition des congés, délais, contingent d'heures sup.) se règlent ici, sans développement."],
+  ["journal","main .card","Le journal d'audit","Chaque action est tracée : qui, quoi, quand. Utile pour un contrôle comme pour la conformité RGPD."]],
+ direction:[
+  ["accueil","#wgrid","Votre tableau de bord","L'essentiel de l'entreprise en un coup d'œil, dès la connexion."],
+  ["pilotage","main .chips, main h1","Le pilotage RH","Les grands équilibres de l'entreprise par site et par service."],
+  ["indicateurs","#kper, .kgrid","Les indicateurs","Les indicateurs RH par thème, sur la période de votre choix."],
+  ["presentations","main .head, main h1","Le studio de présentations","Un diaporama prêt pour le CODIR ou le CSE, construit à partir des indicateurs."],
+  ["recrutement","[data-rf], .rpost","Le recrutement","Les demandes des managers arrivent ici : vous les validez ou les refusez avec un commentaire."],
+  ["organigramme",".otools, main h1","L'organigramme","Toute l'entreprise, dépliable équipe par équipe."]]};
+const TROLE={salarie:"salariée",manager:"manager",rh:"chargée RH",direction:"directeur général"};
+const tourKey=()=>isDir()?"direction":isRH()?"rh":isMgr()?"manager":"salarie";
+const tourSeen=k=>{try{return localStorage.getItem("silvaro-tour-"+k)==="1"}catch(e){return true}};
+let tour=null,tourT=0;
+function tourSteps(k){return TOUR[k].filter(s=>allowed(s[0]))}
+function tourStart(auto){const k=tourKey(),st_=tourSteps(k);if(!st_.length)return;if($("dlg").open)$("dlg").close();
+  tour={k,i:-1,steps:st_,back:document.activeElement};tourDraw()}
+function tourEnd(){if(!tour)return;try{localStorage.setItem("silvaro-tour-"+tour.k,"1")}catch(e){}
+  ["tspot","tbub","tcatch"].forEach(id=>{const n=$(id);if(n)n.remove()});const b=$("tourb");tour=null;if(b)b.focus()}
+function tourGo(i){if(!tour)return;tour.i=i;if(i>=tour.steps.length){tour.i=tour.steps.length;tourDraw();return}
+  const v=i<0?null:tour.steps[i][0];if(v&&route()!==v){location.hash=v;clearTimeout(tourT);tourT=setTimeout(()=>tourDraw(true),350)}else tourDraw(true)}
+function tourEl(){if(!tour||tour.i<0||tour.i>=tour.steps.length)return null;
+  for(const q of tour.steps[tour.i][1].split(",")){const n=document.querySelector(q.trim());if(n){const r=n.getBoundingClientRect();if(r.width>4&&r.height>4)return n}}return null}
+function tourDraw(scroll){if(!tour)return;const n=tour.steps.length,i=tour.i,el=tourEl();
+  let c=$("tcatch");if(!c){c=document.createElement("div");c.id="tcatch";document.body.appendChild(c)}
+  let sp=$("tspot");if(!sp){sp=document.createElement("div");sp.id="tspot";sp.setAttribute("aria-hidden","true");document.body.appendChild(sp)}
+  let b=$("tbub");if(!b){b=document.createElement("div");b.id="tbub";b.setAttribute("role","dialog");b.setAttribute("aria-modal","true");b.setAttribute("aria-labelledby","tbt");document.body.appendChild(b)}
+  const who=byId[U.emp];
+  if(i<0)b.innerHTML='<p class="tn">Visite guidée · 2 minutes</p><h3 id="tbt">Bienvenue dans Silvarô SIRH</h3><p>Vous êtes connecté·e en tant que <b>'+esc(who?full(who):"")+"</b>, "+TROLE[tour.k]+". En "+n+" étapes, voici ce que ce profil peut faire. Les données sont fictives : essayez tout, la démo est remise à zéro chaque nuit.</p>"+
+    '<div class="tacts"><button class="lk" data-tour="end">Plus tard</button><button class="pri" data-tour="next">Commencer la visite</button></div>';
+  else if(i>=n)b.innerHTML='<p class="tn">Visite terminée</p><h3 id="tbt">À vous de jouer</h3><p>Vous pouvez relancer la visite à tout moment avec le bouton « Visite guidée » en haut de l\'écran. Pour voir le SIRH avec d\'autres yeux, reconnectez-vous avec un autre compte de démonstration : salariée, manager, RH ou direction.</p>'+
+    '<div class="tacts"><button class="lk" data-tour="other">Essayer un autre profil</button><button class="pri" data-tour="end">Terminer</button></div>';
+  else{const s=tour.steps[i];b.innerHTML='<p class="tn">Étape '+(i+1)+" sur "+n+'</p><h3 id="tbt">'+esc(s[2])+"</h3><p>"+esc(s[3])+"</p>"+
+    '<div class="tacts"><button class="lk" data-tour="end">Quitter</button>'+(i?'<button data-tour="prev">Précédent</button>':"")+'<button class="pri" data-tour="next">'+(i===n-1?"Terminer":"Suivant")+"</button></div>"}
+  if(el&&scroll){const r0=el.getBoundingClientRect();if(!(el.closest("header,#nav")&&r0.top>=0&&r0.bottom<=innerHeight))el.scrollIntoView({block:r0.height>innerHeight*.6?"start":"center",inline:"nearest"})}
+  tourPlace(el);const f=b.querySelector('[data-tour="next"]')||b.querySelector(".pri");if(f)f.focus({preventScroll:true})}
+function tourPlace(el){const sp=$("tspot"),b=$("tbub");if(!sp||!b)return;const W_=innerWidth,H_=innerHeight,small=W_<700;
+  if(!el){sp.className="none";sp.removeAttribute("style");b.className="mid";b.removeAttribute("style");return}
+  const r=el.getBoundingClientRect(),pad=6,t=Math.max(r.top-pad,4),l=Math.max(r.left-pad,4),w=Math.min(r.width+2*pad,W_-l-4),h=Math.min(r.height+2*pad,H_-t-4);
+  sp.className="";sp.style.cssText="top:"+t+"px;left:"+l+"px;width:"+w+"px;height:"+h+"px";
+  if(small){b.className=r.top+r.height/2>H_/2?"top":"bot";b.removeAttribute("style");return}
+  b.className="";const bw=360,bh=b.offsetHeight||200;let top,left;
+  if(r.right+pad+16+bw<W_&&h<H_*.8){left=r.right+pad+16;top=Math.min(Math.max(r.top,12),H_-bh-12)}
+  else if(t+h+12+bh<H_){top=t+h+12;left=Math.min(Math.max(r.left,12),W_-bw-12)}
+  else if(t-12-bh>0){top=t-12-bh;left=Math.min(Math.max(r.left,12),W_-bw-12)}
+  else{top=H_-bh-16;left=W_-bw-16}
+  b.style.cssText="top:"+top+"px;left:"+left+"px"}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tour]");if(!t){if(e.target.closest("#tourb"))tourStart();return}
+  const a=t.dataset.tour;if(a==="next")tour.i>=tour.steps.length-1?tourGo(tour.steps.length):tourGo(tour.i+1);else if(a==="prev")tourGo(tour.i-1);
+  else if(a==="other"){tourEnd();$("logout").click()}else tourEnd()});
+document.addEventListener("keydown",e=>{if(!tour)return;if(e.key==="Escape"){e.preventDefault();tourEnd()}
+  else if(e.key==="ArrowRight"&&tour.i>=0&&tour.i<tour.steps.length)tourGo(tour.i+1);else if(e.key==="ArrowLeft"&&tour.i>0)tourGo(tour.i-1);
+  else if(e.key==="Tab"){const f=[...$("tbub").querySelectorAll("button")];const x=f.indexOf(document.activeElement);e.preventDefault();f[(x+(e.shiftKey?f.length-1:1))%f.length].focus()}},true);
+addEventListener("resize",()=>{if(tour)tourPlace(tourEl())});addEventListener("scroll",()=>{if(tour)tourPlace(tourEl())},{passive:true});
+// proposée une fois par profil de démonstration, à la connexion (pas dans les navigateurs automatisés de la recette, sauf demande explicite)
+function tourAuto(){if(viewAs||!Object.values(CONF.personas).includes(U.emp))return;const k=tourKey();
+  let force=false;try{force=localStorage.getItem("silvaro-tour-test")==="1"}catch(e){}
+  if(tourSeen(k)||(navigator.webdriver&&!force))return;setTimeout(()=>{if(U&&!tour)tourStart(true)},500)}
+
 /* planning */
 let pmo=0,pteam=null;
 const MGRS_=()=>[...new Set(P.map(p=>p.manager).filter(Boolean))].map(id=>byId[id]).filter(Boolean).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
@@ -2505,7 +2603,7 @@ document.addEventListener("click",e=>{if($("gsr")&&!e.target.closest(".gs")){$("
 /* ---------- divers ---------- */
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 $("reset").onclick=()=>{const b=$("reset"),bt=b.querySelector(".tx");if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo";sbc.schema("sirh").rpc("reset_from_seed").then(({error})=>{if(error)return toast("Réinitialisation refusée : "+error.message);log("Démo réinitialisée","","Données de démonstration rechargées");toast("Démo réinitialisée.");location.hash="accueil";reload()})}else{b.dataset.c=1;bt.textContent="Confirmer la réinitialisation";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo"}},4000)}};
-$("logout").onclick=async()=>{await Promise.race([log("Déconnexion",U.emp,""),new Promise(r=>setTimeout(r,1500))]);await sbc.auth.signOut();U=null;viewAs="";VAULT=0;VAULTNEXT="";location.hash="";showLogin()};
+$("logout").onclick=async()=>{if(tour)tourEnd();await Promise.race([log("Déconnexion",U.emp,""),new Promise(r=>setTimeout(r,1500))]);await sbc.auth.signOut();U=null;viewAs="";VAULT=0;VAULTNEXT="";location.hash="";showLogin()};
 window.addEventListener("hashchange",()=>{if(!U||!ready)return;if(route()!=="accueil")dashEdit=false;if(route()!=="demandes"){hlReq=null;ccBack=false}if(route()!=="controles")ckFresh=false;const fromNav=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#nav,.gsr,.qa");
   setTimeout(()=>{if(!fromNav)return;const h=document.querySelector("main h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}},0);if($("dlg").open)$("dlg").close();render();window.scrollTo(0,0)});
 
@@ -2530,7 +2628,7 @@ async function start(session,fresh){dashEdit=false;VAULT=0;VAULTNEXT="";$("gs").
   $("login").hidden=true;$("appw").hidden=false;$("main").innerHTML="<p>Chargement des données…</p>";
   await loadAll();DEPTS=[...new Set(P.map(p=>p.dept))].sort();SITES=[...new Set(P.map(p=>p.site))].sort();
   ready=true;sinceInit();if(fresh){st.log.push({ts:stamp(),actor:U.emp,act:"Connexion",target:U.emp,detail:""});if(!location.hash)location.hash="accueil"}
-  render()}
+  render();if(fresh)tourAuto()}
 $("lf").onsubmit=e=>{e.preventDefault();doLogin($("le").value,$("lp").value)};
 $("lshow").onclick=()=>{const i=$("lp"),v=i.type==="password";i.type=v?"text":"password";$("lshow").textContent=v?"Masquer":"Afficher"};
 $("lforgot").onclick=()=>{$("lerr").textContent="Mot de passe oublié : contactez votre service RH, qui vous enverra un lien de réinitialisation. Pour la démo, utilisez les comptes ci-dessous."};
