@@ -815,6 +815,27 @@ table.tst tbody th{font-weight:600}
 .tsq{height:12px;border-radius:6px;background:#e9e1cf;overflow:hidden}
 .tsq i{display:block;height:100%;background:var(--brand)}
 .tsans h2{font-size:1.15rem}
+
+/* exports */
+.xpb{white-space:nowrap}
+#xprint{display:none}
+#xprint,#xprint *{animation:none!important;transition:none!important}
+@media print{
+  body.xprinting>*:not(#xprint){display:none!important}
+  body.xprinting #xprint{display:block;font-size:11pt;color:#1c2620}
+  body.xprinting{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
+  #xprint .xph{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--signal);padding-bottom:8px;margin-bottom:14px}
+  #xprint .xph img{height:34px;width:auto}
+  #xprint .xph b{display:block;font-family:var(--f-title);font-weight:400;font-size:18pt;color:var(--brand)}
+  #xprint .xph span{font-size:9pt;color:#5d6a61}
+  #xprint .xpf{margin-top:14px;padding-top:6px;border-top:1px solid #e5ddcd;font-size:8pt;color:#5d6a61}
+  #xprint .kpi,#xprint tr,#xprint .rpost,#xprint .w,#xprint h2,#xprint h3{break-inside:avoid}
+  #xprint h2,#xprint h3{break-after:avoid}
+  #xprint .scroll{overflow:visible!important;max-height:none!important}
+  #xprint table{font-size:9pt}
+  #xprint .head h1{display:none}
+  #xprint .xpsel{font-weight:700;margin:0 0 8px}
+}
 </style>
 </head>
 <body>
@@ -929,7 +950,7 @@ function syncLog(){if(!isStaffU())return;db.from("audit_log").select("*").order(
 function dbAdd(t,o){return db.from(t).insert(toDb(t,o)).select("id").single().then(({data,error})=>{if(error)return fail(error);o.id=data.id;syncLog();render()})}
 function dbSet(t,o,keys){return db.from(t).update(toDb(t,o,keys)).eq("id",o.id).select("id").then(({data,error})=>{if(error||!data.length)return fail(error||"0 ligne");syncLog()})}
 /* journal : les actions sur les données sont tracées par la base elle-même ; l'écran n'envoie que les consultations */
-const CLIENT_ACTS=["Déconnexion","Consultation de fiche","Document téléchargé","Vue en tant que","Validation malgré une sous-couverture","Question à l'assistant RH","Coffre-fort ouvert"];
+const CLIENT_ACTS=["Export","Déconnexion","Consultation de fiche","Document téléchargé","Vue en tant que","Validation malgré une sous-couverture","Question à l'assistant RH","Coffre-fort ouvert"];
 function log(act,target,detail){const e={ts:stamp(),actor:viewAs?U.emp:me().id,act,target:target||"",detail:(detail||"")+(viewAs?" · en tant que "+full(me()):"")};if(st)st.log.push(e);
   if(CLIENT_ACTS.includes(act))return db.rpc("log_event",{act,target:target||"",detail:detail||""}).then(({error})=>{if(error)console.warn(error)})}
 const roleSet=p=>{const r=new Set(["salarie"]);if(P.some(q=>q.manager===p.id))r.add("manager");if(p.dept==="RH")r.add("rh");const dg=P.find(q=>!q.manager);if(dg&&(p.id===dg.id||(p.manager===dg.id&&/^Direct/.test(p.poste))))r.add("direction");return r};
@@ -1028,7 +1049,7 @@ function render(){
     return'<div class="mod'+(cur[0]===id?" on":"")+(openMod===id?" open":"")+'" data-mod="'+id+'"><a class="mi" href="#'+(vs.includes(v)?v:vs[0])+'" data-l="'+esc(name)+'" aria-label="'+esc(name)+(tot?" ("+tot+" à traiter)":"")+'"'+(solo?"":' data-sub aria-expanded="'+(openMod===id)+'" aria-controls="fly-'+id+'"')+(cur[0]===id?' aria-current="true"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span class="ml" aria-hidden="true">'+esc(id==="rh"?"RH":id==="temps"?"Équipe":name)+"</span>"+(tot?'<span class="dot" aria-hidden="true">'+(tot>99?"99+":tot)+"</span>":"")+"</a>"+
       '<div class="fly'+(solo?" solo":"")+'" id="fly-'+id+'"><div class="pan"><div class="t"><b>'+esc(name)+"</b>"+(solo?"":"<span>"+esc(desc)+"</span>")+"</div>"+(solo?"":vs.map(k=>{const n=cnt(k);return'<a href="#'+k+'" data-l="'+esc(lab(k))+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+esc(lab(k))+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join(""))+"</div></div></div>"}).join("");
   $("main").innerHTML="<section>"+({remuneration,transparence,recrutement,organigramme,indicateurs,presentations,nouveautes,accueil,espace,coffre,aide,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
-  after[v]&&after[v]();
+  after[v]&&after[v]();xpHead(v);
 }
 const after={};
 /* assistant RH (désactivé : bouton masqué tant que la cliente ne l'active pas) : questions en français, réponses calculées côté serveur avec les droits de la personne connectée */
@@ -1538,7 +1559,7 @@ function conges(){
   const c=cfg(),minD=S(addD(D(today),c.notice)),halfOk=c.half&&(ftype==="CP"||ftype==="RTT");
   const form='<div class="card"><h2>Nouvelle demande</h2><form class="form" id="f" novalidate>'+typeCards(p)+'<p class="rule" id="frule"></p><div class="two"><label>Premier jour<input type="date" id="fa" min="'+(ftype==="EM"?today:minD)+'"></label>'+(halfOk?'<label>Début<select id="fpm"><option value="">Le matin</option><option value="1">L\'après-midi</option></select></label>':"<div></div>")+'</div>'+
   '<div class="two"><label>Dernier jour<input type="date" id="fb" min="'+(ftype==="EM"?today:minD)+'"></label>'+(halfOk?'<label>Fin<select id="fam"><option value="">Le soir</option><option value="1">À midi</option></select></label>':"<div></div>")+'</div>'+
-  '<label>Commentaire pour votre manager (facultatif)<input id="fc" maxlength="140" placeholder="Ex. vacances en famille"></label><div class="calc" id="calc">Choisissez vos dates pour voir le nombre de jours décomptés.</div><div class="err" id="ferr" role="alert"></div><div><button class="pri" type="submit">Envoyer à '+esc(full(byId[p.manager]))+"</button></div></form></div>";
+  '<label>Commentaire pour votre manager (facultatif)<input id="fc" maxlength="140" placeholder="Ex. vacances en famille"></label><div class="calc" id="calc">Choisissez vos dates pour voir le nombre de jours décomptés.</div><div class="err" id="ferr" role="alert"></div><div><button class="pri" type="submit">'+(byId[p.manager]?"Envoyer à "+esc(full(byId[p.manager])):"Envoyer aux RH")+"</button></div></form></div>";
   const soldes='<h2>Congés payés</h2><div class="bal"><div class="key"><span class="lbl">Disponible pour une demande</span><div class="v">'+num(b.dispo)+' j</div></div><div><span class="lbl">Solde '+plab(per.y-1)+'</span><div class="v">'+num(b.solde)+' j</div></div><div><span class="lbl">En attente</span><div class="v">'+num(b.wait)+' j</div></div><div><span class="lbl">Acquis '+plab(per.y)+'</span><div class="v">'+num(b.acq)+" j</div></div></div>"+
   '<p class="note">'+num(c.rate*12)+' jours ouvrés par an, acquis à raison de '+num(c.rate)+' j par mois du 1er '+MOIS[c.start]+' au '+new Date(2001,c.start,0).getDate()+' '+MOIS[(c.start+11)%12]+'. Les jours acquis sur la période en cours seront utilisables à partir du 1er '+MOIS[c.start]+' '+(per.y+1)+"."+(c.notice?" Délai de prévenance : "+c.notice+" jours.":"")+(c.maxReq?" Maximum "+c.maxReq+" jours ouvrés par demande.":"")+"</p>";
   const valid=isMgr()?'<div class="card" style="margin-bottom:20px;border-color:var(--signal);border-width:2px"><h2>À valider '+(tv.length?'<span class="cnt">'+tv.length+"</span>":"")+"</h2>"+(tv.length?tv.map(r=>reqLine(r,{who:true,decide:true})).join(""):'<p class="empty">Aucune demande en attente. Votre équipe est à jour.</p>')+"</div>":"";
@@ -2216,6 +2237,56 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="tsgf")return;e.pr
   if(!a||!b||b<=a){$("tsgerr").textContent="Indiquez un minimum et un maximum, le maximum au-dessus du minimum.";return}if(c.length<10){$("tsgerr").textContent="Décrivez les critères (10 caractères au moins).";return}
   if(await tsCall("ts_grille_maj",{c:f.dataset.c,smin:a,smax:b,criteres:c},"Grille mise à jour."))$("dlg").close()});
 
+/* ---------- exports : PDF de la page et extractions Excel (CSV) ---------- */
+// chaque jeu de données ne reprend que ce que le rôle connecté voit déjà à l'écran
+const xn=p=>p?full(p):"",xm=id=>xn(byId[id]),xd=s=>s?fd(s):"";
+const XP={
+ conges:()=>[["Mes demandes d'absence",[["Type",r=>(TYPES[r.type]||{}).l||r.type],["Début",r=>r.debut],["Fin",r=>r.fin],["Jours",r=>r.nb],["Statut",r=>r.statut],["Demandée le",r=>r.cree],["Motif",r=>r.motif||""]],reqsOf(me().id)]]
+   .concat(isMgr()?[["Demandes à valider",[["Salarié",r=>xm(r.emp)],["Type",r=>(TYPES[r.type]||{}).l||r.type],["Début",r=>r.debut],["Fin",r=>r.fin],["Jours",r=>r.nb],["Demandée le",r=>r.cree]],toValidate()]]:[]),
+ heures:()=>[["Mes heures supplémentaires",[["Date",h=>h.date],["Heures",h=>h.h],["Motif",h=>h.motif||""],["Statut",h=>h.statut]],st.hs.filter(h=>h.emp===me().id)]],
+ equipe:()=>[["Mon équipe",[["Matricule",p=>p.id],["Nom",xn],["Poste",p=>p.poste],["Site",p=>p.site],["Contrat",p=>p.contrat],["Temps de travail",p=>p.temps],["Entrée",p=>p.entree]],teamOf(me().id)]],
+ annuaire:()=>[["Annuaire",[["Nom",xn],["Poste",p=>p.poste],["Service",p=>p.dept],["Site",p=>p.site],["E-mail",p=>p.email||""]],P.filter(p=>!pseudo(p))]],
+ organigramme:()=>[["Organigramme",[["Matricule",p=>p.id],["Nom",xn],["Poste",p=>p.poste],["Service",p=>p.dept],["Site",p=>p.site],["Manager",p=>xm(p.manager)],["Matricule du manager",p=>p.manager||""]],P.filter(p=>!pseudo(p))]],
+ demandes:()=>[["Suivi des absences",[["Salarié",r=>xm(r.emp)],["Matricule",r=>r.emp],["Service",r=>(byId[r.emp]||{}).dept||""],["Type",r=>(TYPES[r.type]||{}).l||r.type],["Début",r=>r.debut],["Fin",r=>r.fin],["Jours",r=>r.nb],["Statut",r=>r.statut],["Demandée le",r=>r.cree||""],["Décidée par",r=>xm(r.par)]],st.reqs]],
+ journal:()=>[["Journal d'audit",[["Date",l=>l.ts],["Auteur",l=>xm(l.actor)||l.actor],["Action",l=>l.act],["Personne concernée",l=>xm(l.target)||l.target],["Détail",l=>l.detail]],jlist()]],
+ docs:()=>[["Échéancier (60 jours)",[["Salarié",x=>xn(x.p)],["Site",x=>x.p.site],["Document",x=>x.d.t],["Catégorie",x=>x.d.cat],["Échéance",x=>x.d.exp]],expiring(P)],
+   ["Demandes de documents",[["Salarié",x=>xm(x.emp)],["Document",x=>x.t||""],["Demandée le",x=>x.cree||""],["Statut",x=>x.statut]],st.dreqs]],
+ veille:()=>[["Veille RH",[["Priorité",x=>x.prio],["Catégorie",x=>VCAT[x.cat]||x.cat],["Personne",x=>xm(x.emp)],["Alerte",x=>x.titre],["Pourquoi",x=>x.pourquoi],["Action",x=>x.action],["Échéance",x=>x.echeance||""]],veilleMine()]],
+ recrutement:()=>[["Postes",[["Poste",p=>p.titre],["Service",p=>p.dept],["Site",p=>p.site],["Manager",p=>xm(p.manager)],["Contrat",p=>p.contrat],["Salaire min.",p=>p.smin],["Salaire max.",p=>p.smax],["Motif",p=>p.motif],["Statut",p=>(RPS[p.statut]||[p.statut])[0]],["Ouvert le",p=>p.ouvert_le||""],["Pourvu le",p=>p.pourvu_le||""]],recPostes()],
+   ["Candidatures",[["Candidat",c=>c.prenom+" "+c.nom],["Poste",c=>(recPostes().find(p=>p.id===c.poste)||{}).titre||""],["Source",c=>c.source],["Étape",c=>RETL[c.etape]||c.etape],["Reçue le",c=>c.recu],["Avis du manager",c=>c.note||""]],recCands()]],
+ transparence:()=>{const L=[];if(tsE)L.push(["Écarts par catégorie",[["Niveau",c=>c.niveau],["Catégorie",c=>c.csp],["Femmes",c=>c.nf],["Hommes",c=>c.nh],["Salaire moyen F",c=>c.masque?"masqué":c.moy_f],["Salaire moyen H",c=>c.masque?"masqué":c.moy_h],["Écart moyen (%)",c=>c.masque?"":c.ecart_moy],["Écart médian (%)",c=>c.masque?"":c.ecart_med]],tsE.categories||[]]);
+   L.push(["Grille de rémunération",[["Niveau",g=>g.niveau],["Catégorie",g=>g.csp],["Minimum",g=>g.smin],["Maximum",g=>g.smax],["Critères",g=>g.criteres]],tsG()]);
+   if(tsStaff())L.push(["Demandes d'information",[["Salarié",d=>xm(d.emp)],["Demandée le",d=>d.cree],["Réponse due",d=>d.echeance],["Statut",d=>d.statut==="attente"?"À traiter":"Répondu"],["Répondu le",d=>d.repondu_le||""]],tsD()]);return L}};
+const XPDF_NO=["accueil","presentations"];
+function xpHead(v){if(XPDF_NO.includes(v))return;const h=document.querySelector("main .head");if(!h||h.querySelector("[data-xp]"))return;
+  const b=document.createElement("button");b.className="ghost xpb";b.dataset.xp="";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Exporter';h.appendChild(b)}
+function xpDlg(){const v=route(),sets=(XP[v]?XP[v]():[]).filter(s=>s[2]);
+  $("dlgc").innerHTML='<h2>Exporter</h2><p class="sub" style="margin:4px 0 12px">Les exports reprennent uniquement les données que votre rôle vous permet de voir. Chaque export est tracé dans le journal d\'audit.</p><div id="xpl">'+
+    '<button class="doc" data-xpdf><span class="tx"><b>PDF de la page</b><span>Mise en page Silvarô, prête à imprimer ou à enregistrer en PDF</span></span><span class="go">PDF</span></button>'+
+    sets.map((s,i)=>'<button class="doc" data-xcsv="'+i+'"><span class="tx"><b>'+esc(s[0])+"</b><span>"+s[2].length+" ligne"+(s[2].length>1?"s":"")+" · "+s[1].length+' colonnes · s\'ouvre dans Excel</span></span><span class="go">Excel</span></button>').join("")+
+    '</div><div style="margin-top:16px;display:flex;justify-content:flex-end"><button id="close">Fermer</button></div>';$("dlg").showModal()}
+const xcell=x=>{const s=x==null?"":String(x);return/[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const xfile=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+function xpCsv(i){const v=route(),s=XP[v]()[i];if(!s)return;const csv="﻿"+[s[1].map(c=>xcell(c[0])).join(";")].concat(s[2].map(r=>s[1].map(c=>{let x;try{x=c[1](r)}catch(e){x=""}return xcell(x)}).join(";"))).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="silvaro-"+xfile(s[0])+"-"+today+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  log("Export","","Extraction « "+s[0]+" » (" + s[2].length+" lignes)");toast("Extraction « "+s[0]+" » téléchargée ("+s[2].length+" lignes).")}
+function xpPdf(){const v=route(),t=VIEWS.find(w=>w[0]===v)[1],m=$("main").cloneNode(true),p=me();
+  m.querySelectorAll("form").forEach(f=>{const c=f.closest(".card");(c&&c.querySelectorAll("table,.rq,ul").length===0?c:f).remove()});
+  m.querySelectorAll(".chips").forEach(n=>{const on=n.querySelector('[aria-pressed="true"]');if(on)n.innerHTML='<p class="xpsel">'+esc(on.textContent)+"</p>";else n.remove()});
+  m.querySelectorAll("input,select,textarea").forEach(n=>{const v=n.tagName==="SELECT"?(n.selectedOptions[0]||{}).textContent||"":n.type==="checkbox"||n.type==="radio"?(n.checked?"☑":"☐"):n.value;const s=document.createElement("span");s.className="xpv";s.textContent=v;n.replaceWith(s)});
+  m.querySelectorAll("button").forEach(n=>{if(n.closest("table")||n.matches("[data-pid]"))n.replaceWith(document.createTextNode(n.textContent||""));else n.remove()});
+  let z=$("xprint");if(z)z.remove();z=document.createElement("div");z.id="xprint";
+  z.innerHTML='<div class="xph"><img src="assets/logo-horizontal.png" alt="Silvarô"><div><b>'+esc(t)+"</b><span>Extrait le "+new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+" à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" par "+esc(full(p))+'</span></div></div><div class="xpm"></div><div class="xpf">Silvarô SIRH · document interne · démonstration : entreprise et données entièrement fictives</div>';
+  z.querySelector(".xpm").appendChild(m);document.body.appendChild(z);
+  const sz=document.createElement("style");sz.id="xpsz";sz.textContent="@media print{@page{size:A4;margin:12mm}}";document.head.appendChild(sz);
+  document.body.classList.add("xprinting");const prevT=document.title;document.title="Silvarô SIRH - "+t+" - "+today;
+  const done=()=>{document.body.classList.remove("xprinting");document.title=prevT;["xprint","xpsz"].forEach(id=>{const x=$(id);if(x)x.remove()});removeEventListener("afterprint",done)};addEventListener("afterprint",done);
+  log("Export","","PDF de la page « "+t+" »");setTimeout(()=>{window.print();if(navigator.webdriver&&!window.__xpKeep)setTimeout(done,300)},150)}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-xp],[data-xpdf],[data-xcsv]");if(!t)return;
+  if(t.dataset.xp!==undefined){xpDlg();return}
+  if(t.dataset.xpdf!==undefined){$("dlg").close();xpPdf();return}
+  if(t.dataset.xcsv!==undefined){xpCsv(+t.dataset.xcsv);$("dlg").close()}});
+
 /* planning */
 let pmo=0,pteam=null;
 const MGRS_=()=>[...new Set(P.map(p=>p.manager).filter(Boolean))].map(id=>byId[id]).filter(Boolean).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
@@ -2304,7 +2375,7 @@ function hsLine(x,decide){const p=byId[x.emp],dl=decide&&viaDel(x.emp)?'<span cl
 function heures(){const p=me(),hc=hsCount(p.id),mine=hsOf(p.id).sort((a,b)=>a.date<b.date?1:-1),tv=hsToValidate();
   const valid=isMgr()?'<div class="card" style="margin-bottom:20px;border-color:var(--signal);border-width:2px"><h2>À valider '+(tv.length?'<span class="cnt">'+tv.length+"</span>":"")+"</h2>"+(tv.length?tv.map(x=>hsLine(x,true)).join(""):'<p class="empty">Aucune déclaration en attente.</p>')+"</div>":"";
   return'<div class="head"><div><h1>Heures supplémentaires</h1><p class="sub">Déclarez les heures effectuées au-delà de 35 h. Votre manager les valide.</p></div></div>'+valid+
-  '<div class="g2"><div class="stack"><div class="card"><h2>Déclarer des heures</h2><form class="form" id="hf" novalidate><div class="two"><label>Date<input type="date" id="hd" max="'+today+'" value="'+today+'"></label><label>Nombre d\'heures<input type="number" id="hh" min="0.5" max="8" step="0.5" placeholder="Ex. 2"></label></div><label>Motif<input id="hm" maxlength="120" placeholder="Ex. inventaire, remplacement d\'un collègue"></label><div class="err" id="herr" role="alert"></div><div><button class="pri" type="submit">Envoyer à '+esc(full(byId[p.manager]))+"</button></div></form></div>"+
+  '<div class="g2"><div class="stack"><div class="card"><h2>Déclarer des heures</h2><form class="form" id="hf" novalidate><div class="two"><label>Date<input type="date" id="hd" max="'+today+'" value="'+today+'"></label><label>Nombre d\'heures<input type="number" id="hh" min="0.5" max="8" step="0.5" placeholder="Ex. 2"></label></div><label>Motif<input id="hm" maxlength="120" placeholder="Ex. inventaire, remplacement d\'un collègue"></label><div class="err" id="herr" role="alert"></div><div><button class="pri" type="submit">'+(byId[p.manager]?"Envoyer à "+esc(full(byId[p.manager])):"Envoyer aux RH")+"</button></div></form></div>"+
   '<div class="card"><h2>Mon compteur '+today.slice(0,4)+'</h2><div class="bal"><div class="key"><span class="lbl">Heures validées</span><div class="v">'+num(hc.tot,1)+' h</div></div><div><span class="lbl">Majorées à 25 %</span><div class="v">'+num(hc.h25,1)+' h</div></div><div><span class="lbl">Majorées à 50 %</span><div class="v">'+num(hc.h50,1)+' h</div></div></div><div class="meter"><i'+(hc.pct>=80?' class="al"':"")+' style="width:'+Math.min(100,hc.pct).toFixed(1)+'%"></i></div><p class="note">'+num(hc.pct,0)+" % du contingent annuel de "+hc.cont+" h"+(hc.pct>=80?' · <span class="alert">alerte contingent</span>':"")+". Les 8 premières heures supplémentaires d'une semaine sont majorées à 25 %, les suivantes à 50 %.</p></div></div>"+
   '<div class="card"><h2>Mes déclarations</h2>'+(mine.length?mine.slice(0,30).map(x=>hsLine(x,false)).join(""):'<p class="empty">Aucune déclaration pour l\'instant.</p>')+"</div></div>"}
 after.heures=()=>{$("hf").onsubmit=e=>{e.preventDefault();const d=$("hd").value,h=Number($("hh").value),m=$("hm").value.trim(),er=$("herr");

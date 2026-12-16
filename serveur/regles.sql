@@ -273,7 +273,7 @@ revoke insert, update on sirh.audit_log from authenticated;
 create or replace function sirh.log_event(act text, target text default '', detail text default '') returns void language plpgsql security definer set search_path = sirh as $$
 begin
   if sirh.me() = '' then raise exception 'Connexion requise.'; end if;
-  if act not in ('Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que','Validation malgré une sous-couverture','Question à l''assistant RH','Coffre-fort ouvert') then raise exception 'Événement non autorisé.'; end if;
+  if act not in ('Export','Déconnexion','Consultation de fiche','Document téléchargé','Vue en tant que','Validation malgré une sous-couverture','Question à l''assistant RH','Coffre-fort ouvert') then raise exception 'Événement non autorisé.'; end if;
   if coalesce(target,'') <> '' and not exists(select 1 from employees where id = target) then raise exception 'Salarié inconnu.'; end if;
   if act = 'Vue en tant que' and not sirh.has_role('admin') then raise exception 'Événement non autorisé.'; end if;
   if act in ('Consultation de fiche','Document téléchargé','Validation malgré une sous-couverture') and not sirh.can_see(target) then raise exception 'Hors de votre périmètre.'; end if;
