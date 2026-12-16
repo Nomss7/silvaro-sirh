@@ -803,3 +803,30 @@ begin
 end $$;
 drop trigger if exists idee_check on sirh.idees;
 create trigger idee_check before insert or update on sirh.idees for each row execute function sirh.check_idee();
+
+-- 13. Présentations : diaporamas construits à partir des indicateurs (page Présentations).
+-- Chacun ne voit et ne modifie que les siens. Non remis à zéro par la démo, pour que le travail soit conservé.
+create table if not exists sirh.presentations(id bigint generated always as identity primary key, emp text not null default sirh.me(),
+  nom text not null check (char_length(btrim(nom)) between 1 and 80), comite text not null check (comite in ('codir','managers','cse','libre')),
+  v jsonb not null default '{}'::jsonb check (jsonb_typeof(v) = 'object' and octet_length(v::text) <= 30000),
+  cree timestamptz not null default now(), updated timestamptz not null default now());
+alter table sirh.presentations enable row level security;
+drop policy if exists pres_own on sirh.presentations;
+create policy pres_own on sirh.presentations for all to authenticated
+  using (emp = sirh.me()) with check (emp = sirh.me() and sirh.view_as() is null);
+revoke all on sirh.presentations from anon, authenticated;
+grant select, insert, update(nom, comite, v), delete on sirh.presentations to authenticated; grant all on sirh.presentations to service_role;
+create or replace function sirh.check_pres() returns trigger language plpgsql as $$
+begin
+  if coalesce(auth.jwt()->>'role','') = 'service_role' then return new; end if;
+  if tg_op = 'INSERT' then
+    new.emp := sirh.me(); new.cree := now();
+    if (select count(*) from sirh.presentations where emp = new.emp) >= 30 then raise exception 'Trente présentations au plus : supprimez-en une.'; end if;
+  end if;
+  if jsonb_typeof(coalesce(new.v->'slides','[]')) <> 'array' or jsonb_array_length(coalesce(new.v->'slides','[]')) > 40 then
+    raise exception 'Une présentation compte 40 diapositives au plus.'; end if;
+  new.updated := now();
+  return new;
+end $$;
+drop trigger if exists pres_check on sirh.presentations;
+create trigger pres_check before insert or update on sirh.presentations for each row execute function sirh.check_pres();

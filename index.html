@@ -569,6 +569,129 @@ label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{
 .valrt h3{margin:0 0 6px;font-size:16px;line-height:1.35}
 .valrt p{margin:0 0 6px}.valrt .va{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--panel)}
 .vnote{white-space:pre-line;margin:0}.vnote+.vnote{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+/* indicateurs et présentations */
+.ktools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:20px}
+.ktools label{display:grid;gap:4px;font-size:13.5px;font-weight:600;color:var(--soft)}
+.ktools select,.pset select,.pset input,.pform input,.pform textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24em),1fr));gap:16px}
+.kc{display:flex;flex-direction:column;gap:12px}
+.kc h2{margin:2px 0 0}
+.kv b{display:block;font-family:var(--f-title);font-size:34px;line-height:1.1;color:var(--brand);font-weight:400}
+.kv span{font-size:14px;color:var(--soft)}
+.kb{flex:1}
+.kf{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.kf .lbl{flex:1 1 12em}
+.kcap{font-size:13.5px;color:var(--soft);margin:0 0 8px}
+.kch{width:100%;height:auto;display:block}
+.kdn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.kdn svg{width:120px;height:120px;flex:none}
+.kdn ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.kdn li{display:flex;gap:8px;align-items:center}
+.kdn li i{width:12px;height:12px;border-radius:3px;flex:none}
+.kdn li b{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}
+.pset{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-bottom:16px}
+.pset label,.pform label{display:grid;gap:4px;font-size:13.5px;font-weight:600;color:var(--soft)}
+.pset .note{grid-column:1/-1;margin:0}
+.head .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pwork{display:grid;grid-template-columns:minmax(17em,21em) minmax(0,1fr);gap:20px;align-items:start}
+.pedit{max-width:880px}
+@media (max-width:900px){.pwork{grid-template-columns:1fr}}
+.pslides{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.pslides ol{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px;max-height:70vh;overflow:auto}
+.pslides li{display:flex;align-items:center;gap:2px;border-radius:8px}
+.pslides li.on{background:var(--panel)}
+.psel{flex:1;min-width:0;display:grid;grid-template-columns:2em minmax(0,1fr);text-align:left;border:0;background:none;padding:6px 8px;gap:0 6px;font-weight:600}
+.psel .pn{grid-row:span 2;color:var(--soft);font-variant-numeric:tabular-nums}
+.psel .pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psel .lbl{font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmv{display:flex;flex:none}
+.pmv .ic{min-height:36px;min-width:28px;padding:0;border:0;background:none;color:var(--soft)}
+.pmv .ic:hover:not(:disabled){color:var(--ink);background:var(--bg)}
+.pmv .ic:disabled{opacity:.3;cursor:default}
+.pslides>button{width:100%}
+.pedit{display:grid;gap:14px}
+.pform{display:grid;gap:12px}
+.pform textarea{resize:vertical}
+.pdanger{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr));gap:16px}
+.pitem{display:grid;gap:10px;text-decoration:none;color:inherit}
+.pitem:hover{border-color:var(--brand)}
+.pitem b{display:block}
+.pthumb{pointer-events:none}
+.pcoms{border:0;padding:0;margin:0;display:grid;gap:8px}
+.pcoms legend{font-weight:600;margin-bottom:6px}
+.pcom{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.pcom:has(input:checked){border-color:var(--brand);background:var(--panel)}
+.pcom input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--brand)}
+.pcom span{display:grid;gap:2px;font-size:14px;color:var(--soft)}
+.pcom b{color:var(--ink)}
+.padd h3{font-size:14px;margin:14px 0 8px;color:var(--soft)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips button{min-height:40px;display:inline-flex;gap:8px;align-items:center}
+.pchips button small{color:var(--soft);font-weight:400}
+.pchips button.have{border-style:dashed}
+.pdl{display:grid;gap:8px}
+.pdl button{display:grid;text-align:left;gap:2px}
+.pdl button span{font-weight:400;font-size:13.5px;color:var(--soft)}
+/* diapositive 16:9 : unités relatives à la largeur de la diapo */
+.sld{container-type:inline-size;aspect-ratio:16/9;width:100%;background:#fffdf9;color:#1c2620;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;display:flex;flex-direction:column;padding:4.2% 5% 8.5%;box-sizing:border-box;font-family:var(--f-text)}
+.sld h2{font-family:var(--f-title);font-weight:400;font-size:4.2cqw;line-height:1.15;margin:.4cqw 0 2cqw;color:#1e3d2a}
+.skick{font-size:1.45cqw;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#8a6a24}
+.sld.cov{background:#1e3d2a;color:#f6f1e7;padding:6% 7%;justify-content:space-between}
+.sld.cov h2{color:#f6f1e7;font-size:5.4cqw;margin:1cqw 0 1.6cqw}
+.sld.cov .skick{color:#c9a55c}
+.sld.cov p{font-size:1.9cqw;margin:0;opacity:.9}
+.sld.cov .ssub{margin-top:1.4cqw;font-size:2.3cqw;opacity:1}
+.slogo{height:9cqw;width:auto;align-self:flex-start}
+.sld.sec{background:#f3ede1;justify-content:center}
+.sld.sec h2{font-size:5cqw}
+.sld.sec p{font-size:2cqw;max-width:70%}
+.sbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:3.5cqw;align-items:start}
+.sside{display:grid;gap:2cqw}
+.sbig b{display:block;font-family:var(--f-title);font-weight:400;font-size:7cqw;line-height:1;color:#1e3d2a}
+.sbig span{display:block;font-size:1.6cqw;color:#5d6a61;margin-top:.8cqw}
+.smsg{border-left:.45cqw solid #c9a55c;background:#f3ede1;border-radius:0 1cqw 1cqw 0;padding:1.3cqw 1.6cqw}
+.smsg b{font-size:1.3cqw;letter-spacing:.1em;text-transform:uppercase;color:#8a6a24}
+.smsg p{margin:.5cqw 0 0;font-size:1.65cqw;line-height:1.4}
+.smsg.empty p{color:#5d6a61;font-style:italic}
+.schart{min-width:0;font-size:1.45cqw}
+.schart .bars{gap:1cqw}
+.schart .br{grid-template-columns:28% minmax(0,1fr) 16%;gap:1cqw;font-size:1.45cqw}
+.schart .br .t{height:1.5cqw}
+.schart .pyr,.schart .pay .r,.schart .leg,.schart .kdn ul,.schart .kcap{font-size:1.45cqw}
+.schart .pyr .h i,.schart .pyr .f i{height:1.6cqw}
+.schart .pyr{grid-template-columns:minmax(0,1fr) 22% minmax(0,1fr);gap:.8cqw}
+.schart .pay .r{grid-template-columns:24% minmax(0,1fr) 26%}
+.schart .pay .t{height:1.2cqw}
+.schart .kdn svg{width:16cqw;height:16cqw}
+.schart .kch{max-height:28cqw}
+.schart .empty{font-size:1.6cqw}
+.ssrc{position:absolute;left:5%;right:5%;bottom:6.2%;margin:0;font-size:1.15cqw;color:#5d6a61}
+.sfoot{position:absolute;left:5%;right:5%;bottom:1.6%;display:flex;gap:2cqw;align-items:center;font-size:1.15cqw;color:#5d6a61;border-top:1px solid #e5ddcd;padding-top:.8cqw}
+.sfoot img{height:2.2cqw;width:auto}
+.sfoot span:first-of-type{flex:1}
+.stiles{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6cqw;margin-bottom:2cqw}
+.stiles div{border:1px solid #e5ddcd;border-radius:1cqw;padding:1.4cqw 1.8cqw;display:grid;gap:.4cqw}
+.stiles span{font-size:1.45cqw;font-weight:700;color:#5d6a61}
+.stiles b{font-family:var(--f-title);font-weight:400;font-size:4cqw;line-height:1;color:#1e3d2a}
+.stiles em{font-style:normal;font-size:1.3cqw;color:#5d6a61}
+.splan{margin:0;padding-left:3cqw;display:grid;gap:1.4cqw;font-size:2.1cqw;line-height:1.35}
+.splan li::marker{color:#b98a2e;font-weight:700}
+.sempty{font-size:1.9cqw;color:#5d6a61;font-style:italic}
+#pshow{position:fixed;inset:0;z-index:1000;background:#0f1a13;display:grid;grid-template-rows:1fr auto;place-items:center}
+#pshow .pstage{width:min(96vw,calc((100vh - 70px)*16/9))}
+#pshow .sld{border:0;border-radius:0}
+#pshow .pbar{display:flex;gap:10px;align-items:center;padding:10px;color:#f6f1e7}
+#pshow .pbar button{background:none;color:#f6f1e7;border-color:rgba(246,241,231,.35);min-width:44px}
+#pprint{display:none}
+@media print{
+  @page{size:254mm 142.875mm;margin:0}
+  body.printing>*:not(#pprint){display:none!important}
+  body.printing #pprint{display:block}
+  body.printing .ppage{width:254mm;height:142.875mm;break-after:page;page-break-after:always;overflow:hidden}
+  body.printing .ppage .sld{border:0;border-radius:0;width:254mm;height:142.875mm;aspect-ratio:auto}
+  body.printing{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
+}
 </style>
 </head>
 <body>
@@ -694,16 +817,16 @@ async function loadAll(){
   const q=(t,sel="*",f)=>{let x=db.from(t).select(sel);if(f)x=f(x);return x.then(({data,error})=>{if(error){console.warn(t,error);return[]}return data})};
   const staff=U.roles.includes("rh")||U.roles.includes("admin"),dir=staff||U.roles.includes("direction");
   const qa=async t=>{let all=[];for(let f=0;;f+=1000){const{data,error}=await db.from(t).select("*").order("id").range(f,f+999);if(error){console.warn(t,error);return all}all=all.concat(data);if(data.length<1000)return all}};
-  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa,pf,hb,en,vr,va,vn,nf,hu,nv,idz]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
+  const [an,em,pr,ab,ae,hs,de,dc,dr,se,lg,sa,pf,hb,en,vr,va,vn,nf,hu,nv,idz,pz]=await Promise.all([q("annuaire"),q("employees"),q("employees_private"),q("absences"),q("absences_equipe"),q("heures_sup"),q("delegations"),q("documents"),q("doc_requests"),q("settings"),
     staff?q("audit_log","*",x=>x.order("ts",{ascending:false}).order("id",{ascending:false}).limit(4000)):Promise.resolve([]),dir?q("stats"):Promise.resolve([]),q("prefs"),qa("habilitations"),qa("entretiens"),
-    q("veille_runs","*",x=>x.order("id",{ascending:false}).limit(1)),q("veille","*",x=>x.order("run",{ascending:false}).order("prio").limit(3000)),q("veille_notes","*",x=>x.order("run",{ascending:false}).limit(600)),q("notifs","*",x=>x.order("ts",{ascending:false}).limit(200)),q("humeur","*",x=>x.order("jour",{ascending:false}).limit(30)),q("nouveautes","*",x=>x.order("ts",{ascending:false}).limit(60)),U.roles.includes("admin")?q("idees","*",x=>x.order("ts",{ascending:false}).limit(200)):Promise.resolve([])]);
+    q("veille_runs","*",x=>x.order("id",{ascending:false}).limit(1)),q("veille","*",x=>x.order("run",{ascending:false}).order("prio").limit(3000)),q("veille_notes","*",x=>x.order("run",{ascending:false}).limit(600)),q("notifs","*",x=>x.order("ts",{ascending:false}).limit(200)),q("humeur","*",x=>x.order("jour",{ascending:false}).limit(30)),q("nouveautes","*",x=>x.order("ts",{ascending:false}).limit(60)),U.roles.includes("admin")?q("idees","*",x=>x.order("ts",{ascending:false}).limit(200)):Promise.resolve([]),q("presentations","*",x=>x.order("updated",{ascending:false}).limit(30))]);
   const full_=Object.fromEntries(em.map(e=>[e.id,e])),priv=Object.fromEntries(pr.map(e=>[e.id,e]));
   P=an.map(a=>Object.assign({},a,full_[a.id]||{},priv[a.id]||{},{cp:full_[a.id]?Number(full_[a.id].cp):undefined,salaire:priv[a.id]?Number(priv[a.id].salaire):undefined})).sort((a,b)=>a.id<b.id?-1:1);
   byId=Object.fromEntries(P.map(p=>[p.id,p]));
   const um=U.meta||{};byId[U.emp]=byId[U.emp]||{id:U.emp,prenom:um.prenom||"Admin",nom:um.nom||"",poste:um.poste||"Administratrice SIRH",dept:"Administration",site:"Lyon",manager:null,csp:"Cadre",email:U.email};
   const num_=o=>{o.nb=Number(o.nb);return o};
   const reqs=ab.map(num_),ids=new Set(reqs.map(r=>r.id));ae.forEach(r=>{if(!ids.has(r.id))reqs.push(Object.assign(num_(r),{comment:"",par:"",motif:"",cree:r.debut,masked:true}))});
-  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse(),prefs:(pf.find(x=>x.emp===U.emp)||{}).v||null,habs:hb,ents:en,notifs:nf,humeur:hu,veille:(()=>{const r=vr[0]||null;return{run:r,a:r?va.filter(x=>x.run===r.id):[],n:r?vn.filter(x=>x.run===r.id):[]}})(),nouv:nv||[],idees:idz||[]};
+  st={role:"salarie",reqs,hs:hs.map(x=>Object.assign(x,{h:Number(x.h)})),dels:de.map(x=>fromDb("delegations",x)),docs:dc.map(x=>fromDb("documents",x)),dreqs:dr,cfg:(se.find(x=>x.k==="cfg")||{}).v||{},log:lg.slice().reverse(),prefs:(pf.find(x=>x.emp===U.emp)||{}).v||null,habs:hb,ents:en,notifs:nf,humeur:hu,veille:(()=>{const r=vr[0]||null;return{run:r,a:r?va.filter(x=>x.run===r.id):[],n:r?vn.filter(x=>x.run===r.id):[]}})(),nouv:nv||[],idees:idz||[],pres:pz||[]};
   N.stats=(sa.find(x=>x.k==="main")||{}).v||null;setRoles();lastLoad=Date.now()}
 let lastLoad=0;
 async function reload(){await loadAll();render()}
@@ -738,14 +861,15 @@ function level(viewer,target){if(viewer.id===target.id)return"soi";if(isRH())ret
 /* ---------- navigation ---------- */
 const VIEWS=[["accueil","Accueil",0,"Mon espace"],["espace","Mon espace","self","Mon espace"],["coffre","Coffre-fort","self","Mon espace"],["aide","Aide et FAQ",0,"Mon espace"],["nouveautes","Nouveautés",0,"Mon espace"],["profil","Mon dossier","self","Mon espace"],["conges","Absences","self","Mon espace"],["heures","Heures sup.","hs","Mon espace"],
  ["gta","Tableau de bord GTA","mr","Temps et équipe"],["veille","Veille RH","veil","Temps et équipe"],["planning","Planning",0,"Temps et équipe"],["simul","Simulateur « et si ? »","mr","Temps et équipe"],["equipe","Mon équipe","manager","Temps et équipe"],["annuaire","Annuaire",0,"Temps et équipe"],
- ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Centre de contrôle RH","admin","Projet"],["recettes","Recettes","admin","Projet"]];
-const ICON={'nouveautes':'<path d="M12 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.5 7.8 16l1.1-4.8L5.2 8l4.9-.4z"/><path d="M5 20h14"/>','coffre':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>','aide':'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.01"/>','espace':'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>','veille':'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>','simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
+ ["demandes","Suivi des absences","rh","Administration RH"],["pilotage","Pilotage RH","rd","Administration RH"],["parametrage","Paramétrage","rh","Administration RH"],["docs","Documents RH","rh","Administration RH"],["journal","Journal d'audit","rh","Administration RH"],["controles","Centre de contrôle RH","admin","Projet"],["recettes","Recettes","admin","Projet"],["indicateurs","Indicateurs","mr","Pilotage"],["presentations","Présentations","mr","Pilotage"]];
+const ICON={'indicateurs':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','presentations':'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2 2 4-4"/>','nouveautes':'<path d="M12 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.5 7.8 16l1.1-4.8L5.2 8l4.9-.4z"/><path d="M5 20h14"/>','coffre':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>','aide':'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.01"/>','espace':'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>','veille':'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>','simul':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','accueil':'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 'profil':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 'conges':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'heures':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'gta':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'planning':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>', 'equipe':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4.5 4"/>', 'annuaire':'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/>', 'demandes':'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>', 'pilotage':'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>', 'parametrage':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'docs':'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M4 7v14h11"/>','journal':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>', 'controles':'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>','recettes':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'};
 const okRole=r=>{const p=me(),ps=pseudo(p);if(!r)return true;if(r==="self")return!ps;if(r==="hs")return!ps&&hsEligible(p);if(r==="manager")return!ps&&isMgr();
   if(r==="mr")return isMgr()||isRH()||isDir();if(r==="veil")return!ps&&(isMgr()||isRH())||isAdmin();if(r==="rh")return isRH();if(r==="rd")return isRH()||isDir();if(r==="admin")return isAdmin();return false};
 const allowed=v=>{const x=VIEWS.find(w=>w[0]===v);return x&&okRole(x[2])};
 const MODS=[["accueil","Accueil","Votre tableau de bord",["accueil"],'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],
  ["moi","Mon espace","Tableau de bord, dossier, coffre-fort, aide, nouveautés",["espace","profil","coffre","conges","heures","aide","nouveautes"],'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
  ["temps","Temps et équipe","Planning, GTA, veille, équipe",["gta","veille","planning","simul","equipe","annuaire"],'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/>'],
+ ["pil","Pilotage","Indicateurs et présentations",["indicateurs","presentations"],'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
  ["rh","Administration RH","Suivi, pilotage, règles",["demandes","pilotage","parametrage","docs","journal"],'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],
  ["projet","Projet","Qualité et recette",["controles","recettes"],'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>']];
 const modOf=v=>MODS.find(m=>m[3].includes(v));
@@ -780,7 +904,7 @@ function render(){
   $("nav").innerHTML=MODS.map(([id,name,desc,views,ic])=>{const vs=views.filter(allowed);if(!vs.length)return"";const tot=vs.reduce((a,k)=>a+cnt(k),0),solo=id==="accueil";
     return'<div class="mod'+(cur[0]===id?" on":"")+(openMod===id?" open":"")+'" data-mod="'+id+'"><a class="mi" href="#'+(vs.includes(v)?v:vs[0])+'" data-l="'+esc(name)+'" aria-label="'+esc(name)+(tot?" ("+tot+" à traiter)":"")+'"'+(solo?"":' data-sub aria-expanded="'+(openMod===id)+'" aria-controls="fly-'+id+'"')+(cur[0]===id?' aria-current="true"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span class="ml" aria-hidden="true">'+esc(id==="rh"?"RH":id==="temps"?"Équipe":name)+"</span>"+(tot?'<span class="dot" aria-hidden="true">'+(tot>99?"99+":tot)+"</span>":"")+"</a>"+
       '<div class="fly'+(solo?" solo":"")+'" id="fly-'+id+'"><div class="pan"><div class="t"><b>'+esc(name)+"</b>"+(solo?"":"<span>"+esc(desc)+"</span>")+"</div>"+(solo?"":vs.map(k=>{const n=cnt(k);return'<a href="#'+k+'" data-l="'+esc(lab(k))+'"'+(k===v?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+"</svg>"+esc(lab(k))+(n?'<span class="cnt">'+n+"</span>":"")+"</a>"}).join(""))+"</div></div></div>"}).join("");
-  $("main").innerHTML="<section>"+({nouveautes,accueil,espace,coffre,aide,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
+  $("main").innerHTML="<section>"+({indicateurs,presentations,nouveautes,accueil,espace,coffre,aide,profil,conges,heures,gta,veille,planning,simul,annuaire,equipe,demandes,pilotage,parametrage,docs,journal,controles,recettes})[v]()+"</section>";
   after[v]&&after[v]();
 }
 const after={};
@@ -1411,7 +1535,7 @@ function pilotage(){
   '<div class="stack"><div class="card"><h2>Absentéisme par site</h2><p class="lbl" style="margin:-6px 0 12px">'+ylab(py)+"</p>"+bars(y.abs_site,0,v=>num(v,1)+" %")+'</div>'+
   '<div class="card"><h2>Turnover par ancienneté</h2><p class="lbl" style="margin:-6px 0 12px">'+ylab(py)+"</p>"+'<div class="bars">'+Object.entries(ta).map(([k,v])=>{const m=Math.max(...Object.values(ta),1);return'<div class="br"><span>'+esc(k)+'</span><span class="t"><i style="width:'+(v/m*100).toFixed(1)+'%"></i></span><em>'+num(v,1)+" %</em></div>"}).join("")+"</div></div></div></div>"+
   '<div class="g2"><div class="card"><h2>Pyramide des âges</h2><div class="leg"><span><i style="background:var(--brand)"></i>Hommes</span><span><i style="background:var(--signal)"></i>Femmes</span></div><div class="pyr">'+
-  Object.entries(s.pyramide).reverse().map(([k,v])=>'<div class="h"><span>'+v.H+'</span><i style="width:'+(v.H/pyrMax*100).toFixed(1)+'%"></i></div><div class="c">'+esc(k)+'</div><div class="f"><i style="width:'+(v.F/pyrMax*100).toFixed(1)+'%"></i><span>'+v.F+"</span></div>").join("")+"</div></div>"+
+  PYR.filter(k=>k in s.pyramide).map(k=>[k,s.pyramide[k]]).map(([k,v])=>'<div class="h"><span>'+v.H+'</span><i style="width:'+(v.H/pyrMax*100).toFixed(1)+'%"></i></div><div class="c">'+esc(k)+'</div><div class="f"><i style="width:'+(v.F/pyrMax*100).toFixed(1)+'%"></i><span>'+v.F+"</span></div>").join("")+"</div></div>"+
   '<div class="stack"><div class="card"><h2>Salaire moyen par catégorie</h2><div class="leg"><span><i style="background:var(--brand)"></i>Hommes</span><span><i style="background:var(--signal)"></i>Femmes</span></div><div class="pay">'+
   Object.entries(s.salaires).map(([k,v])=>{const g=v.H&&v.F?(v.F-v.H)/v.H*100:null;return'<div class="r"><span>'+esc(k)+'</span><span style="display:grid;gap:3px"><i class="t" style="background:var(--brand);width:'+((v.H||0)/salMax*100).toFixed(1)+'%"></i><i class="t" style="background:var(--signal);width:'+((v.F||0)/salMax*100).toFixed(1)+'%"></i></span><em style="font-style:normal;text-align:right;font-weight:600;white-space:nowrap">'+(g===null?"—":(g>0?"+":"")+num(g,1)+" %")+"</em></div>"}).join("")+
   '</div><p class="note">Dernière colonne : écart du salaire moyen des femmes par rapport aux hommes. Salaires annuels bruts moyens, effectif actuel.</p></div>'+
@@ -1429,6 +1553,237 @@ after.pilotage=()=>{const svg=$("hcs"),s=N.stats;
       const lv=s.headcount[n-1][k];g+='<circle cx="'+x(n-1)+'" cy="'+yv(lv)+'" r="4" fill="'+COLS[k]+'"/>';if(W>=520)g+='<text x="'+(x(n-1)+10)+'" y="'+(yv(lv)+4)+'" style="fill:var(--ink)">'+esc(site)+" "+lv+"</text>"});
     svg.innerHTML=g};
   if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(svg);draw()};
+
+/* ---------- indicateurs : catalogue de KPI par thème, calculés avec les droits de la personne connectée ---------- */
+const KTH=[["eff","Effectifs et mouvements"],["abs","Absences et temps"],["rem","Rémunération et égalité"],["conf","Conformité et carrière"]];
+const KTHL=Object.fromEntries(KTH);
+let kth="eff",kper="",kyr="";
+const kYearSel=()=>kYear(kyr);
+const kStaff=()=>isRH()||isDir()||isAdmin();
+const kYears=()=>N.stats?Object.keys(N.stats.years).sort():[];
+const kYear=y=>y&&N.stats&&N.stats.years[y]?y:kYears().slice(-1)[0];
+const pct=(a,b)=>b?a/b*100:0;
+/* périmètres : l'entreprise et ses sites pour les RH et la direction, son équipe pour un manager */
+function kPers(){if(kStaff())return[["","Toute l'entreprise"],...SITES.map(s=>["site:"+s,"Site de "+s])];return[["team:"+me().id,"Mon équipe"]]}
+function kPerOk(per){return kPers().some(x=>x[0]===per)?per:kPers()[0][0]}
+function kPop(per){per=kPerOk(per);if(per.startsWith("team:"))return teamOf(per.slice(5));if(per.startsWith("site:"))return P.filter(p=>!pseudo(p)&&p.site===per.slice(5));return P.filter(p=>!pseudo(p))}
+const kPerL=per=>(kPers().find(x=>x[0]===kPerOk(per))||["",""])[1];
+/* petits graphiques en SVG, à l'échelle de leur conteneur (tableau de bord, vignette, plein écran, PDF) */
+const KC=["#1e3d2a","#c9a55c","#8fae85","#3f7480","#b5652f","#7d5a8c","#8c8f86"];
+function kCols(items,fmt,opt){opt=opt||{};const W=480,H=210,L=8,B=34,T=26,n=items.length;if(!n)return"";const ser=opt.ser||[{k:1,c:KC[0]}],m=Math.max(...items.flatMap(it=>ser.map(s=>Number(it[s.k])||0)),1);
+  const gw=(W-L*2)/n,bw=Math.min(54,gw*.7/ser.length);let g="";
+  items.forEach((it,i)=>{const cx=L+gw*i+gw/2;ser.forEach((s,j)=>{const v=Number(it[s.k])||0,h=(H-B-T)*v/m,x=cx-bw*ser.length/2+bw*j;
+      g+='<rect x="'+x.toFixed(1)+'" y="'+(H-B-h).toFixed(1)+'" width="'+(bw-3).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+s.c+'"/><text x="'+(x+(bw-3)/2).toFixed(1)+'" y="'+(H-B-h-7).toFixed(1)+'" text-anchor="middle" style="fill:var(--ink);font-weight:700">'+esc(fmt(v))+"</text>"});
+    g+='<text x="'+cx.toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle">'+esc(it[0])+"</text>"});
+  return(opt.ser?'<div class="leg">'+ser.map(s=>'<span><i style="background:'+s.c+'"></i>'+esc(s.l)+"</span>").join("")+"</div>":"")+'<svg class="kch" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(opt.alt||"")+'">'+g+"</svg>"}
+function kLine(vals,labels,alt){const W=600,H=210,L=44,R=16,T=14,B=30,n=vals.length;if(n<2)return"";const mx=Math.max(...vals),mn=Math.min(...vals),pad=Math.max(5,(mx-mn)*.15),lo=Math.max(0,Math.floor((mn-pad)/10)*10),hi=Math.ceil((mx+pad)/10)*10;
+  const x=i=>L+i*(W-L-R)/(n-1),y=v=>T+(1-(v-lo)/(hi-lo||1))*(H-T-B);let g="";
+  [lo,(lo+hi)/2,hi].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+Math.round(v)+"</text>"});
+  labels.forEach((l,i)=>{if(l)g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(l)+"</text>"});
+  g+='<polyline points="'+vals.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ")+'" fill="none" stroke="'+KC[0]+'" stroke-width="3.5" stroke-linejoin="round"/><circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(vals[n-1]).toFixed(1)+'" r="5" fill="'+KC[1]+'"/>';
+  return'<svg class="kch" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(alt||"")+'">'+g+"</svg>"}
+function kDonut(parts,fmt){const tot=parts.reduce((a,p)=>a+p[1],0)||1;let a0=-Math.PI/2,g="";
+  parts.forEach((p,i)=>{const a1=a0+p[1]/tot*Math.PI*2,big=a1-a0>Math.PI?1:0,c=p[2]||KC[i%KC.length];
+    if(p[1]>=tot)g+='<circle cx="60" cy="60" r="44" fill="none" stroke="'+c+'" stroke-width="22"/>';
+    else if(p[1]>0)g+='<path d="M'+(60+44*Math.cos(a0)).toFixed(2)+" "+(60+44*Math.sin(a0)).toFixed(2)+"A44 44 0 "+big+" 1 "+(60+44*Math.cos(a1)).toFixed(2)+" "+(60+44*Math.sin(a1)).toFixed(2)+'" fill="none" stroke="'+c+'" stroke-width="22"/>';a0=a1});
+  return'<div class="kdn"><svg viewBox="0 0 120 120" aria-hidden="true">'+g+'</svg><ul>'+parts.map((p,i)=>'<li><i style="background:'+(p[2]||KC[i%KC.length])+'"></i>'+esc(p[0])+"<b>"+esc(fmt?fmt(p[1]):p[1])+"</b></li>").join("")+"</ul></div>"}
+const kBars=(o,fmt,ord)=>{if(ord){const x={};ord.forEach(k=>{if(k in o)x[k]=o[k]});o=x;const m=Math.max(...Object.values(o),1);return'<div class="bars">'+Object.entries(o).map(([k,v])=>'<div class="br"><span>'+esc(k)+'</span><span class="t"><i style="width:'+(v/m*100).toFixed(1)+'%"></i></span><em>'+fmt(v)+"</em></div>").join("")+"</div>"}return bars(o,0,fmt)};
+const kCount=(pop,f)=>{const o={};pop.forEach(p=>{const k=f(p);if(k!=null&&k!=="")o[k]=(o[k]||0)+1});return o};
+const yrsOf=s=>{const d=D(today),e=D(s);return(d-e)/864e5/365.25};
+const ANC=["Moins d'un an","1 à 3 ans","3 à 10 ans","10 ans et plus"];
+const ancOf=p=>{if(!p.entree)return null;const y=yrsOf(p.entree);return y<1?ANC[0]:y<3?ANC[1]:y<10?ANC[2]:ANC[3]};
+const ytd=()=>today.slice(0,4)+"-01-01";
+/* chaque indicateur : id, thème, libellé, source, et un calcul qui renvoie null quand les données ne sont pas visibles pour ce rôle */
+const KPIS=[
+ ["effectif","eff","Effectif","Annuaire du SIRH, salariés présents",c=>{const n=c.pop.length;if(!n)return null;const cdd=c.pop.filter(p=>p.contrat==="CDD").length,s=c.ent&&N.stats;
+   return{v:String(n),c:"salariés · "+(n-cdd)+" CDI, "+cdd+" CDD",ch:s?'<p class="kcap">Évolution mensuelle depuis janvier 2024</p>'+kLine(s.headcount.map(r=>r.reduce((a,b)=>a+b,0)),s.months.map(m=>m.slice(5,7)==="01"?m.slice(0,4):""),"Évolution de l'effectif"):kBars(kCount(c.pop,p=>c.per.startsWith("team:")?p.poste:p.dept),v=>v)}}],
+ ["mouvements","eff","Entrées et sorties","Pilotage RH, mouvements de personnel",c=>{const s=N.stats;if(!c.ent||!s)return null;const y=s.years[c.y];
+   return{v:y.entrees+" / "+y.sorties,c:"entrées / sorties en "+ylab(c.y),ch:kCols(Object.entries(s.years).map(([k,x])=>[k,x.entrees,x.sorties]),v=>v,{ser:[{k:1,c:KC[0],l:"Entrées"},{k:2,c:KC[1],l:"Sorties"}],alt:"Entrées et sorties par année"})}}],
+ ["turnover","eff","Turnover","Sorties / effectif moyen",c=>{const s=N.stats;if(!c.ent||!s)return null;const y=s.years[c.y];
+   return{v:num(y.turnover,1)+" %",c:ylab(c.y)+" · effectif moyen "+num(y.effectif_moyen,0),ch:kCols(Object.entries(s.years).map(([k,x])=>[k,x.turnover]),v=>num(v,1)+" %",{alt:"Turnover par année"})}}],
+ ["turn_dept","eff","Turnover par département","Sorties / effectif moyen du département",c=>{const s=N.stats;if(!c.ent||!s)return null;const y=s.years[c.y],e=Object.entries(y.turnover_dept).sort((a,b)=>b[1]-a[1]);
+   return{v:esc(e[0][0]),c:"département au turnover le plus élevé en "+ylab(c.y)+" ("+num(e[0][1],1)+" %)",ch:bars(y.turnover_dept,0,v=>num(v,1)+" %")}}],
+ ["turn_anc","eff","Turnover par ancienneté","Sorties / effectif moyen de la tranche",c=>{const s=N.stats;if(!c.ent||!s)return null;const y=s.years[c.y],o={};["Moins d'un an","1-3 ans","3-10 ans","10 ans et plus"].forEach(k=>{if(k in y.turnover_anc)o[k]=y.turnover_anc[k]});
+   return{v:num(y.turnover,1)+" %",c:"turnover global "+ylab(c.y)+", détail par ancienneté",ch:kBars(o,v=>num(v,1)+" %",Object.keys(o))}}],
+ ["motifs","eff","Motifs de départ","Pilotage RH, sorties de l'année",c=>{const s=N.stats;if(!c.ent||!s)return null;const y=s.years[c.y];
+   return{v:String(y.sorties),c:"départs en "+ylab(c.y),ch:bars(y.motifs,0,v=>v)}}],
+ ["pyramide","eff","Pyramide des âges","Pilotage RH, effectif à l'arrêté",c=>{const s=N.stats;if(!c.ent||!s)return null;const e=PYR.filter(k=>k in s.pyramide).map(k=>[k,s.pyramide[k]]),tot=e.reduce((a,[,v])=>a+v.H+v.F,0),o=(s.pyramide["55 ans et plus"]||{H:0,F:0}),mx=Math.max(...e.flatMap(([,v])=>[v.H,v.F]));
+   return{v:num(pct(o.H+o.F,tot),1)+" %",c:"des salariés ont 55 ans ou plus",ch:'<div class="leg"><span><i style="background:var(--brand)"></i>Hommes</span><span><i style="background:var(--signal)"></i>Femmes</span></div><div class="pyr">'+e.map(([k,v])=>'<div class="h"><span>'+v.H+'</span><i style="width:'+(v.H/mx*100).toFixed(1)+'%"></i></div><div class="c">'+esc(k)+'</div><div class="f"><i style="width:'+(v.F/mx*100).toFixed(1)+'%"></i><span>'+v.F+"</span></div>").join("")+"</div>"}}],
+ ["contrats","eff","Types de contrat","Annuaire du SIRH",c=>{const o=kCount(c.pop,p=>p.contrat);const n=Object.values(o).reduce((a,b)=>a+b,0);if(!n)return null;
+   return{v:num(pct(o.CDI||0,n),1)+" %",c:"de CDI sur "+n+" salariés",ch:kDonut(Object.entries(o).sort((a,b)=>b[1]-a[1]),v=>v+" · "+num(pct(v,n),1)+" %")}}],
+ ["temps","eff","Temps de travail","Annuaire du SIRH",c=>{const o=kCount(c.pop,p=>p.temps);const n=Object.values(o).reduce((a,b)=>a+b,0);if(!n)return null;
+   return{v:num(pct(o["Temps partiel"]||0,n),1)+" %",c:"de salariés à temps partiel",ch:kDonut(Object.entries(o).sort((a,b)=>b[1]-a[1]),v=>v+" · "+num(pct(v,n),1)+" %")}}],
+ ["anciennete","eff","Ancienneté","Date d'entrée dans l'entreprise",c=>{const L=c.pop.filter(p=>p.entree&&p.entree<=today);if(!L.length)return null;
+   return{v:num(L.reduce((a,p)=>a+yrsOf(p.entree),0)/L.length,1)+" ans",c:"d'ancienneté moyenne",ch:kBars(kCount(L,ancOf),v=>v,ANC)}}],
+ ["absenteisme","abs","Absentéisme","Jours ouvrés d'arrêt / jours ouvrés théoriques",c=>{const s=N.stats;if(!c.ent||!s)return null;const y=s.years[c.y];
+   return{v:num(y.abs_total,1)+" %",c:"taux d'absentéisme "+ylab(c.y),ch:kCols(Object.entries(s.years).map(([k,x])=>[k,x.abs_total]),v=>num(v,1)+" %",{alt:"Absentéisme par année"})}}],
+ ["abs_site","abs","Absentéisme par site","Jours ouvrés d'arrêt / jours ouvrés théoriques",c=>{const s=N.stats;if(!c.ent||!s)return null;const y=s.years[c.y],e=Object.entries(y.abs_site).sort((a,b)=>b[1]-a[1]);
+   return{v:esc(e[0][0]),c:"site au taux le plus élevé en "+ylab(c.y)+" ("+num(e[0][1],1)+" %)",ch:bars(y.abs_site,0,v=>num(v,1)+" %")}}],
+ ["abs_type","abs","Absences depuis janvier","Demandes validées, en jours ouvrés",c=>{const ids=new Set(c.pop.map(p=>p.id)),o={};let t=0;if(!ids.size)return null;
+   st.reqs.filter(r=>r.statut==="Validée"&&ids.has(r.emp)&&r.fin>=ytd()&&r.debut<=today).forEach(r=>{const n=countDays(r.debut<ytd()?ytd():r.debut,r.fin>today?today:r.fin).n,l=TYPES[typ(r)].l;o[l]=(o[l]||0)+n;t+=n});
+   return{v:num(t,0)+" j",c:"d'absence du 1er janvier à aujourd'hui, soit "+num(t/ids.size,1)+" j par salarié",ch:bars(o,0,v=>num(v,0)+" j")}}],
+ ["absents","abs","Absences à venir","Demandes validées et en attente, 30 prochains jours",c=>{const ids=c.pop.map(p=>p.id),set=new Set(ids);if(!ids.length)return null;const in30=S(addD(D(today),30)),up={};
+   st.reqs.filter(r=>(r.statut==="Validée"||r.statut==="En attente")&&set.has(r.emp)&&r.fin>=today&&r.debut<=in30).forEach(r=>{const l=TYPES[typ(r)].l;up[l]=(up[l]||0)+countDays(r.debut<today?today:r.debut,r.fin>in30?in30:r.fin).n});
+   return{v:String(new Set(absentsOn(today,ids).map(r=>r.emp)).size),c:"absents aujourd'hui sur "+ids.length,ch:Object.keys(up).length?'<p class="kcap">Jours ouvrés d\'absence prévus sur 30 jours</p>'+bars(up,0,v=>num(v,1)+" j"):'<p class="empty">Aucune absence prévue.</p>'}}],
+ ["attente","abs","Demandes en attente","Demandes d'absence non encore validées",c=>{const set=new Set(c.pop.map(p=>p.id));if(!set.size)return null;const L=st.reqs.filter(r=>r.statut==="En attente"&&set.has(r.emp)),o={};L.forEach(r=>{const l=TYPES[typ(r)].l;o[l]=(o[l]||0)+1});
+   const av=L.length?L.reduce((a,r)=>a+daysSince(r.cree),0)/L.length:0;return{v:String(L.length),c:L.length?"délai d'attente moyen : "+num(av,1)+" j":"aucune demande en attente",ch:L.length?bars(o,0,v=>v):""}}],
+ ["soldes","abs","Soldes de congés","Congés payés acquis non posés",c=>{if(!c.pop.length)return null;const L=c.pop.map(p=>bal(p.id).solde).filter(x=>typeof x==="number"&&!isNaN(x));if(!L.length)return null;const r=cfg().riskSolde,tr={"Moins de 5 j":0,"5 à 10 j":0,"10 à 20 j":0,"20 j et plus":0};
+   L.forEach(s=>tr[s<5?"Moins de 5 j":s<10?"5 à 10 j":s<20?"10 à 20 j":"20 j et plus"]++);
+   return{v:String(riskList(c.pop).length),c:"salariés à "+r+" j ou plus à poser avant le "+fd(periodEnd())+" · solde moyen "+num(L.reduce((a,b)=>a+b,0)/L.length,1)+" j",ch:kBars(tr,v=>v,Object.keys(tr))}}],
+ ["hs","abs","Heures supplémentaires","Heures validées depuis janvier",c=>{const set=new Set(c.pop.map(p=>p.id));if(!set.size)return null;const y=today.slice(0,4),L=st.hs.filter(x=>x.statut==="Validée"&&set.has(x.emp)&&x.date.slice(0,4)===y),M={};
+   for(let m=1;m<=+today.slice(5,7);m++)M[MOIS_C[m-1]]=0;L.forEach(x=>{M[MOIS_C[+x.date.slice(5,7)-1]]+=x.h});const al=c.pop.filter(hsEligible).filter(p=>hsCount(p.id).pct>=80).length;
+   return{v:num(L.reduce((a,x)=>a+x.h,0),0)+" h",c:"validées en "+y+" · "+al+" salarié"+(al>1?"s":"")+" à 80 % du contingent ou plus",ch:kCols(Object.entries(M),v=>v?num(v,0):"",{alt:"Heures supplémentaires par mois"})}}],
+ ["sal_moyen","rem","Salaires moyens femmes et hommes","Salaires annuels bruts moyens, effectif à l'arrêté",c=>{const s=N.stats;if(!c.ent||!s||c.noPay)return null;const e=Object.entries(s.salaires).filter(([,v])=>!c.secret||(v.nF>=5&&v.nH>=5)),mx=Math.max(...e.flatMap(([,v])=>[v.H||0,v.F||0]),1);
+   let tw=0,ts=0;e.forEach(([,v])=>{tw+=(v.nF||0)+(v.nH||0);ts+=(v.F||0)*(v.nF||0)+(v.H||0)*(v.nH||0)});
+   return{v:num(tw?ts/tw:0,0)+" €",c:"salaire annuel brut moyen",ch:'<div class="leg"><span><i style="background:var(--brand)"></i>Hommes</span><span><i style="background:var(--signal)"></i>Femmes</span></div><div class="pay">'+e.map(([k,v])=>'<div class="r"><span>'+esc(k)+'</span><span style="display:grid;gap:3px"><i class="t" style="background:var(--brand);width:'+((v.H||0)/mx*100).toFixed(1)+'%"></i><i class="t" style="background:var(--signal);width:'+((v.F||0)/mx*100).toFixed(1)+'%"></i></span><em style="font-style:normal;text-align:right;font-weight:600;white-space:nowrap">'+num(v.H||0,0)+" / "+num(v.F||0,0)+" €</em></div>").join("")+"</div>"}}],
+ ["ecart","rem","Écart de salaire femmes-hommes","Écart du salaire moyen des femmes par rapport aux hommes, par catégorie",c=>{const s=N.stats;if(!c.ent||!s||c.noPay)return null;const o={};let wf=0,wh=0,sf=0,sh=0;
+   Object.entries(s.salaires).forEach(([k,v])=>{if(c.secret&&(v.nF<5||v.nH<5))return;if(v.H&&v.F)o[k]=(v.F-v.H)/v.H*100;sf+=(v.F||0)*(v.nF||0);wf+=v.nF||0;sh+=(v.H||0)*(v.nH||0);wh+=v.nH||0});
+   const g=wf&&wh?(sf/wf-sh/wh)/(sh/wh)*100:0,e=Object.entries(o).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])),m=Math.max(...e.map(x=>Math.abs(x[1])),1);
+   return{v:(g>0?"+":"")+num(g,1)+" %",c:"écart global du salaire moyen des femmes par rapport aux hommes",ch:'<p class="kcap">Écart par catégorie</p><div class="bars">'+e.map(([k,v])=>'<div class="br"><span>'+esc(k)+'</span><span class="t"><i style="width:'+(Math.abs(v)/m*100).toFixed(1)+'%"></i></span><em>'+(Math.abs(v)<.05?"":v>0?"+":"−")+num(Math.abs(v),1)+" %</em></div>").join("")+"</div>"}}],
+ ["masse","rem","Masse salariale","Salaires annuels bruts de base, hors charges et variables",c=>{if(c.noPay)return null;const L=c.pop.filter(p=>typeof p.salaire==="number"&&!isNaN(p.salaire));if(!L.length||L.length<c.pop.length*.9)return null;
+   const t=L.reduce((a,p)=>a+p.salaire,0),o={};L.forEach(p=>{const k=c.per.startsWith("site:")?p.dept:p.site;o[k]=(o[k]||0)+p.salaire/1e6});
+   return{v:num(t/1e6,2)+" M€",c:"par an · salaire moyen "+num(t/L.length,0)+" €",ch:'<p class="kcap">Répartition par '+(c.per.startsWith("site:")?"département":"site")+" (M€)</p>"+bars(o,0,v=>num(v,2))}}],
+ ["femmes","rem","Part de femmes","Annuaire du SIRH",c=>{const L=c.pop.filter(p=>p.sexe);if(!L.length)return null;const f=L.filter(p=>p.sexe==="F").length,by={};
+   const g=kCount(L,p=>p.csp);Object.keys(g).forEach(k=>{if(c.secret&&g[k]<5)return;by[k]=pct(L.filter(p=>p.csp===k&&p.sexe==="F").length,g[k])});
+   const mg=L.filter(p=>P.some(q=>q.manager===p.id)),mf=mg.filter(p=>p.sexe==="F").length;
+   return{v:num(pct(f,L.length),1)+" %",c:"de femmes"+(mg.length>=5||!c.secret?" · "+num(pct(mf,mg.length),1)+" % parmi les managers":""),ch:'<p class="kcap">Part de femmes par catégorie</p>'+bars(by,100,v=>num(v,1)+" %")}}],
+ ["ep","conf","Entretiens professionnels","Entretien tous les 2 ans et bilan à 6 ans (article L6315-1 du Code du travail)",c=>{const L=c.pop.filter(p=>p.entree&&p.entree<=today);if(!L.length)return null;
+   const late=dueItems(L,0).filter(x=>(x.kind==="EP"||x.kind==="BILAN")&&x.due<today),lp=new Set(late.map(x=>x.p.id)),soon=dueItems(L,90).filter(x=>(x.kind==="EP"||x.kind==="BILAN")&&x.due>=today).length;
+   return{v:num(pct(L.length-lp.size,L.length),1)+" %",c:"de salariés à jour · "+lp.size+" en retard, "+soon+" à prévoir sous 90 j",ch:kDonut([["À jour",L.length-lp.size,KC[0]],["En retard",lp.size,"var(--ko)"]])}}],
+ ["vm","conf","Visites médicales","Visite d'information et de prévention, dernière visite connue",c=>{const L=c.pop.map(p=>habNow(p.id,"vm")).filter(Boolean);if(!L.length)return null;const lim=S(addD(D(today),90)),ex=L.filter(h=>h.expire<today).length,so=L.filter(h=>h.expire>=today&&h.expire<=lim).length;
+   return{v:num(pct(L.length-ex,L.length),1)+" %",c:"de visites à jour · "+so+" à renouveler sous 90 j",ch:kDonut([["À jour",L.length-ex-so,KC[0]],["À renouveler sous 90 j",so,KC[1]],["Expirées",ex,"var(--ko)"]])}}],
+ ["habs","conf","Habilitations","CACES, habilitations électriques et SST, dernière habilitation connue",c=>{const lim=S(addD(D(today),90)),o={};let ex=0,n=0;
+   c.pop.forEach(p=>["caces","elec","sst"].forEach(k=>{const h=habNow(p.id,k);if(!h)return;n++;const l=HABL[k];o[l]=o[l]||{ok:0,so:0,ex:0};if(h.expire<today){o[l].ex++;ex++}else if(h.expire<=lim)o[l].so++;else o[l].ok++}));if(!n)return null;
+   return{v:String(ex),c:"habilitation"+(ex>1?"s":"")+" expirée"+(ex>1?"s":"")+" sur "+n,ch:kCols(Object.entries(o).map(([k,v])=>[k,v.ok,v.so,v.ex]),v=>v||"",{ser:[{k:1,c:KC[0],l:"Valides"},{k:2,c:KC[1],l:"À renouveler sous 90 j"},{k:3,c:"#a4372a",l:"Expirées"}],alt:"Habilitations par type"})}}],
+ ["echeances","conf","Échéances des 90 prochains jours","Habilitations, visites et entretiens à renouveler",c=>{const L=dueItems(c.pop,90).filter(x=>x.due>=today);if(!c.pop.length)return null;const o={};L.forEach(x=>{const l=HABL[x.kind];o[l]=(o[l]||0)+1});
+   const pl=L.filter(x=>x.planned&&x.planned>=today).length;return{v:String(L.length),c:"échéances d'ici le "+fd(S(addD(D(today),90)))+" · "+pl+" déjà planifiée"+(pl>1?"s":""),ch:L.length?bars(o,0,v=>v):'<p class="empty">Aucune échéance.</p>'}}],
+ ["veille","conf","Alertes de la veille RH","Dernière analyse de la veille RH",c=>{if(!st.veille||!st.veille.run)return null;const set=new Set(c.pop.map(p=>p.id)),L=veilleMine().filter(x=>!x.emp||set.has(x.emp)||!c.per);if(!L.length&&!veilleMine().length)return null;
+   const o={};L.forEach(x=>{const l=VCAT[x.cat]||x.cat;o[l]=(o[l]||0)+1});const p1=L.filter(x=>x.prio===1).length;
+   return{v:String(L.length),c:"alertes ouvertes, dont "+p1+" prioritaire"+(p1>1?"s":""),ch:L.length?bars(o,0,v=>v):'<p class="empty">Aucune alerte.</p>'}}]];
+const PYR=["55 ans et plus","45-54 ans","35-44 ans","25-34 ans","Moins de 25 ans"];
+const KBY=Object.fromEntries(KPIS.map(k=>[k[0],k]));
+const MOIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+/* contexte de calcul : périmètre, année, règles du comité (le CSE ne reçoit que des agrégats, groupes de moins de 5 masqués ; les managers ne voient pas les salaires) */
+function kCtx(per,y,comite){per=kPerOk(per);return{per,pop:kPop(per),ent:per==="",y:kYear(y),secret:comite==="cse",noPay:!kStaff()||comite==="managers"}}
+function kCalc(id,ctx){const k=KBY[id];if(!k)return null;try{const r=k[4](ctx);return r?Object.assign({id,th:k[1],l:k[2],src:k[3]},r):null}catch(e){console.warn(id,e);return null}}
+
+let kAddId="";
+function indicateurs(){const per=kperSet(),ctx=kCtx(per,kYearSel(),""),L=KPIS.filter(k=>k[1]===kth).map(k=>kCalc(k[0],ctx)),ok=L.filter(Boolean),miss=L.length-ok.length,ys=kYears();
+  return'<div class="head"><div><h1>Indicateurs</h1><p class="sub">'+esc(kPerL(per))+" · "+ctx.pop.length+" salarié"+(ctx.pop.length>1?"s":"")+" · au "+esc(fd(today))+'. Chaque indicateur peut être ajouté à une présentation.</p></div><a class="btn" href="#presentations">Mes présentations</a></div>'+
+  '<div class="ktools"><div class="chips" role="group" aria-label="Thème">'+KTH.map(([k,l])=>'<button class="chip" data-kth="'+k+'" aria-pressed="'+(kth===k)+'">'+esc(l)+"</button>").join("")+"</div>"+
+  (kPers().length>1?'<label>Périmètre<select id="kper">'+kPers().map(([k,l])=>'<option value="'+esc(k)+'"'+(k===per?" selected":"")+">"+esc(l)+"</option>").join("")+"</select></label>":"")+
+  (ys.length&&ctx.ent?'<label>Année<select id="kyear">'+ys.map(y=>'<option value="'+y+'"'+(y===kYearSel()?" selected":"")+">"+esc(ylab(y))+"</option>").join("")+"</select></label>":"")+"</div>"+
+  (ok.length?'<div class="kgrid">'+ok.map(x=>kCard(x)).join("")+"</div>":'<p class="empty">Aucun indicateur de ce thème n\'est disponible pour votre rôle ou ce périmètre.</p>')+
+  (miss&&ok.length?'<p class="note">'+miss+" indicateur"+(miss>1?"s":"")+" de ce thème "+(miss>1?"ne sont":"n'est")+" pas disponible"+(miss>1?"s":"")+(ctx.ent||!kStaff()?" pour votre rôle"+(kStaff()?".":" : ils sont réservés aux RH et à la direction."):" pour ce périmètre : choisissez « Toute l'entreprise ».")+"</p>":"")}
+function kperSet(){kper=kPerOk(kper);return kper}
+function kCard(x){return'<article class="card kc"><div class="kh"><span class="lbl">'+esc(KTHL[x.th])+'</span><h2>'+esc(x.l)+'</h2></div><div class="kv"><b>'+x.v+'</b><span>'+esc(x.c)+'</span></div><div class="kb">'+(x.ch||"")+'</div><div class="kf"><span class="lbl">'+esc(x.src)+'</span><button class="ghost" data-kadd="'+x.id+'">+ Ajouter à une présentation</button></div></article>'}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-kth]");if(b){kth=b.dataset.kth;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="kper"){kper=e.target.value;render()}if(e.target.id==="kyear"){kyr=e.target.value;render()}});
+
+/* ---------- présentations : diaporamas construits à partir des indicateurs ---------- */
+const COMITES={codir:["Comité de direction","Les grands équilibres et les décisions à prendre.",["cover","synth","effectif","mouvements","turnover","absenteisme","hs","ecart","ep","vm","plan"]],
+ managers:["Réunion managers","Absences, congés, heures sup. et échéances de l'équipe. Aucun salaire.",["cover","synth","effectif","absents","attente","soldes","hs","echeances","habs","plan"]],
+ cse:["CSE","Données agrégées uniquement : ni nom, ni salaire individuel, groupes de moins de 5 personnes masqués.",["cover","synth","effectif","contrats","temps","mouvements","motifs","pyramide","absenteisme","sal_moyen","ecart","femmes","ep","plan"]],
+ libre:["Présentation libre","Une couverture, puis les diapositives de votre choix.",["cover","plan"]]};
+const SPEC={cover:"Couverture",synth:"Synthèse",plan:"Plan d'action",sec:"Intercalaire"};
+let pres={cur:null,sel:0,t:0,show:-1,pend:null};
+const presMine=()=>(st&&st.pres)||[];
+const presCur=()=>presMine().find(d=>d.id===pres.cur)||null;
+const presRO=()=>!!viewAs;
+function presNew(comite,nom,extra){const c=COMITES[comite],per=kPerOk(""),ctx=kCtx(per,kYear(),comite);
+  const slides=c[2].filter(k=>SPEC[k]||kCalc(k,ctx)).map(k=>({k,t:"",m:""}));if(extra&&!slides.some(s=>s.k===extra)){const i=slides.findIndex(s=>s.k==="plan");slides.splice(i<0?slides.length:i,0,{k:extra,t:"",m:""})}
+  return db.from("presentations").insert({nom,comite,v:{per,y:kYear(),slides}}).select().single().then(({data,error})=>{if(error){fail(error);return null}st.pres=[data].concat(presMine());pres.cur=data.id;pres.sel=0;return data})}
+/* la frappe est enregistrée après 0,7 s de pause ; les changements de structure tout de suite ; rien n'est perdu en quittant la page */
+function presSave(d,now){d.updated=new Date().toISOString();const el=$("pst");if(el)el.textContent="Enregistrement…";clearTimeout(pres.t);pres.pend=d;if(now)presFlush();else pres.t=setTimeout(presFlush,700)}
+function presFlush(){clearTimeout(pres.t);const d=pres.pend;if(!d)return;pres.pend=null;
+  db.from("presentations").update({nom:d.nom,comite:d.comite,v:d.v}).eq("id",d.id).then(({error})=>{if(error)return fail(error);const e2=$("pst");if(e2&&!pres.pend)e2.textContent="Enregistré"})}
+addEventListener("hashchange",presFlush);addEventListener("pagehide",presFlush);document.addEventListener("visibilitychange",()=>{if(document.hidden)presFlush()});
+function sTitle(d,s){if(s.t)return s.t;if(s.k==="cover")return d.nom;if(SPEC[s.k])return SPEC[s.k];return KBY[s.k]?KBY[s.k][2]:"Indicateur indisponible"}
+/* rendu d'une diapositive 16:9 ; les tailles suivent la largeur de la diapo, de la vignette au plein écran */
+function slideHtml(d,i,mode){const s=d.v.slides[i],ctx=kCtx(d.v.per,d.v.y,d.comite),n=d.v.slides.length,edit=mode==="edit",foot='<div class="sfoot"><img src="assets/logo-horizontal.png" alt="Silvarô"><span>'+esc(COMITES[d.comite][0])+" · "+esc(fd(today))+"</span><span>"+(i+1)+" / "+n+"</span></div>";
+  const msg=s.m?'<div class="smsg"><b>À retenir</b><p>'+esc(s.m).replace(/\n/g,"<br>")+"</p></div>":edit?'<div class="smsg empty"><b>À retenir</b><p>Écrivez votre analyse dans le champ « À retenir ».</p></div>':"";
+  if(s.k==="cover")return'<div class="sld cov"><img class="slogo" src="assets/logo-complet-creme.png" alt="Silvarô"><div><span class="skick">'+esc(COMITES[d.comite][0])+"</span><h2>"+esc(sTitle(d,s))+"</h2><p>"+esc(kPerL(d.v.per))+(ctx.ent&&N.stats?" · année "+esc(ylab(ctx.y)):"")+" · données au "+esc(fd(today))+"</p>"+(s.m?'<p class="ssub">'+esc(s.m)+"</p>":"")+"</div></div>";
+  if(s.k==="sec")return'<div class="sld sec"><div><span class="skick">Partie</span><h2>'+esc(sTitle(d,s))+"</h2>"+(s.m?"<p>"+esc(s.m)+"</p>":"")+"</div>"+foot+"</div>";
+  if(s.k==="plan"){const L=(s.m||"").split("\n").map(x=>x.trim()).filter(Boolean);return'<div class="sld"><span class="skick">Décisions</span><h2>'+esc(sTitle(d,s))+"</h2>"+(L.length?'<ol class="splan">'+L.map(x=>"<li>"+esc(x.replace(/^[-•*]\s*/,""))+"</li>").join("")+"</ol>":'<p class="sempty">'+(edit?"Écrivez une action par ligne dans le champ « À retenir ».":"Plan d'action à construire en séance.")+"</p>")+foot+"</div>"}
+  if(s.k==="synth"){const K=d.v.slides.filter(x=>KBY[x.k]).map(x=>kCalc(x.k,ctx)).filter(Boolean).slice(0,4);
+    return'<div class="sld"><span class="skick">Vue d\'ensemble</span><h2>'+esc(sTitle(d,s))+'</h2><div class="stiles">'+K.map(x=>'<div><span>'+esc(x.l)+"</span><b>"+x.v+"</b><em>"+esc(x.c)+"</em></div>").join("")+"</div>"+msg+foot+"</div>"}
+  const x=kCalc(s.k,ctx);if(!x)return'<div class="sld"><h2>'+esc(sTitle(d,s))+'</h2><p class="sempty">Cet indicateur n\'est pas disponible pour ce périmètre, ce comité ou votre rôle.</p>'+foot+"</div>";
+  return'<div class="sld kpi"><span class="skick">'+esc(KTHL[x.th])+"</span><h2>"+esc(sTitle(d,s))+'</h2><div class="sbody"><div class="sside"><div class="sbig"><b>'+x.v+"</b><span>"+esc(x.c)+"</span></div>"+msg+'</div><div class="schart">'+(x.ch||"")+'</div></div><p class="ssrc">Source : '+esc(x.src)+(ctx.secret?" · groupes de moins de 5 personnes masqués":"")+"</p>"+foot+"</div>"}
+
+function presentations(){
+  if(presRO())return'<div class="head"><h1>Présentations</h1></div><p class="empty">Les présentations sont personnelles : revenez à votre compte pour voir et modifier les vôtres.</p>';
+  const d=presCur();if(!d)return presList();
+  const S_=d.v.slides;if(pres.sel>=S_.length)pres.sel=S_.length-1;const s=S_[pres.sel],ys=kYears();
+  return'<a class="back" href="#presentations" data-pback><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Toutes mes présentations</a>'+
+  '<div class="head"><div><h1>'+esc(d.nom)+'</h1><p class="sub"><span class="bd ann">'+esc(COMITES[d.comite][0])+"</span> "+S_.length+' diapositives · <span id="pst" aria-live="polite">Enregistré</span></p></div>'+
+  '<div class="acts"><button class="pri" data-pshow="'+pres.sel+'">▶ Présenter</button><button data-pprint>Exporter en PDF</button></div></div>'+
+  '<div class="pset card"><label>Nom<input id="pnom" maxlength="80" value="'+esc(d.nom)+'"></label><label>Comité<select id="pcom">'+Object.entries(COMITES).map(([k,c])=>'<option value="'+k+'"'+(k===d.comite?" selected":"")+">"+esc(c[0])+"</option>").join("")+"</select></label>"+
+  (kPers().length>1?'<label>Périmètre<select id="pper">'+kPers().map(([k,l])=>'<option value="'+esc(k)+'"'+(k===kPerOk(d.v.per)?" selected":"")+">"+esc(l)+"</option>").join("")+"</select></label>":"")+
+  (ys.length?'<label>Année des indicateurs annuels<select id="pyear">'+ys.map(y=>'<option value="'+y+'"'+(y===kYear(d.v.y)?" selected":"")+">"+esc(ylab(y))+"</option>").join("")+"</select></label>":"")+
+  '<p class="note">'+esc(COMITES[d.comite][1])+"</p></div>"+
+  '<div class="pwork"><nav class="pslides" aria-label="Diapositives"><ol>'+S_.map((x,i)=>'<li'+(i===pres.sel?' class="on"':"")+'><button class="psel" data-psel="'+i+'"'+(i===pres.sel?' aria-current="true"':"")+'><span class="pn">'+(i+1)+'</span><span class="pt" id="pt'+i+'">'+esc(sTitle(d,x))+'</span><span class="lbl">'+esc(SPEC[x.k]?"":KBY[x.k]?KTHL[KBY[x.k][1]]:"")+"</span></button>"+
+    '<span class="pmv"><button class="ic" data-pmv="'+i+':-1" aria-label="Monter la diapositive '+(i+1)+'"'+(i===0?" disabled":"")+'>↑</button><button class="ic" data-pmv="'+i+':1" aria-label="Descendre la diapositive '+(i+1)+'"'+(i===S_.length-1?" disabled":"")+'>↓</button><button class="ic" data-pdel="'+i+'" aria-label="Retirer la diapositive '+(i+1)+'"'+(S_.length<2?" disabled":"")+">✕</button></span></li>").join("")+
+  '</ol><button class="ghost" data-padd>+ Ajouter une diapositive</button></nav>'+
+  '<div class="pedit"><div class="pprev" id="pprev">'+slideHtml(d,pres.sel,"edit")+'</div>'+
+  '<div class="pform"><label>Titre de la diapositive<input id="ptit" maxlength="90" placeholder="'+esc(sTitle(d,Object.assign({},s,{t:""})))+'" value="'+esc(s.t)+'"></label>'+
+  '<label>'+(s.k==="plan"?"Actions (une par ligne)":s.k==="cover"?"Sous-titre":s.k==="sec"?"Texte de l'intercalaire":"À retenir")+'<textarea id="pmsg" rows="4" maxlength="600" placeholder="'+(s.k==="plan"?"Une action par ligne : quoi, qui, pour quand":s.k==="cover"?"Ex. : Bilan social du 4e trimestre":"Votre analyse : ce que montrent les chiffres et ce que vous proposez")+'">'+esc(s.m)+"</textarea></label></div></div></div>"+
+  '<div class="pdanger"><button class="ghost" data-pdup>Dupliquer la présentation</button><button class="ghost dng" data-pkill>Supprimer la présentation</button></div>'}
+function presList(){const L=presMine();
+  return'<div class="head"><div><h1>Présentations</h1><p class="sub">Construisez un diaporama à partir des indicateurs, ajoutez votre analyse, puis présentez-le en plein écran ou exportez-le en PDF. Vos présentations ne sont visibles que par vous.</p></div><button class="pri" data-pnew>+ Nouvelle présentation</button></div>'+
+  (L.length?'<div class="plist">'+L.map(d=>'<a class="card pitem" href="#presentations" data-popen="'+d.id+'"><div class="pthumb" aria-hidden="true">'+slideHtml(d,0,"thumb")+'</div><div><b>'+esc(d.nom)+'</b><span class="lbl">'+esc(COMITES[d.comite][0])+" · "+d.v.slides.length+" diapositives · modifiée le "+esc(fd(String(d.updated).slice(0,10)))+"</span></div></a>").join("")+"</div>":
+   '<div class="card empty">Aucune présentation pour l\'instant. <button class="lk" data-pnew>Créer la première</button>, ou ajoutez un indicateur depuis la page <a href="#indicateurs">Indicateurs</a>.</div>')}
+function presNewDlg(extra){const per=kPerOk(""),opts=Object.entries(COMITES).filter(([k])=>kStaff()||k!=="cse"&&k!=="codir");
+  $("dlgc").innerHTML='<h2>Nouvelle présentation</h2><form id="pnf" class="form" novalidate><label>Nom<input id="pnn" maxlength="80" required value="'+esc("Indicateurs RH, "+new Date().toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))+'"></label>'+
+  '<fieldset class="pcoms"><legend>Pour quel comité ?</legend>'+opts.map(([k,c],i)=>'<label class="pcom"><input type="radio" name="pnc" value="'+k+'"'+(i===0?" checked":"")+'><span><b>'+esc(c[0])+"</b>"+esc(c[1])+"</span></label>").join("")+"</fieldset>"+
+  '<p class="note">Les diapositives de départ dépendent du comité. Vous pourrez en ajouter, en retirer et les réordonner.</p><p class="err" id="pnerr" role="alert"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="close">Annuler</button><button class="pri" id="pngo">Créer</button></div></form>';
+  $("dlg").showModal();
+  $("pnf").onsubmit=async e=>{e.preventDefault();const nom=$("pnn").value.trim();if(!nom){$("pnerr").textContent="Donnez un nom à la présentation.";return}$("pngo").disabled=true;
+    const d=await presNew(document.querySelector('[name="pnc"]:checked').value,nom,extra);$("dlg").close();if(d){toast("Présentation créée.");if(location.hash!=="#presentations")location.hash="presentations";else render()}}}
+function presAddDlg(){const d=presCur(),ctx=kCtx(d.v.per,d.v.y,d.comite),have=new Set(d.v.slides.map(s=>s.k));
+  $("dlgc").innerHTML='<h2>Ajouter une diapositive</h2><p class="sub" style="margin:4px 0 12px">Seuls les indicateurs disponibles pour ce périmètre, ce comité et votre rôle sont proposés.</p><div class="padd">'+
+  '<h3>Mise en page</h3><div class="pchips">'+Object.entries(SPEC).filter(([k])=>k==="sec"||!have.has(k)).map(([k,l])=>'<button data-pins="'+k+'">'+esc(l)+"</button>").join("")+"</div>"+
+  KTH.map(([t,tl])=>{const L=KPIS.filter(k=>k[1]===t).map(k=>kCalc(k[0],ctx)).filter(Boolean);return L.length?"<h3>"+esc(tl)+'</h3><div class="pchips">'+L.map(x=>'<button data-pins="'+x.id+'"'+(have.has(x.id)?' class="have"':"")+">"+esc(x.l)+"<small>"+x.v+"</small></button>").join("")+"</div>":""}).join("")+
+  '</div><div style="margin-top:16px;display:flex;justify-content:flex-end"><button id="close">Fermer</button></div>';$("dlg").showModal()}
+function kAddDlg(id){const L=presMine(),x=KBY[id];kAddId=id;
+  $("dlgc").innerHTML='<h2>Ajouter « '+esc(x[2])+' »</h2>'+(L.length?'<p class="sub" style="margin:4px 0 12px">Dans quelle présentation ? La diapositive est placée avant le plan d\'action.</p><div class="pdl">'+L.map(d=>'<button data-kto="'+d.id+'"><b>'+esc(d.nom)+"</b><span>"+esc(COMITES[d.comite][0])+" · "+d.v.slides.length+" diapositives"+(d.v.slides.some(s=>s.k===id)?" · déjà présent":"")+"</span></button>").join("")+"</div>":'<p class="sub">Vous n\'avez pas encore de présentation.</p>')+
+  '<div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end"><button id="close">Annuler</button><button class="pri" data-kto="new">+ Nouvelle présentation</button></div>';$("dlg").showModal()}
+function presIns(d,k){const S_=d.v.slides,i=S_.findIndex(s=>s.k==="plan"),at=i<0?S_.length:i;S_.splice(at,0,{k,t:"",m:""});return at}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-pnew],[data-popen],[data-pback],[data-psel],[data-pmv],[data-pdel],[data-padd],[data-pins],[data-pdup],[data-pkill],[data-pshow],[data-pprint],[data-kadd],[data-kto]");if(!t)return;
+  const d=presCur();
+  if(t.dataset.kadd!==undefined){kAddDlg(t.dataset.kadd);return}
+  if(t.dataset.kto!==undefined){if(t.dataset.kto==="new"){presNewDlg(kAddId);return}const x=presMine().find(p=>p.id===+t.dataset.kto);if(!x)return;
+    if(x.v.slides.length>=40){toast("Cette présentation a déjà 40 diapositives.");return}presIns(x,kAddId);presSave(x,true);$("dlg").close();toast("Ajouté à « "+x.nom+" ». Ouvrez Présentations pour écrire votre analyse.");return}
+  if(t.dataset.pnew!==undefined){e.preventDefault();presNewDlg();return}
+  if(t.dataset.popen!==undefined){e.preventDefault();pres.cur=+t.dataset.popen;pres.sel=0;render();scrollTo(0,0);return}
+  if(t.dataset.pback!==undefined){e.preventDefault();presFlush();pres.cur=null;render();return}
+  if(!d)return;
+  if(t.dataset.psel!==undefined){pres.sel=+t.dataset.psel;render();const b=document.querySelector('[data-psel="'+pres.sel+'"]');if(b)b.focus();return}
+  if(t.dataset.pmv!==undefined){const[i,dx]=t.dataset.pmv.split(":").map(Number),j=i+dx,S_=d.v.slides;if(j<0||j>=S_.length)return;[S_[i],S_[j]]=[S_[j],S_[i]];pres.sel=j;presSave(d,true);render();const b=document.querySelector('[data-pmv="'+j+":"+dx+'"]');if(b&&!b.disabled)b.focus();return}
+  if(t.dataset.pdel!==undefined){const i=+t.dataset.pdel;if(d.v.slides.length<2)return;d.v.slides.splice(i,1);if(pres.sel>=i&&pres.sel>0)pres.sel--;presSave(d,true);render();toast("Diapositive retirée.");return}
+  if(t.dataset.padd!==undefined){presAddDlg();return}
+  if(t.dataset.pins!==undefined){if(d.v.slides.length>=40){toast("40 diapositives au plus.");return}const k=t.dataset.pins;pres.sel=k==="cover"?(d.v.slides.unshift({k,t:"",m:""}),0):k==="plan"?(d.v.slides.push({k,t:"",m:""}),d.v.slides.length-1):presIns(d,k);presSave(d,true);$("dlg").close();render();return}
+  if(t.dataset.pdup!==undefined){const{data,error}=await db.from("presentations").insert({nom:("Copie de "+d.nom).slice(0,80),comite:d.comite,v:JSON.parse(JSON.stringify(d.v))}).select().single();if(error)return fail(error);st.pres=[data].concat(presMine());pres.cur=data.id;pres.sel=0;render();toast("Présentation dupliquée.");return}
+  if(t.dataset.pkill!==undefined){if(!confirm("Supprimer définitivement « "+d.nom+" » ?"))return;const{error}=await db.from("presentations").delete().eq("id",d.id);if(error)return fail(error);st.pres=presMine().filter(x=>x.id!==d.id);pres.cur=null;render();toast("Présentation supprimée.");return}
+  if(t.dataset.pshow!==undefined){presShow(+t.dataset.pshow);return}
+  if(t.dataset.pprint!==undefined){presPrint(d);return}});
+document.addEventListener("input",e=>{const d=presCur();if(!d||presRO())return;const id=e.target.id,s=d.v.slides[pres.sel];
+  if(id==="ptit"||id==="pmsg"){if(id==="ptit")s.t=e.target.value.slice(0,90);else s.m=e.target.value.slice(0,600);presSave(d);$("pprev").innerHTML=slideHtml(d,pres.sel,"edit");const pt=$("pt"+pres.sel);if(pt)pt.textContent=sTitle(d,s);return}
+  if(id==="pnom"){const v=e.target.value.trim();if(!v)return;d.nom=v.slice(0,80);presSave(d);document.querySelector("section h1").textContent=d.nom;if(pres.sel===0&&s.k==="cover")$("pprev").innerHTML=slideHtml(d,0,"edit")}});
+document.addEventListener("change",e=>{const d=presCur();if(!d||presRO())return;const id=e.target.id;
+  if(id==="pcom"){d.comite=e.target.value;presSave(d,true);render()}else if(id==="pper"){d.v.per=e.target.value;presSave(d,true);render()}else if(id==="pyear"){d.v.y=e.target.value;presSave(d,true);render()}});
+/* plein écran : flèches, espace, Origine/Fin, Échap */
+function presShow(i){const d=presCur();if(!d)return;pres.show=i;let o=$("pshow");if(!o){o=document.createElement("div");o.id="pshow";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Présentation en plein écran");document.body.appendChild(o)}
+  const draw=()=>{o.innerHTML='<div class="pstage">'+slideHtml(d,pres.show,"show")+'</div><div class="pbar"><button data-pnav="-1" aria-label="Diapositive précédente">‹</button><span aria-live="polite">'+(pres.show+1)+" / "+d.v.slides.length+'</span><button data-pnav="1" aria-label="Diapositive suivante">›</button><button data-pquit>Quitter (Échap)</button></div>'};
+  const go=k=>{pres.show=Math.max(0,Math.min(d.v.slides.length-1,k));draw()},quit=()=>{document.removeEventListener("keydown",key,true);o.remove();pres.show=-1;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const b=document.querySelector("[data-pshow]");if(b)b.focus()};
+  const key=e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(pres.show+1)}else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(pres.show-1)}else if(e.key==="Home")go(0);else if(e.key==="End")go(d.v.slides.length-1);else if(e.key==="Escape"){e.preventDefault();quit()}};
+  o.onclick=e=>{const b=e.target.closest("[data-pnav],[data-pquit]");if(!b)return;if(b.dataset.pquit!==undefined)quit();else go(pres.show+ +b.dataset.pnav)};
+  document.addEventListener("keydown",key,true);draw();if(o.requestFullscreen)o.requestFullscreen().catch(()=>{});
+  document.addEventListener("fullscreenchange",function fc(){if(!document.fullscreenElement&&$("pshow")){document.removeEventListener("fullscreenchange",fc);quit()}})}
+/* export PDF : une diapositive par page 16:9, via l'impression du navigateur (« Enregistrer au format PDF ») */
+function presPrint(d){let z=$("pprint");if(z)z.remove();z=document.createElement("div");z.id="pprint";z.innerHTML=d.v.slides.map((s,i)=>'<div class="ppage">'+slideHtml(d,i,"print")+"</div>").join("");document.body.appendChild(z);
+  document.body.classList.add("printing");const prevT=document.title;document.title=d.nom;
+  const done=()=>{document.body.classList.remove("printing");document.title=prevT;const x=$("pprint");if(x)x.remove();removeEventListener("afterprint",done)};addEventListener("afterprint",done);
+  setTimeout(()=>print(),300)}
 
 /* planning */
 let pmo=0,pteam=null;
