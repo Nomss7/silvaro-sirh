@@ -322,6 +322,7 @@ begin
   if to_regclass('sirh.notifs') is not null then perform sirh.notifs_seed(); end if;
   if to_regclass('sirh.humeur') is not null then perform sirh.humeur_seed(); end if;
   perform sirh.audit_purge();  -- journal d'audit conservé 1 an glissant (section 17)
+  if to_regclass('sirh.centres_couts') is not null then perform sirh.cc_seed(); end if;  -- section 18
   perform set_config('sirh.seeding', '', true);
   return 'ok ' || (select ts from seed where k = 'demo');
 end $$;
@@ -1493,4 +1494,97 @@ revoke all on function sirh.audit_purge() from public, anon, authenticated; gran
 
 -- jeu de démo de la transparence (dossiers et demandes du CSE), une fois toutes les fonctions en place
 select sirh.ts_seed();
+notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- 18. Centres de coûts : référentiel, rattachement des salariés (répartition possible) et masse salariale par centre
+-- =====================================================================
+create table if not exists sirh.centres_couts(code text primary key check (code ~ '^CC-[A-Z0-9-]{2,20}$'),
+  libelle text not null check (char_length(libelle) between 3 and 80), resp text references sirh.employees(id) on delete set null,
+  actif boolean not null default true, maj date not null default sirh.today(), maj_par text);
+alter table sirh.centres_couts enable row level security;
+drop policy if exists cc_read on sirh.centres_couts;
+create policy cc_read on sirh.centres_couts for select to authenticated using (true);
+revoke all on sirh.centres_couts from anon, authenticated; grant select on sirh.centres_couts to authenticated; grant all on sirh.centres_couts to service_role;
+-- rattachement : [{"cc":"CC-PROD-L1","p":100}] ; plusieurs lignes pour une fonction partagée, total 100 %
+alter table sirh.employees add column if not exists cc jsonb not null default '[]'::jsonb;
+
+create or replace function sirh.cc_maj(code text, libelle text, resp text default null, actif boolean default true) returns void language plpgsql security definer set search_path = sirh as $$
+declare o centres_couts;
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  code := upper(btrim(coalesce(code,'')));
+  if code !~ '^CC-[A-Z0-9-]{2,20}$' then raise exception 'Code invalide : « CC- » suivi de 2 à 20 lettres, chiffres ou tirets (ex. CC-LOG-VAL).'; end if;
+  if char_length(btrim(coalesce(libelle,''))) < 3 then raise exception 'Indiquez le libellé (3 caractères au moins).'; end if;
+  if resp is not null and resp <> '' and not exists(select 1 from employees where id = resp) then raise exception 'Responsable introuvable.'; end if;
+  select * into o from centres_couts c where c.code = cc_maj.code;
+  if not coalesce(actif, true) and exists(select 1 from employees e where e.cc @> jsonb_build_array(jsonb_build_object('cc', cc_maj.code)) and not e.recrue) then
+    raise exception 'Des salariés sont encore rattachés à ce centre : réaffectez-les avant de le fermer.'; end if;
+  insert into centres_couts(code, libelle, resp, actif, maj, maj_par) values (code, btrim(libelle), nullif(resp,''), coalesce(actif,true), sirh.today(), sirh.me())
+  on conflict on constraint centres_couts_pkey do update set libelle = excluded.libelle, resp = excluded.resp, actif = excluded.actif, maj = excluded.maj, maj_par = excluded.maj_par;
+  perform sirh.audit(case when o.code is null then 'Centre de coûts créé' else 'Centre de coûts modifié' end, '', code || ' · ' || btrim(libelle) || case when coalesce(actif,true) then '' else ' (fermé)' end);
+end $$;
+
+create or replace function sirh.cc_affecter(e text, rep jsonb) returns void language plpgsql security definer set search_path = sirh as $$
+declare tot numeric; old jsonb; x jsonb;
+begin
+  perform sirh.rec_ecrit(); if not sirh.is_staff() then raise exception 'Réservé aux RH.'; end if;
+  select cc into old from employees where id = e; if not found then raise exception 'Salarié introuvable.'; end if;
+  if jsonb_typeof(rep) <> 'array' or jsonb_array_length(rep) = 0 or jsonb_array_length(rep) > 4 then raise exception 'Indiquez de 1 à 4 centres de coûts.'; end if;
+  for x in select * from jsonb_array_elements(rep) loop
+    if not exists(select 1 from centres_couts where code = x->>'cc' and actif) then raise exception 'Centre de coûts inconnu ou fermé : %.', coalesce(x->>'cc','?'); end if;
+    if jsonb_typeof(x->'p') <> 'number' or (x->>'p')::numeric <= 0 or mod((x->>'p')::numeric, 5) <> 0 then raise exception 'Chaque part est un multiple de 5 %%, au-dessus de 0.'; end if;
+  end loop;
+  if (select count(distinct v->>'cc') from jsonb_array_elements(rep) v) <> jsonb_array_length(rep) then raise exception 'Un même centre apparaît deux fois.'; end if;
+  select sum((v->>'p')::numeric) into tot from jsonb_array_elements(rep) v;
+  if tot <> 100 then raise exception 'La répartition doit faire 100 %% (actuellement % %%).', tot; end if;
+  update employees set cc = (select jsonb_agg(jsonb_build_object('cc', v->>'cc', 'p', (v->>'p')::numeric) order by (v->>'p')::numeric desc) from jsonb_array_elements(rep) v) where id = e;
+  perform sirh.audit('Centre de coûts affecté', e, (select string_agg((v->>'cc') || ' ' || (v->>'p') || ' %', ' + ') from jsonb_array_elements(rep) v));
+end $$;
+
+-- masse salariale par centre (RH, administratrice, direction) : chiffres agrégés ; pour la direction, masqués sous 3 personnes
+create or replace function sirh.cc_masse() returns jsonb language plpgsql stable security definer set search_path = sirh as $$
+declare staff boolean := sirh.is_staff(); y int := extract(year from sirh.today());
+begin
+  if not (staff or sirh.has_role('direction')) then raise exception 'Réservé aux RH et à la direction.'; end if;
+  return (with a as (
+      select e.id, v->>'cc' cc, (v->>'p')::numeric / 100 part, case when e.temps = 'Temps partiel' then .8 else 1 end etp, p.salaire
+      from employees e cross join lateral jsonb_array_elements(e.cc) v left join employees_private p on p.id = e.id where not e.recrue),
+    h as (select emp, sum(hs.h) h from heures_sup hs where hs.statut = 'Validée' and extract(year from hs.date) = y group by emp),
+    g as (select a.cc, count(distinct a.id) n, round(sum(a.part * a.etp), 1) etp, round(sum(a.part * coalesce(a.salaire,0))) brut,
+            round(sum(a.part * coalesce(a.salaire,0) / 1607 * 1.25 * coalesce(h.h,0))) hs, round(sum(a.part * coalesce(h.h,0)), 1) hsh
+          from a left join h on h.emp = a.id group by a.cc)
+    select jsonb_build_object('annee', y, 'taux_charges', 45, 'centres', coalesce(jsonb_agg(jsonb_build_object('code', c.code, 'libelle', c.libelle, 'resp', c.resp, 'actif', c.actif,
+      'n', coalesce(g.n,0), 'etp', coalesce(g.etp,0), 'masque', not staff and coalesce(g.n,0) between 1 and 2,
+      'brut', case when staff or coalesce(g.n,0) >= 3 then coalesce(g.brut,0) end,
+      'charge', case when staff or coalesce(g.n,0) >= 3 then round(coalesce(g.brut,0) * 1.45) end,
+      'hs', case when staff or coalesce(g.n,0) >= 3 then coalesce(g.hs,0) end, 'hsh', coalesce(g.hsh,0)) order by c.code), '[]'::jsonb))
+    from centres_couts c left join g on g.cc = c.code);
+end $$;
+revoke all on function sirh.cc_maj(text,text,text,boolean), sirh.cc_affecter(text,jsonb), sirh.cc_masse() from public, anon;
+grant execute on function sirh.cc_maj(text,text,text,boolean), sirh.cc_affecter(text,jsonb), sirh.cc_masse() to authenticated;
+
+-- jeu de démo : 12 centres, chaque salarié rattaché à celui de son service (et de sa ligne pour la production),
+-- quelques fonctions partagées réparties sur deux centres
+create or replace function sirh.cc_seed() returns void language plpgsql security definer set search_path = sirh as $$
+begin
+  delete from centres_couts where true;
+  insert into centres_couts(code, libelle, resp) values
+    ('CC-DIR','Direction générale',null),('CC-FIN','Finance et contrôle de gestion',null),('CC-RH','Ressources humaines',null),('CC-IT','Systèmes d''information',null),
+    ('CC-MKT','Marketing',null),('CC-COM-LYON','Commercial Lyon',null),('CC-RD','Recherche et développement',null),('CC-LOG-VAL','Logistique Valence',null),
+    ('CC-PROD-L1','Production Saint-Étienne, ligne 1',null),('CC-PROD-L2','Production Saint-Étienne, ligne 2',null),('CC-QUAL','Qualité',null),('CC-SG','Services généraux',null);
+  update employees e set cc = jsonb_build_array(jsonb_build_object('cc', case e.dept when 'Direction' then 'CC-DIR' when 'Finance' then 'CC-FIN' when 'RH' then 'CC-RH'
+    when 'IT' then 'CC-IT' when 'Marketing' then 'CC-MKT' when 'Commercial' then 'CC-COM-LYON' when 'R&D' then 'CC-RD' when 'Logistique' then 'CC-LOG-VAL'
+    when 'Qualité' then 'CC-QUAL' when 'Production' then case when (select count(*) from employees z where z.dept = 'Production' and z.id < e.id) % 2 = 0 then 'CC-PROD-L1' else 'CC-PROD-L2' end else 'CC-SG' end, 'p', 100)) where true;
+  -- fonctions partagées : qualité sur les deux lignes, une partie de l'IT au service de la R&D, un poste RH aux services généraux
+  update employees set cc = '[{"cc":"CC-QUAL","p":50},{"cc":"CC-PROD-L1","p":25},{"cc":"CC-PROD-L2","p":25}]'::jsonb where id in (select id from employees where dept = 'Qualité' order by id limit 4);
+  update employees set cc = '[{"cc":"CC-IT","p":70},{"cc":"CC-RD","p":30}]'::jsonb where id in (select id from employees where dept = 'IT' order by id offset 2 limit 5);
+  update employees set cc = '[{"cc":"CC-RH","p":60},{"cc":"CC-SG","p":40}]'::jsonb where id in (select id from employees where dept = 'RH' and id <> 'S0406' order by id desc limit 2);
+  -- responsable budgétaire : le manager le plus ancien du service
+  update centres_couts c set resp = (select e.id from employees e where e.cc->0->>'cc' = c.code and exists(select 1 from employees s where s.manager = e.id) order by e.entree, e.id limit 1) where true;
+  update centres_couts set resp = (select id from employees where manager is null and not recrue order by id limit 1) where code = 'CC-DIR';
+  update centres_couts set resp = (select resp from centres_couts where code = 'CC-RH') where code = 'CC-SG';
+end $$;
+revoke all on function sirh.cc_seed() from public, anon, authenticated;
+select sirh.cc_seed();
 notify pgrst, 'reload schema';
