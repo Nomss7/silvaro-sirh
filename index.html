@@ -2621,7 +2621,11 @@ const paJ=p=>{const n=-paDays(p.dates.pivot);return p.type==="arrivee"?(n<0?"J"+
 const paBlk=t=>(t.apres||[]).map(k=>paT().find(y=>y.parcours===t.parcours&&y.k===k)).filter(z=>z&&z.statut==="a_faire");
 async function paLoad(){const q=(t,o)=>db.from(t).select("*").order(o||"id").then(({data,error})=>{if(error){console.warn(t,error);return[]}return data||[]});
   const [a,b,c,m]=await Promise.all([q("parcours"),q("parc_taches"),q("parc_reponses","tache"),U.roles.includes("rh")||U.roles.includes("admin")?q("parc_modeles","code"):Promise.resolve([])]);
-  st.parc=a;st.parcT=b;st.parcR=c;st.parcM=m}
+  st.parc=a;st.parcT=b;st.parcR=c;st.parcM=m;
+  /* référents et parrain : leurs seules tâches, avec le strict nécessaire du parcours */
+  if(!pseudo(me())){const{data,error}=await db.rpc("parc_mes_taches");if(error)console.warn(error);const ids=new Set(b.map(t=>t.id)),pids=new Set(a.map(p=>p.id));
+    (data||[]).forEach(r=>{if(!ids.has(r.id)){ids.add(r.id);b.push({id:r.id,parcours:r.parcours,k:r.k,t:r.t,aide:r.aide,qui:r.qui,resp:r.resp,echeance:r.echeance,ordre:r.ordre,apres:r.apres||[],oblig:r.oblig,act:r.act,statut:r.statut,fait_le:r.fait_le,fait_par:r.fait_par,comm:r.comm,partiel:true})}
+      if(!pids.has(r.parcours)){pids.add(r.parcours);a.push({id:r.parcours,emp:r.emp,type:r.type,statut:r.pstatut,dates:{pivot:r.pivot},motif:null,parrain:r.qui==="parrain"?me().id:null,infos:{},partiel:true})}})}}
 /* une tâche que la personne connectée peut traiter */
 function paIsMine(t){const p=paP(t.parcours),m=me().id;if(!p||p.statut!=="en_cours"||t.statut!=="a_faire")return false;
   return t.resp===m||(t.qui==="manager"&&byId[p.emp]&&canDecide(p.emp))||(t.qui==="parrain"&&p.parrain===m)||(t.qui==="salarie"&&p.emp===m)}
@@ -2686,9 +2690,9 @@ function paDetail(p,self){if(!p)return'<div class="card"><p class="empty">Parcou
     :[["Préparation du départ",t=>t.echeance<S(addD(D(pv),-7))],["Derniers jours",t=>t.echeance>=S(addD(D(pv),-7))&&t.echeance<pv],["Dernier jour",t=>t.echeance===pv],["Après le départ",t=>t.echeance>pv]];
   const vis=self?L.filter(t=>t.qui==="salarie"||t.statut!=="a_faire"||true):L;
   return(self?"":'<button class="lk" id="paback">← Retour à la liste</button>')+'<div class="card pahd"><div><h2>'+(p.type==="arrivee"?"Arrivée":"Départ")+" · "+esc(paNm(p.emp))+" "+paStat(p)+"</h2><p class=\"sub\">"+esc(e.poste||"")+" · "+esc(e.dept||"")+" · "+esc(e.site||"")+" · "+esc(e.contrat||"")+" · "+esc(e.csp||"")+
-    (p.type==="depart"?" · <b>"+esc(PAM[p.motif])+"</b>":"")+"</p><p>Manager : "+esc(paNm(e.manager))+(p.type==="arrivee"?" · Parrain : "+esc(p.parrain?paNm(p.parrain):"à désigner"):"")+"</p>"+(p.infos&&p.infos.comm?'<p class="note">'+esc(p.infos.comm)+"</p>":"")+(p.motif_annul?'<p class="note">Annulé : '+esc(p.motif_annul)+"</p>":"")+
+    (p.type==="depart"&&p.motif?" · <b>"+esc(PAM[p.motif])+"</b>":"")+"</p><p>Manager : "+esc(paNm(e.manager))+(p.type==="arrivee"&&!p.partiel?" · Parrain : "+esc(p.parrain?paNm(p.parrain):"à désigner"):"")+"</p>"+(p.infos&&p.infos.comm?'<p class="note">'+esc(p.infos.comm)+"</p>":"")+(p.motif_annul?'<p class="note">Annulé : '+esc(p.motif_annul)+"</p>":"")+
     (p.infos&&p.infos.poste?'<p class="note">Remplacement : une demande de recrutement a été créée (Pilotage › Recrutement).</p>':"")+'<div class="pabig">'+paBar(g)+"</div>"+
-    (staff&&p.statut==="en_cours"?'<div class="tsbtns" style="justify-content:flex-start;margin-top:12px">'+(p.type==="arrivee"&&pv>today?'<button data-parep2="'+p.id+'">Reporter l\'arrivée</button>':"")+'<button class="ghost dng" data-paann="'+p.id+'">Annuler le parcours</button></div>':"")+"</div><div><h3>Calendrier</h3>"+paCal(p)+"</div></div>"+
+    (staff&&p.statut==="en_cours"?'<div class="tsbtns" style="justify-content:flex-start;margin-top:12px">'+(p.type==="arrivee"&&pv>today?'<button data-parep2="'+p.id+'">Reporter l\'arrivée</button>':"")+'<button class="ghost dng" data-paann="'+p.id+'">Annuler le parcours</button></div>':"")+"</div><div>"+(p.partiel?'<p class="note">Vous voyez seulement les tâches qui vous sont confiées. Le détail du parcours reste réservé aux RH et au manager.</p>':"<h3>Calendrier</h3>"+paCal(p))+"</div></div>"+
     ph.map(([l,f])=>{const T=vis.filter(f);return T.length?'<div class="card"><h2>'+l+'</h2><ul class="patl">'+T.map(t=>paRow(t,false)).join("")+"</ul></div>":""}).join("")}
 
 /* modèles et référents (RH) */
@@ -2786,7 +2790,7 @@ document.addEventListener("submit",async e=>{const f=e.target;if(!["padf","panaf
     if(t.act==="sortie"){if(!$("paso").value){er.textContent="Choisissez le motif principal du départ.";return}const r=$("pareco").value;if(r===""||+r<0||+r>10){er.textContent="Indiquez la note de recommandation (de 0 à 10).";return}rep={motif:$("paso").value,reco:+r,txt:cm}}
     if(t.act==="remplacer"){const r=f.querySelector('input[name="parm"]:checked');if(!r){er.textContent="Indiquez si le poste est remplacé.";return}rep={remplacer:r.value==="1"};if(r.value==="0"&&cm.length<5){er.textContent="Expliquez pourquoi le poste n'est pas remplacé.";return}}
     if(t.act==="stc")rep=JSON.parse($("dlgc").dataset.stc||"{}");
-    const r=await go("parc_maj",{tid:t.id,st:"fait",note:cm,rep},x=>x&&x.depart?"Période d'essai rompue : le parcours de départ est lancé (dernier jour le "+fd(x.fin)+")."+(+x.manque>0?" Prévenance incomplète : "+x.manque+" j à indemniser.":""):x&&x.poste?"Demande de recrutement créée : elle part en validation auprès de la direction.":x&&x.termine?"Tâche enregistrée : le parcours est terminé.":"Tâche enregistrée.");
+    const r=await go("parc_maj",{tid:t.id,st:"fait",note:t.act==="sortie"?"":cm,rep},x=>x&&x.depart?"Période d'essai rompue : le parcours de départ est lancé (dernier jour le "+fd(x.fin)+")."+(+x.manque>0?" Prévenance incomplète : "+x.manque+" j à indemniser.":""):x&&x.poste?"Demande de recrutement créée : elle part en validation auprès de la direction.":x&&x.termine?"Tâche enregistrée : le parcours est terminé.":"Tâche enregistrée.");
     if(r&&r.poste){const{data}=await db.from("postes").select("*");if(data)st.postes=data}return}
   if(f.id==="panaf"){if(cm.length<5){er.textContent="Expliquez pourquoi la tâche ne s'applique pas (5 caractères au moins).";return}await go("parc_maj",{tid:+$("pat").value,st:"na",note:cm},()=>"Tâche déclarée non applicable.");return}
   if(f.id==="parespf"){await go("parc_resp",{t:+$("pat").value,resp:$("parr").value},()=>"Tâche confiée à "+paNm($("parr")?$("parr").value:"")+".");return}
