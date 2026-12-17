@@ -98,6 +98,7 @@ header .reset svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-wi
 .mod.open .fly{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .16s ease,visibility 0s}
 /* délai de fermeture visible : le panneau s'estompe avant de disparaître */
 .mod.open.closing .fly{opacity:.45;transform:translateX(-3px);transition:opacity .32s linear,transform .32s linear}
+.mod.shut:not(.open) .fly{transition:none}/* fin du fondu de fermeture : masqué sans le retard de 0,16 s */
 .sheetbg{display:none}
 #appw{padding-left:72px}
 .demo{background:var(--panel);border-bottom:1px solid var(--line);padding:6px max(3vw,16px);font-size:13px;color:var(--soft)}
@@ -128,6 +129,7 @@ main{padding:clamp(20px,3vw,36px) max(3vw,16px) 48px}
 .bd.val{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok)}
 .bd.ref{background:color-mix(in srgb,var(--ko) 14%,var(--bg));color:var(--ko)}
 .bd.ann{background:var(--panel);color:var(--soft)}
+.bd.enc{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)} /* en cours : neutre ; le laiton reste réservé à ce qui attend une action */
 .rq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-top:1px solid var(--line)}
 .rq:first-child{border-top:0}
 .rq .d{font-weight:600}
@@ -139,7 +141,15 @@ main{padding:clamp(20px,3vw,36px) max(3vw,16px) 48px}
 .calc{padding:10px 12px;border-radius:10px;background:var(--panel);font-size:14px}
 .calc b{font-size:15px}
 .err{color:var(--ko);font-weight:600;font-size:14.5px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:20;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:70;max-width:calc(100% - 32px)}
+@media(max-width:900px){.toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* fiche candidat : une action principale, titres de section discrets, croix toujours visible, refus replié */
+.rfiche .sec h3{font:700 12px/1.3 var(--f-text);text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin:18px 0 8px}
+.rfiche .err:empty{display:none}
+.xclose{position:sticky;top:0;float:right;z-index:1;min-width:44px;min-height:44px;margin:-8px -8px 0 8px;padding:0;background:var(--bg);font-size:18px;line-height:1}
+.rref{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+.rref>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ko)}
+#rrf button{color:var(--ko);border-color:color-mix(in srgb,var(--ko) 40%,var(--line))}
 /* directory */
 .tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -1076,11 +1086,11 @@ const MODS=[["accueil","Accueil","Votre tableau de bord",["accueil"],'<path d="M
 const modOf=v=>MODS.find(m=>m[3].includes(v));
 let openMod="",flyT=0,flyMute="";
 const fine=()=>matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(max-width:900px)").matches;
-function flyOpen(id){clearTimeout(flyT);openMod=id;document.querySelectorAll("#nav .mod").forEach(m=>{const on=m.dataset.mod===id;m.classList.toggle("open",on);m.classList.remove("closing");const a=m.querySelector(".mi[data-sub]");if(a)a.setAttribute("aria-expanded",on)});
+function flyOpen(id){clearTimeout(flyT);openMod=id;document.querySelectorAll("#nav .mod").forEach(m=>{const on=m.dataset.mod===id;m.classList.toggle("open",on);m.classList.remove("closing");if(on)m.classList.remove("shut");const a=m.querySelector(".mi[data-sub]");if(a)a.setAttribute("aria-expanded",on)});
   const sb=$("sheetbg");if(sb)sb.classList.toggle("on",!!id&&!fine()&&!!document.querySelector("#nav .mod.open .fly:not(.solo)"));
   const f=id&&document.querySelector('#nav .mod[data-mod="'+id+'"] .fly');if(f&&fine()){f.style.top="-8px";const r=f.getBoundingClientRect(),over=r.bottom-innerHeight+12;if(over>0)f.style.top=(-8-over)+"px"}}
 function flyClose(now){clearTimeout(flyT);const m=openMod&&document.querySelector('#nav .mod[data-mod="'+openMod+'"]');if(!m||now){flyOpen("");return}
-  m.classList.add("closing");flyT=setTimeout(()=>flyOpen(""),340)}
+  m.classList.add("closing");flyT=setTimeout(()=>{m.classList.add("shut");flyOpen("")},220)}
 let flyI=0;
 document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||!fine())return;const m=e.target.closest&&e.target.closest("#nav .mod");if(!m||flyMute===m.dataset.mod)return;
   if(openMod===m.dataset.mod&&!m.classList.contains("closing"))return;clearTimeout(flyI);
@@ -1663,11 +1673,12 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
   if(d.kox){$("act"+d.kox).hidden=false;$("ref"+d.kox).hidden=true}
   if(d.koc){const m=$("mot"+d.koc).value.trim();if(!m){$("mot"+d.koc).setAttribute("aria-invalid","true");$("mot"+d.koc).placeholder="Le motif est obligatoire pour refuser.";$("mot"+d.koc).focus();return}decide(+d.koc,false,m)}
   if(d.pid)openFiche(d.pid);
-  if(t.id==="close")$("dlg").close();
+  if(t.id==="close"||t.classList.contains("xclose"))$("dlg").close();
   if(d.role){st.role=d.role;save();if(!allowed(location.hash.slice(1)))location.hash="accueil";render();toast("Vous êtes maintenant "+full(me())+" ("+t.textContent.toLowerCase()+").")}
 });
 function openFiche(id){ftab="info";const lv=level(me(),byId[id]);if(lv==="rh"||lv==="manager")log("Consultation de fiche",id,lv==="rh"?"Accès RH : fiche complète":"Accès manager : fiche d'un membre de l'équipe");$("dlgc").innerHTML=fiche(byId[id],true);$("dlg").showModal()}
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+$("dlg").addEventListener("close",()=>{const t=$("toast");if(t.parentNode!==document.body)document.body.appendChild(t)});
 
 /* annuaire */
 let q={t:"",d:"",s:"",n:24};
@@ -2170,20 +2181,20 @@ function recBoard(p){const C=recCands().filter(c=>c.poste===p.id),m=byId[p.manag
     (L.length?L.map(c=>'<button class="rcard'+(c.anonyme?" anon":"")+'" data-rc="'+c.id+'"'+(rh&&p.statut==="ouvert"&&k!=="embauche"&&!c.anonyme?' draggable="true"':"")+'><b>'+esc(c.prenom+" "+c.nom)+'</b><span class="lbl">'+esc(c.source)+" · reçue le "+esc(fds(c.recu))+"</span>"+
       (c.note?'<span class="rstars" aria-label="Avis : '+c.note+' sur 4">'+"★".repeat(c.note)+'<i>'+"★".repeat(4-c.note)+"</i></span>":"")+(c.etape==="embauche"&&c.arrivee&&c.arrivee.length?'<span class="lbl">Arrivée : '+c.arrivee.filter(x=>x.f).length+"/"+c.arrivee.length+" tâches</span>":"")+"</button>").join(""):'<p class="rempty">—</p>')+"</section>"}).join("")+"</div>"+
   (!recStaff()&&!recDir()?'<p class="note">Les candidatures reçues sont triées par les RH : vous voyez les candidats à partir de la présélection.</p>':"")}
-function recCandDlg(id){const c=recCands().find(x=>x.id===id);if(!c)return;const p=recPostes().find(x=>x.id===c.poste),rh=recStaff()&&!recRO(),mgr=p&&p.manager===me().id&&!recRO(),i=RETI[c.etape],open=p&&p.statut==="ouvert";
+function recCandDlg(id,o){const c=recCands().find(x=>x.id===id);if(!c)return;const p=recPostes().find(x=>x.id===c.poste),rh=recStaff()&&!recRO(),mgr=p&&p.manager===me().id&&!recRO(),i=RETI[c.etape],open=p&&p.statut==="ouvert";
   const hist=(c.hist||[]).map(h=>"<li><span class=\"pd\">"+esc(fd(h.d))+"</span><span>"+esc(RETL[h.e]||h.e)+"</span></li>").join("");
-  let act="";
+  let act="",av="";
+  if((rh||mgr)&&!c.anonyme&&(c.etape==="entretien"||c.etape==="offre"))av='<div class="sec"><h3>Avis après entretien</h3><form class="form" id="raf" data-c="'+c.id+'" novalidate><fieldset class="rnote"><legend>Appréciation</legend>'+[1,2,3,4].map(n=>'<label><input type="radio" name="rn" value="'+n+'"'+(c.note===n?" checked":"")+"> "+["Réservé","Mitigé","Favorable","Très favorable"][n-1]+"</label>").join("")+'</fieldset><label>Commentaire<textarea id="rav" rows="3" maxlength="600">'+esc(c.avis)+'</textarea></label><p class="err" id="raerr" role="alert"></p><div style="display:flex;justify-content:flex-end"><button>Enregistrer l\'avis</button></div></form></div>';
   if(rh&&open&&!c.anonyme&&c.etape!=="embauche"&&c.etape!=="refuse"){
     act+='<div class="sec"><h3>Faire avancer</h3><div class="ract">'+(i>0?'<button data-rmv="'+c.id+':'+RET[i-1][0]+'">← '+esc(RET[i-1][1])+"</button>":"")+(c.etape!=="offre"?'<button class="pri" data-rmv="'+c.id+':'+RET[i+1][0]+'">'+esc(RET[i+1][1])+" →</button>":"")+"</div></div>";
     if(c.etape==="offre")act+='<div class="sec"><h3>Embaucher</h3><form class="form" id="rhf" data-c="'+c.id+'" novalidate><div class="two"><label>Date d\'entrée<input type="date" id="rhd" min="'+today+'" value="'+S(addD(D(today),30))+'"></label><label>Salaire annuel brut (€)<input type="number" id="rhs" min="1" step="100" value="'+Math.round((+p.smin+ +p.smax)/2/100)*100+'"></label></div><p class="note" style="margin:0">La fiche salarié est créée et rattachée à '+esc(full(byId[p.manager]))+' ; le poste passe à « Pourvu ».</p><p class="err" id="rherr" role="alert"></p><button class="pri">Confirmer l\'embauche</button></form></div>';
-    act+='<div class="sec"><h3>Ne pas retenir</h3><form class="form" id="rrf" data-c="'+c.id+'" novalidate><label>Motif (communiqué au candidat)<select id="rrm"><option>Expérience insuffisante sur le poste</option><option>Prétentions salariales hors budget</option><option>Candidat retenu sur un autre profil</option><option>Désistement du candidat</option><option>Profil ne correspondant pas au poste</option></select></label><button>Ne pas retenir</button></form></div>'}
-  if((rh||mgr)&&!c.anonyme&&(c.etape==="entretien"||c.etape==="offre"))act+='<div class="sec"><h3>Avis après entretien</h3><form class="form" id="raf" data-c="'+c.id+'" novalidate><fieldset class="rnote"><legend>Appréciation</legend>'+[1,2,3,4].map(n=>'<label><input type="radio" name="rn" value="'+n+'"'+(c.note===n?" checked":"")+"> "+["Réservé","Mitigé","Favorable","Très favorable"][n-1]+"</label>").join("")+'</fieldset><label>Commentaire<textarea id="rav" rows="3" maxlength="600">'+esc(c.avis)+'</textarea></label><p class="err" id="raerr" role="alert"></p><button class="pri">Enregistrer l\'avis</button></form></div>';
-  else if(c.avis)act+='<div class="sec"><h3>Avis</h3><p>'+(c.note?'<span class="rstars">'+"★".repeat(c.note)+"<i>"+"★".repeat(4-c.note)+"</i></span> ":"")+esc(c.avis)+(c.avis_par&&byId[c.avis_par]?' <span class="lbl">· '+esc(full(byId[c.avis_par]))+"</span>":"")+"</p></div>";
+    act+='<details class="rref" id="rref"'+(o==="refus"?" open":"")+'><summary>Ne pas retenir ce candidat</summary><form class="form" id="rrf" data-c="'+c.id+'" novalidate><label>Motif (communiqué au candidat)<select id="rrm" required aria-describedby="rrerr"><option value="">Choisir un motif…</option><option>Expérience insuffisante sur le poste</option><option>Prétentions salariales hors budget</option><option>Candidat retenu sur un autre profil</option><option>Désistement du candidat</option><option>Profil ne correspondant pas au poste</option></select></label><p class="err" id="rrerr" role="alert"></p><div><button>Ne pas retenir</button></div></form></details>'}
+  if(!av&&c.avis)act+='<div class="sec"><h3>Avis</h3><p>'+(c.note?'<span class="rstars">'+"★".repeat(c.note)+"<i>"+"★".repeat(4-c.note)+"</i></span> ":"")+esc(c.avis)+(c.avis_par&&byId[c.avis_par]?' <span class="lbl">· '+esc(full(byId[c.avis_par]))+"</span>":"")+"</p></div>";
   if(c.etape==="embauche"&&c.arrivee&&c.arrivee.length){const can=rh||mgr;act+='<div class="sec"><h3>Préparer l\'arrivée</h3><ul class="rtodo">'+c.arrivee.map((x,k)=>'<li><label><input type="checkbox" data-rt="'+c.id+':'+k+'"'+(x.f?" checked":"")+(can?"":" disabled")+"> "+esc(x.t)+"</label></li>").join("")+"</ul>"+(c.emp&&byId[c.emp]?'<button class="lk" data-pid="'+c.emp+'">Ouvrir la fiche salarié</button>':"")+"</div>"}
   if(c.etape==="refuse"){const lim=rgpdLim(c);act+='<div class="sec"><h3>Non retenu</h3><p>'+esc(c.motif_refus||"—")+(c.refus_le?' <span class="lbl">· le '+esc(fd(c.refus_le))+"</span>":"")+"</p>"+(c.anonyme?'<p class="note">Données personnelles anonymisées (RGPD).</p>':'<p class="note">Conservation RGPD : à anonymiser au plus tard le <b>'+esc(fd(lim))+"</b>"+(lim<=today?' <span class="bd ref">Dépassé</span>':"")+".</p>"+(rh?'<button data-ranon="'+c.id+'">Anonymiser maintenant</button>':""))+"</div>"}
-  $("dlgc").innerHTML="<h2>"+esc(c.prenom+" "+c.nom)+'</h2><p class="sub" style="margin:2px 0 14px"><span class="bd '+(c.etape==="embauche"?"val":c.etape==="refuse"?"ann":"att")+'">'+esc(RETL[c.etape])+"</span> "+esc(p?p.titre:"")+" · "+esc(c.source)+"</p>"+
-  (c.email&&(recStaff()||recDir())?'<p class="lbl">'+esc(c.email)+"</p>":"")+'<div class="sec"><h3>Parcours</h3><ul class="tl">'+hist+"</ul></div>"+act+'<div style="margin-top:16px;display:flex;justify-content:flex-end"><button id="close">Fermer</button></div>';
-  if(!$("dlg").open)$("dlg").showModal()}
+  $("dlgc").innerHTML='<div class="rfiche"><button class="xclose" aria-label="Fermer la fiche">✕</button><h2>'+esc(c.prenom+" "+c.nom)+'</h2><p class="sub" style="margin:2px 0 14px"><span class="bd '+(c.etape==="embauche"?"val":c.etape==="refuse"?"ann":"enc")+'">'+esc(RETL[c.etape])+"</span> "+esc(p?p.titre:"")+" · "+esc(c.source)+"</p>"+
+  (c.email&&(recStaff()||recDir())?'<p class="lbl">'+esc(c.email)+"</p>":"")+'<div class="sec"><h3>Parcours</h3><ul class="tl">'+hist+"</ul></div>"+av+act+'<div style="margin-top:16px;display:flex;justify-content:flex-end"><button id="close">Fermer</button></div></div>';
+  if(!$("dlg").open)$("dlg").showModal();if(o==="refus")$("rrm")&&$("rrm").focus()}
 function recAskDlg(){const staff=recStaff(),mgrs=MGRS_();
   $("dlgc").innerHTML='<h2>Demander un recrutement</h2><p class="sub" style="margin:4px 0 12px">La demande part en validation auprès de la direction. Une fois validée, les RH publient l\'offre et vous présentent les candidats.</p><form class="form" id="raskf" novalidate>'+
   '<label>Intitulé du poste<input id="rat" maxlength="80" required placeholder="Ex. : Cariste"></label>'+
@@ -2204,7 +2215,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-rf],
   if(d.radd!==undefined){recAddDlg();return}
   if(d.rclose!==undefined){if(confirm("Clore ce poste sans embauche ?"))recCall("rec_clore",{p:rec.poste},"Poste clos.");return}
   if(d.rc){recCandDlg(+d.rc);return}
-  if(d.rmv){const[c,et]=d.rmv.split(":");await recCall("rec_etape",{c:+c,etape:et,motif:""},"Candidature déplacée : "+RETL[et]+".");recCandDlg(+c);return}
+  if(d.rmv){const[c,et]=d.rmv.split(":"),x=recCands().find(y=>y.id===+c);t.closest(".ract").querySelectorAll("button").forEach(b=>b.disabled=true);$("dlg").close();
+    await recCall("rec_etape",{c:+c,etape:et,motif:""},(x?x.prenom+" "+x.nom:"La candidature")+" passe à l'étape « "+RETL[et]+" ».");return}
   if(d.rdec){const[p,ok]=d.rdec.split(":");recDecDlg(+p,ok==="1");return}
   if(d.ranon){if(d.ranon==="all"){const n=await recCall("rec_anonymiser",{c:null});if(n!==null)toast(n+" candidature"+(n>1?"s":"")+" anonymisée"+(n>1?"s":"")+".");return}
     if(!confirm("Anonymiser définitivement cette candidature ?"))return;await recCall("rec_anonymiser",{c:+d.ranon},"Candidature anonymisée.");recCandDlg(+d.ranon)}});
@@ -2217,14 +2229,15 @@ document.addEventListener("submit",async e=>{const f=e.target,id=f.id;if(!["rask
   if(id==="rdecf"){const ok=f.dataset.ok==="1",c=$("rdc").value.trim();if(!ok&&c.length<3){$("rdcerr").textContent="Expliquez le refus au manager.";return}const r=await recCall("rec_decider",{p:+f.dataset.p,ok,commentaire:c},ok?"Poste ouvert au recrutement.":"Demande refusée.");if(r!==null)$("dlg").close();return}
   if(id==="rhf"){const dte=$("rhd").value,sal=+$("rhs").value;if(!dte||dte<today){$("rherr").textContent="La date d'entrée doit être aujourd'hui ou plus tard.";return}if(!(sal>0)){$("rherr").textContent="Indiquez le salaire annuel brut.";return}
     const c=+f.dataset.c,r=await recCall("rec_embaucher",{c,entree:dte,salaire:sal},"Embauche enregistrée : la fiche salarié est créée.",true);if(r)recCandDlg(c);return}
-  if(id==="rrf"){const c=+f.dataset.c;await recCall("rec_etape",{c,etape:"refuse",motif:$("rrm").value},"Candidature non retenue.");recCandDlg(c);return}
+  if(id==="rrf"){const c=+f.dataset.c,m=$("rrm").value,x=recCands().find(y=>y.id===c);if(!m){$("rrm").setAttribute("aria-invalid","true");$("rrerr").textContent="Choisissez le motif communiqué au candidat.";$("rrm").focus();return}
+    $("dlg").close();await recCall("rec_etape",{c,etape:"refuse",motif:m},(x?x.prenom+" "+x.nom:"La candidature")+" : candidature non retenue ("+m.toLowerCase()+").");return}
   if(id==="raf"){const n=f.querySelector('[name="rn"]:checked');if(!n){$("raerr").textContent="Choisissez une appréciation.";return}const c=+f.dataset.c;await recCall("rec_avis",{c,note:+n.value,avis:$("rav").value.trim()},"Avis enregistré.");recCandDlg(c)}});
 /* glisser-déposer des cartes (RH, souris) ; les mêmes actions existent au clavier dans la fiche du candidat */
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".rcard[draggable]");if(!c)return;rec.drag=+c.dataset.rc;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",c.dataset.rc);c.classList.add("dragging")});
 document.addEventListener("dragend",e=>{document.querySelectorAll(".rcard.dragging,.rcol.over").forEach(x=>x.classList.remove("dragging","over"))});
 document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".rcol");if(!col||rec.drag==null)return;e.preventDefault();document.querySelectorAll(".rcol.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
 document.addEventListener("drop",async e=>{const col=e.target.closest&&e.target.closest(".rcol");if(!col||rec.drag==null)return;e.preventDefault();const id=rec.drag,k=col.dataset.rcol,c=recCands().find(x=>x.id===id);rec.drag=null;col.classList.remove("over");
-  if(!c||c.etape===k)return;if(k==="embauche"||k==="refuse"){recCandDlg(id);toast(k==="embauche"?"Confirmez l'embauche dans la fiche du candidat.":"Indiquez le motif dans la fiche du candidat.");return}
+  if(!c||c.etape===k)return;if(k==="embauche"||k==="refuse"){recCandDlg(id,k==="refuse"?"refus":"");toast(k==="embauche"?"Confirmez l'embauche dans la fiche du candidat.":"Indiquez le motif dans la fiche du candidat.");return}
   await recCall("rec_etape",{c:id,etape:k,motif:""},"Candidature déplacée : "+RETL[k]+".")});
 
 /* ---------- visite guidée ---------- */
@@ -3016,7 +3029,7 @@ document.addEventListener("keydown",e=>{if(e.target.id==="gs"){if(e.key==="Enter
 document.addEventListener("click",e=>{if($("gsr")&&!e.target.closest(".gs")){$("gsr").hidden=true}else if(e.target.closest(".gsr")){$("gsr").hidden=true;$("gs").value=""}});
 
 /* ---------- divers ---------- */
-let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+let tt;function toast(m){const t=$("toast"),g=$("dlg");if(t.parentNode!==(g.open?g:document.body))(g.open?g:document.body).appendChild(t);t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 $("reset").onclick=()=>{const b=$("reset"),bt=b.querySelector(".tx");if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo";sbc.schema("sirh").rpc("reset_from_seed").then(({error})=>{if(error)return toast("Réinitialisation refusée : "+error.message);log("Démo réinitialisée","","Données de démonstration rechargées");toast("Démo réinitialisée.");location.hash="accueil";reload()})}else{b.dataset.c=1;bt.textContent="Confirmer la réinitialisation";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;bt.textContent="Réinitialiser la démo"}},4000)}};
 $("logout").onclick=async()=>{if(tour)tourEnd();await Promise.race([log("Déconnexion",U.emp,""),new Promise(r=>setTimeout(r,1500))]);await sbc.auth.signOut();U=null;viewAs="";VAULT=0;VAULTNEXT="";location.hash="";showLogin()};
 window.addEventListener("hashchange",()=>{if(!U||!ready)return;if(route()!=="accueil")dashEdit=false;if(route()!=="demandes"){hlReq=null;ccBack=false}if(route()!=="controles")ckFresh=false;const fromNav=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#nav,.gsr,.qa");
