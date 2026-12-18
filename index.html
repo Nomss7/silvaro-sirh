@@ -848,6 +848,9 @@ table.tst tbody th{font-weight:600}
   #xprint table{font-size:9pt}
   #xprint .head h1{display:none}
   #xprint .xpsel{font-weight:700;margin:0 0 8px}
+  #xprint .rboard{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:8px}
+  #xprint .rcol{break-inside:avoid;min-height:0}
+  #xprint .rcard{break-inside:avoid;padding:6px 8px}
 }
 
 /* circuit de la transparence salariale */
@@ -2211,12 +2214,12 @@ function recBoard(p){const C=recCands().filter(c=>c.poste===p.id),m=byId[p.manag
   '<div class="head"><div><h1>'+esc(p.titre)+'</h1><p class="sub"><span class="bd '+s[1]+'">'+s[0]+"</span> "+esc(p.dept)+" · "+esc(p.site)+" · manager : "+(m?esc(full(m)):"—")+" · "+esc(p.contrat)+", "+esc(p.csp)+", "+eur0(p.smin)+" à "+eur0(p.smax)+"</p></div>"+
   (rh&&p.statut==="ouvert"?'<div class="acts"><button class="pri" data-radd>+ Ajouter une candidature</button><button data-rclose>Clore sans embauche</button></div>':"")+"</div>"+
   (p.descr?'<p class="note" style="margin:-12px 0 16px">'+esc(p.descr)+"</p>":"")+
-  (rh&&p.statut==="ouvert"?'<p class="note" style="margin:0 0 12px">Glissez une carte vers une autre colonne, ou ouvrez-la pour la faire avancer.</p>':"")+
+  (rh&&p.statut==="ouvert"?'<p class="note xpno" style="margin:0 0 12px">Glissez une carte vers une autre colonne, ou ouvrez-la pour la faire avancer.</p>':"")+
   '<div class="rboard">'+cols.map(([k,l])=>{const L=C.filter(c=>c.etape===k).sort((a,b)=>a.maj<b.maj?1:-1);
     return'<section class="rcol" data-rcol="'+k+'" aria-label="'+esc(l)+'"><h2>'+esc(l)+' <span>'+L.length+"</span></h2>"+
     (L.length?L.map(c=>'<button class="rcard'+(c.anonyme?" anon":"")+'" data-rc="'+c.id+'"'+(rh&&p.statut==="ouvert"&&k!=="embauche"&&!c.anonyme?' draggable="true"':"")+'><b>'+esc(c.prenom+" "+c.nom)+'</b><span class="lbl">'+esc(c.source)+" · reçue le "+esc(fds(c.recu))+"</span>"+
       (c.note?'<span class="rstars" aria-label="Avis : '+c.note+' sur 4">'+"★".repeat(c.note)+'<i>'+"★".repeat(4-c.note)+"</i></span>":"")+(c.etape==="embauche"&&c.emp&&paL().some(x=>x.emp===c.emp&&x.type==="arrivee")?(g=>'<span class="lbl">Arrivée : '+g.f+"/"+g.n+" tâches</span>")(paProg(paL().find(x=>x.emp===c.emp&&x.type==="arrivee").id)):"")+"</button>").join(""):'<p class="rempty">—</p>')+"</section>"}).join("")+"</div>"+
-  (!recStaff()&&!recDir()?'<p class="note">Les candidatures reçues sont triées par les RH : vous voyez les candidats à partir de la présélection.</p>':"")}
+  (!recStaff()&&!recDir()?'<p class="note xpno">Les candidatures reçues sont triées par les RH : vous voyez les candidats à partir de la présélection.</p>':"")}
 function recCandDlg(id,o){const c=recCands().find(x=>x.id===id);if(!c)return;const p=recPostes().find(x=>x.id===c.poste),rh=recStaff()&&!recRO(),mgr=p&&p.manager===me().id&&!recRO(),i=RETI[c.etape],open=p&&p.statut==="ouvert";
   const hist=(c.hist||[]).map(h=>"<li><span class=\"pd\">"+esc(fd(h.d))+"</span><span>"+esc(RETL[h.e]||h.e)+"</span></li>").join("");
   let act="",av="";
@@ -3137,11 +3140,12 @@ const xfile=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/
 function xpCsv(i){const v=route(),s=XP[v]()[i];if(!s)return;const csv="﻿"+[s[1].map(c=>xcell(c[0])).join(";")].concat(s[2].map(r=>s[1].map(c=>{let x;try{x=c[1](r)}catch(e){x=""}return xcell(x)}).join(";"))).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="silvaro-"+xfile(s[0])+"-"+today+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   log("Export","","Extraction « "+s[0]+" » (" + s[2].length+" lignes)");toast("Extraction « "+s[0]+" » téléchargée ("+s[2].length+" lignes).")}
-function xpPdf(){const v=route(),t=VIEWS.find(w=>w[0]===v)[1],m=$("main").cloneNode(true),p=me();
+function xpPdf(){const v=route(),rp=v==="recrutement"&&rec.poste&&recPostes().find(x=>x.id===rec.poste),t=VIEWS.find(w=>w[0]===v)[1]+(rp?" · "+rp.titre:""),m=$("main").cloneNode(true),p=me();
+  m.querySelectorAll("a.back,[data-rback],.xpno").forEach(n=>n.remove());
   m.querySelectorAll("form").forEach(f=>{const c=f.closest(".card");(c&&c.querySelectorAll("table,.rq,ul").length===0?c:f).remove()});
   m.querySelectorAll(".chips").forEach(n=>{const on=n.querySelector('[aria-pressed="true"]');if(on)n.innerHTML='<p class="xpsel">'+esc(on.textContent)+"</p>";else n.remove()});
   m.querySelectorAll("input,select,textarea").forEach(n=>{const v=n.tagName==="SELECT"?(n.selectedOptions[0]||{}).textContent||"":n.type==="checkbox"||n.type==="radio"?(n.checked?"☑":"☐"):n.value;const s=document.createElement("span");s.className="xpv";s.textContent=v;n.replaceWith(s)});
-  m.querySelectorAll("button").forEach(n=>{if(n.closest("table")||n.matches("[data-pid]"))n.replaceWith(document.createTextNode(n.textContent||""));else n.remove()});
+  m.querySelectorAll("button").forEach(n=>{if(n.matches(".rcard")){const d=document.createElement("div");d.className=n.className;d.innerHTML=n.innerHTML;n.replaceWith(d);return}if(n.closest("table")||n.matches("[data-pid]"))n.replaceWith(document.createTextNode(n.textContent||""));else n.remove()});
   let z=$("xprint");if(z)z.remove();z=document.createElement("div");z.id="xprint";
   z.innerHTML='<div class="xph"><img src="assets/logo-horizontal.png" alt="Silvarô"><div><b>'+esc(t)+"</b><span>Extrait le "+new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+" à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" par "+esc(full(p))+'</span></div></div><div class="xpm"></div><div class="xpf">Silvarô SIRH · document interne · démonstration : entreprise et données entièrement fictives</div>';
   z.querySelector(".xpm").appendChild(m);document.body.appendChild(z);
